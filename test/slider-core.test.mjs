@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const core = require("../lib/client.js");
 
@@ -51,13 +55,63 @@ test("detectSkinFamily switches Claude vs Codex and respects manual override", (
   assert.equal(core.detectSkinFamily("Claude Opus 4.6", "codex"), "codex");
 });
 
-test("classifyEffortTier handles English, Chinese, and positional fallbacks", () => {
+test("formatEffortLabel normalizes effort tiers to concise English labels", () => {
+  assert.equal(core.formatEffortLabel({ value: "minimal", label: "极低" }), "Min");
+  assert.equal(core.formatEffortLabel({ value: "low", label: "轻度" }), "Low");
+  assert.equal(core.formatEffortLabel({ value: "medium", label: "中" }), "Mid");
+  assert.equal(core.formatEffortLabel({ value: "medium", label: "Medium" }), "Mid");
+  assert.equal(core.formatEffortLabel({ value: "high", label: "高" }), "High");
+  assert.equal(core.formatEffortLabel({ value: "xhigh", label: "极高" }), "XHigh");
+  assert.equal(core.formatEffortLabel({ value: "max", label: "最高" }), "Max");
+  assert.equal(core.formatEffortLabel({ value: "ultra", label: "超高" }), "Ultra");
+  assert.equal(core.formatEffortLabel({ value: "persistent", label: "持续" }), "Persistent");
+  assert.equal(core.formatEffortLabel({ value: "default", label: "固定默认" }), "Default");
+});
+
+test("classifyEffortTier handles English, Chinese, persistent, and positional fallbacks", () => {
   assert.equal(core.classifyEffortTier({ value: "low", label: "低" }, 0, 4), "low");
+  assert.equal(core.classifyEffortTier({ value: "low", label: "轻度" }, 0, 5), "low");
   assert.equal(core.classifyEffortTier({ value: "medium", label: "中" }, 1, 4), "medium");
   assert.equal(core.classifyEffortTier({ value: "high", label: "高" }, 2, 4), "high");
   assert.equal(core.classifyEffortTier({ value: "xhigh", label: "极高" }, 3, 4), "extra");
   assert.equal(core.classifyEffortTier({ value: "max", label: "Max" }, 3, 4), "extra");
+  assert.equal(core.classifyEffortTier({ value: "persistent", label: "持续" }, 4, 5), "persistent");
   assert.equal(core.classifyEffortTier({ value: "tier3", label: "Level 3" }, 2, 3), "high");
+});
+
+test("splitEffortOptions separates persistent into standalone toggle while preserving raw indices", () => {
+  const opts = [
+    { value: "low", label: "轻度" },
+    { value: "medium", label: "中" },
+    { value: "high", label: "高" },
+    { value: "persistent", label: "持续" }
+  ];
+  const s1 = core.splitEffortOptions(opts, 1);
+  assert.equal(s1.sliderOptions.length, 3);
+  assert.equal(s1.persistentOption?.value, "persistent");
+  assert.equal(s1.persistentOption?.rawIndex, 3);
+  assert.equal(s1.isPersistentActive, false);
+  assert.equal(s1.sliderIndex, 1);
+
+  const s2 = core.splitEffortOptions(opts, 3);
+  assert.equal(s2.isPersistentActive, true);
+  assert.equal(s2.sliderIndex, 2);
+
+  const onlyPersistent = core.splitEffortOptions([{ value: "persistent", label: "持续" }], 0);
+  assert.equal(onlyPersistent.sliderOptions.length, 1);
+  assert.equal(onlyPersistent.persistentOption, null);
+});
+
+test("computeFlowSpeedMultiplier scales strictly with effort tier, accelerates in fast mode, and halts in minimal", () => {
+  const low = core.computeFlowSpeedMultiplier("low", false, "full");
+  const med = core.computeFlowSpeedMultiplier("medium", false, "full");
+  const high = core.computeFlowSpeedMultiplier("high", false, "full");
+  const extra = core.computeFlowSpeedMultiplier("extra", false, "full");
+  assert.ok(low < med && med < high && high < extra, `expected strictly increasing speed: ${low}, ${med}, ${high}, ${extra}`);
+  const fast = core.computeFlowSpeedMultiplier("high", true, "full");
+  assert.ok(fast > high * 2, `expected fast (${fast}) > 2x high (${high})`);
+  assert.equal(core.computeFlowSpeedMultiplier("extra", true, "minimal"), 0);
+  assert.ok(core.computeFlowSpeedMultiplier("persistent", true, "full") > core.computeFlowSpeedMultiplier("persistent", false, "full"));
 });
 
 test("generateStardustSeeds produces deterministic normalized particles with flow/twinkle modes", () => {
@@ -71,9 +125,27 @@ test("generateStardustSeeds produces deterministic normalized particles with flo
   }
 });
 
-test("isEffortOptionList distinguishes effort lists from model lists", () => {
-  assert.equal(core.isEffortOptionList([{ value: "low", label: "低" }, { value: "medium", label: "中" }, { value: "high", label: "高" }]), true);
+test("isEffortOptionList & isSpeedOptionList classify effort vs speed vs model lists", () => {
+  assert.equal(core.isEffortOptionList([{ value: "low", label: "轻度" }, { value: "medium", label: "中" }, { value: "persistent", label: "持续" }]), true);
   assert.equal(core.isEffortOptionList([{ value: "gpt-5", label: "GPT-5" }, { value: "claude-sonnet", label: "Claude Sonnet" }]), false);
+  assert.equal(core.isSpeedOptionList([{ value: "default", label: "Standard" }, { value: "fast", label: "Fast" }]), true);
+  assert.equal(core.isSpeedOptionList([{ value: "low", label: "Low" }, { value: "high", label: "High" }]), false);
+});
+
+test("isStandaloneEffortTriggerMeta matches only standalone effort button and excludes model/speed pickers", () => {
+  assert.equal(core.isStandaloneEffortTriggerMeta({ kind: "", ariaLabel: "推理强度：默认", hasLeadIcon: true, hasEffortFiber: true }), true);
+  assert.equal(core.isStandaloneEffortTriggerMeta({ kind: "", ariaLabel: "Reasoning effort: Default", hasLeadIcon: true, hasEffortFiber: false }), true);
+  assert.equal(core.isStandaloneEffortTriggerMeta({ kind: "route-model", ariaLabel: "推理强度：默认", hasLeadIcon: true, hasEffortFiber: true }), false);
+  assert.equal(core.isStandaloneEffortTriggerMeta({ kind: "", ariaLabel: "模型：GPT-5，推理强度：高", hasLeadIcon: true, hasEffortFiber: false }), false);
+  assert.equal(core.isStandaloneEffortTriggerMeta({ kind: "", ariaLabel: "速度：标准", hasLeadIcon: true, hasEffortFiber: false }), false);
+});
+
+test("isStandaloneSpeedTriggerMeta matches speed toggle & picker while excluding model/effort pickers", () => {
+  assert.equal(core.isStandaloneSpeedTriggerMeta({ kind: "", ariaLabel: "速度：标准", hasLeadIcon: false, isSpeedToggle: true, hasSpeedFiber: false }), true);
+  assert.equal(core.isStandaloneSpeedTriggerMeta({ kind: "", ariaLabel: "Speed: Standard", hasLeadIcon: true, isSpeedToggle: false, hasSpeedFiber: true }), true);
+  assert.equal(core.isStandaloneSpeedTriggerMeta({ kind: "", ariaLabel: "速度：快速", hasLeadIcon: true, isSpeedToggle: false, hasSpeedFiber: false }), true);
+  assert.equal(core.isStandaloneSpeedTriggerMeta({ kind: "route", ariaLabel: "速度：标准", hasLeadIcon: true, isSpeedToggle: true, hasSpeedFiber: true }), false);
+  assert.equal(core.isStandaloneSpeedTriggerMeta({ kind: "", ariaLabel: "模型：GPT-5", hasLeadIcon: true, isSpeedToggle: false, hasSpeedFiber: false }), false);
 });
 
 test("parseSettings validates and falls back safely", () => {
@@ -81,4 +153,18 @@ test("parseSettings validates and falls back safely", () => {
   assert.deepEqual(s, { skinMode: "claude", motion: "fast", showTicks: false, showLabels: true, mountInModelMenu: false });
   assert.deepEqual(core.parseSettings("not-json"), core.DEFAULT_SETTINGS);
   assert.deepEqual(core.parseSettings({ skinMode: "bad", motion: "bad" }), core.DEFAULT_SETTINGS);
+});
+
+test("client.js has no garbled question marks and includes keyboard nav & timeout rescan", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "lib", "client.js"), "utf8");
+  assert.equal(src.includes('content:"?"'), false);
+  assert.equal(src.includes('content:" ?"'), false);
+  assert.equal(src.includes('"????"'), false);
+  assert.equal(src.includes('"?????"'), false);
+  assert.ok(src.includes('content:"✓"'));
+  assert.ok(src.includes('content:" ▾"'));
+  assert.ok(src.includes('"切换模型"'));
+  assert.ok(src.includes('"切换模型：" + name'));
+  assert.ok(src.includes('trackWrap.addEventListener("keydown"'));
+  assert.ok(src.includes("armPendingSync") && src.includes("armPendingFastSync"));
 });

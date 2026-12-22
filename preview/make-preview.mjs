@@ -82,17 +82,20 @@ const html = `<!doctype html>
   .menu-item{display:flex;align-items:center;justify-content:space-between;width:100%;border:none;background:transparent;color:var(--text);padding:7px 10px;border-radius:8px;cursor:pointer;font:inherit;text-align:left}
   .menu-item:hover{background:var(--item-hover)}
   .menu-item[aria-checked="true"]{background:color-mix(in srgb,var(--accent) 15%,transparent);font-weight:600}
-  .model-route-settings{padding-top:6px;border-top:1px solid var(--border)}
+  .model-route-settings{padding-top:6px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
   .chat-picker-heading{font-size:11.5px;color:var(--sub);padding:2px 6px}
+  .toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;background:rgba(128,136,155,.06);font-size:12px}
+  .tool-button{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:4px 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:11.5px}
+  .tool-button[aria-pressed="true"]{border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,.14)}
   .log{width:min(960px,100%);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--sub)}
 </style>
 </head>
 <body>
   <div class="bar">
     <button class="pill is-on" id="themeBtn">切换主题：暗色</button>
-    <button class="pill is-on" data-preset="gemini">Gemini 2.5 Pro (4档 · Codex皮肤)</button>
-    <button class="pill" data-preset="claude">Claude Opus 4.6 (4档 · Claude皮肤)</button>
-    <button class="pill" data-preset="codex">GPT-5.4 Codex (3档 · Codex皮肤)</button>
+    <button class="pill is-on" data-preset="codex">GPT-5.3 Astra (5档+持续+Fast · Codex)</button>
+    <button class="pill" data-preset="claude">Claude Opus 4.6 (4档+Fast · Claude)</button>
+    <button class="pill" data-preset="gemini">Gemini 2.5 Pro (4档 · Codex)</button>
     <button class="pill" data-preset="locked">单档锁定模型</button>
   </div>
 
@@ -105,11 +108,11 @@ const html = `<!doctype html>
   <div class="grid">
     <section class="card">
       <h2><span>1. 路由弹窗模拟（.model-route-settings）</span></h2>
-      <p class="hint">拖拽滑条跨档即时切换，右键滑条打开设置面板。</p>
+      <p class="hint">右侧 ∞ 独立按钮切换持续模式，左上 ⚡ 按钮开启 Fast 模式粒子加速，右键打开设置。</p>
       <div class="menu model-route" role="menu">
         <div class="model-route-models">
           <div class="chat-picker-scroll" id="mockModelList"></div>
-          <div class="model-route-settings">
+          <div class="model-route-settings" id="mockRouteSettings">
             <div class="model-route-setting" id="mockRouteSetting">
               <span id="mock-effort" class="model-route-setting-icon" aria-label="推理强度"></span>
               <div class="segmented" role="radiogroup" id="mockSegmented"></div>
@@ -119,26 +122,67 @@ const html = `<!doctype html>
       </div>
     </section>
 
-    <section class="card">
+    <section class="card chat-options-bar">
       <h2><span>2. 工具栏独立推理弹窗（ChatPicker）</span></h2>
-      <p class="hint">模拟点击输入框旁「推理强度」按钮后的弹出菜单。</p>
+      <p class="hint">模拟拆分工具栏：与原生闪电速度按钮双向同步。</p>
+      <div class="toolbar-row" id="mockToolbarRow">
+        <span id="mockToolbarLabel">工具栏状态：—</span>
+        <button type="button" class="tool-button chat-speed-toggle" id="mockSpeedToggle" aria-pressed="false" data-tooltip="Fast · 1.5 倍速度，用量更多">⚡ Fast</button>
+      </div>
       <div class="menu" role="menu" aria-label="推理强度" id="mockStandaloneMenu">
         <div class="chat-picker-heading">推理强度</div>
       </div>
     </section>
   </div>
 
-  <div class="log" id="logBox">事件日志：等待交互…（提示：在任意滑条上右键单击可打开设置面板）</div>
+  <div class="log" id="logBox">事件日志：等待交互…（提示：点击右侧 ∞ 进入持续模式，点击左上 ⚡ 开启 Fast 粒子加速，右键滑条打开设置）</div>
 
   <script>
   const PRESETS = {
-    gemini: { model: "Gemini Helium", efforts: [{ v: "low", l: "Low" }, { v: "medium", l: "Medium" }, { v: "high", l: "High" }, { v: "xhigh", l: "Extra" }], cur: "xhigh" },
-    claude: { model: "Claude Opus 4.6", efforts: [{ v: "low", l: "Low" }, { v: "medium", l: "Medium" }, { v: "high", l: "High" }, { v: "max", l: "Max" }], cur: "high" },
-    codex: { model: "GPT-5.4 Codex", efforts: [{ v: "low", l: "Low" }, { v: "medium", l: "Medium" }, { v: "high", l: "High" }], cur: "medium" },
-    locked: { model: "GPT-OSS 120B", efforts: [{ v: "default", l: "固定默认" }], cur: "default" }
+    codex: {
+      model: "GPT-5.3 Astra",
+      efforts: [
+        { v: "low", l: "轻度" },
+        { v: "medium", l: "中" },
+        { v: "high", l: "高" },
+        { v: "xhigh", l: "极高" },
+        { v: "max", l: "Max" },
+        { v: "persistent", l: "持续", d: "持续工作，可能连续跑数小时，用量会很大" }
+      ],
+      cur: "max",
+      supportsFast: true
+    },
+    claude: {
+      model: "Claude Opus 4.6",
+      efforts: [
+        { v: "low", l: "Low" },
+        { v: "medium", l: "Medium" },
+        { v: "high", l: "High" },
+        { v: "max", l: "Max" }
+      ],
+      cur: "high",
+      supportsFast: true
+    },
+    gemini: {
+      model: "Gemini 2.5 Pro",
+      efforts: [
+        { v: "low", l: "Low" },
+        { v: "medium", l: "Medium" },
+        { v: "high", l: "High" },
+        { v: "xhigh", l: "Extra" }
+      ],
+      cur: "xhigh",
+      supportsFast: false
+    },
+    locked: {
+      model: "GPT-OSS 120B",
+      efforts: [{ v: "default", l: "固定默认" }],
+      cur: "default",
+      supportsFast: false
+    }
   };
 
-  let state = { preset: "gemini", effort: "xhigh" };
+  let state = { preset: "codex", effort: "max", fast: false };
   const logBox = document.getElementById("logBox");
   const log = (msg) => { logBox.textContent = "事件日志：" + new Date().toLocaleTimeString() + " · " + msg; };
 
@@ -165,6 +209,7 @@ const html = `<!doctype html>
       b.role = "radio";
       b.dataset.value = ef.v;
       b.textContent = ef.l;
+      if (ef.d) b.title = ef.d;
       b.setAttribute("aria-checked", String(ef.v === state.effort));
       b.onclick = () => {
         state.effort = ef.v;
@@ -174,6 +219,37 @@ const html = `<!doctype html>
       seg.appendChild(b);
     }
 
+    const routeSettings = document.getElementById("mockRouteSettings");
+    routeSettings.querySelectorAll('.model-route-setting[data-tone="fast"]').forEach((n) => n.remove());
+    if (p.supportsFast) {
+      const fastRow = document.createElement("div");
+      fastRow.className = "model-route-setting";
+      fastRow.setAttribute("data-tone", "fast");
+      if (state.fast) fastRow.setAttribute("data-on", "true");
+      fastRow.innerHTML = '<span class="model-route-setting-label">Fast</span><label class="switch" title="1.5 倍速度，用量更多"><input type="checkbox" role="switch" /></label>';
+      const input = fastRow.querySelector("input");
+      input.checked = state.fast;
+      input.addEventListener("change", () => {
+        state.fast = input.checked;
+        log("Fast 模式 -> " + (state.fast ? "已开启 (1.5x 粒子加速)" : "已关闭"));
+        renderMockDom();
+      });
+      routeSettings.appendChild(fastRow);
+    }
+
+    const toolbarLabel = document.getElementById("mockToolbarLabel");
+    const curOpt = p.efforts.find((e) => e.v === state.effort) || p.efforts[0];
+    toolbarLabel.textContent = p.model + " · " + (curOpt?.l || "—") + (p.supportsFast && state.fast ? " · ⚡ Fast" : "");
+    const speedBtn = document.getElementById("mockSpeedToggle");
+    speedBtn.style.display = p.supportsFast ? "" : "none";
+    speedBtn.setAttribute("aria-pressed", String(p.supportsFast && state.fast));
+    speedBtn.onclick = () => {
+      if (!p.supportsFast) return;
+      state.fast = !state.fast;
+      log("工具栏 Fast 切换 -> " + (state.fast ? "已开启 (1.5x 粒子加速)" : "已关闭"));
+      renderMockDom();
+    };
+
     const sm = document.getElementById("mockStandaloneMenu");
     sm.querySelectorAll('button[role="menuitemradio"]').forEach((n) => n.remove());
     for (const ef of p.efforts) {
@@ -181,6 +257,8 @@ const html = `<!doctype html>
       b.type = "button";
       b.role = "menuitemradio";
       b.className = "menu-item chat-picker-item";
+      b.dataset.value = ef.v;
+      if (ef.d) b.title = ef.d;
       b.setAttribute("aria-checked", String(ef.v === state.effort));
       b.innerHTML = '<span class="chat-picker-item-label">' + ef.l + '</span>';
       b.onclick = () => {
@@ -197,6 +275,7 @@ const html = `<!doctype html>
   function switchPreset(key) {
     state.preset = key;
     state.effort = PRESETS[key].cur;
+    if (!PRESETS[key].supportsFast) state.fast = false;
     document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("is-on", b.dataset.preset === key));
     log("切换模型 -> " + PRESETS[key].model);
     renderMockDom();

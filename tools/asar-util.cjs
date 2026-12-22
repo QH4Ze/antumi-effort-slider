@@ -6,6 +6,15 @@ const crypto = require("node:crypto");
 const INTEGRITY_BLOCK_SIZE = 4 * 1024 * 1024;
 const COPY_CHUNK_SIZE = 1024 * 1024;
 
+function writeAll(fd, buf, offset, length) {
+  while (length > 0) {
+    const written = fs.writeSync(fd, buf, offset, length);
+    if (!written) throw new Error("ASAR write made no progress");
+    offset += written;
+    length -= written;
+  }
+}
+
 function computeIntegrity(buf) {
   const hash = crypto.createHash("sha256").update(buf).digest("hex");
   const blocks = [];
@@ -78,13 +87,17 @@ function readFileFromAsar(asarPath, relPath) {
   }
 }
 
-function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
-  const targetNorm = relPath.replace(/\\/g, "/").replace(/^\/+/, "");
+function patchFilesInAsar(asarPath, outPath, replacementsMap) {
+  const entries = new Map();
+  for (const [rawPath, buf] of Object.entries(replacementsMap || {})) {
+    const norm = rawPath.replace(/\\/g, "/").replace(/^\/+/, "");
+    entries.set(norm, Buffer.isBuffer(buf) ? buf : Buffer.from(String(buf), "utf8"));
+  }
   const { header: origHeader, baseOffset: origBase } = readAsarHeader(asarPath);
   const nextHeader = JSON.parse(JSON.stringify(origHeader));
   const plan = [];
   let cursor = 0;
-  let replaced = false;
+  const matched = new Set();
 
   function walk(node, prefix) {
     if (!node.files) return;
@@ -96,8 +109,9 @@ function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
         continue;
       }
       if (child.unpacked || child.link) continue;
-      if (curPath === targetNorm) {
-        replaced = true;
+      if (entries.has(curPath)) {
+        const nextBuf = entries.get(curPath);
+        matched.add(curPath);
         child.size = nextBuf.length;
         child.offset = String(cursor);
         child.integrity = computeIntegrity(nextBuf);
@@ -114,17 +128,20 @@ function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
   }
 
   walk(nextHeader, "");
-  if (!replaced) throw new Error(`Target file not found in ASAR: ${relPath}`);
+  for (const key of entries.keys()) {
+    if (!matched.has(key)) throw new Error(`Target file not found in ASAR: ${key}`);
+  }
 
   const headerBuf = encodeHeader(nextHeader);
   const inFd = fs.openSync(asarPath, "r");
-  const outFd = fs.openSync(outPath, "w");
-  const copyBuf = Buffer.allocUnsafe(COPY_CHUNK_SIZE);
+  let outFd;
   try {
-    fs.writeSync(outFd, headerBuf, 0, headerBuf.length);
+    outFd = fs.openSync(outPath, "w");
+    const copyBuf = Buffer.allocUnsafe(COPY_CHUNK_SIZE);
+    writeAll(outFd, headerBuf, 0, headerBuf.length);
     for (const item of plan) {
       if (item.kind === "buffer") {
-        if (item.buf.length > 0) fs.writeSync(outFd, item.buf, 0, item.buf.length);
+        if (item.buf.length > 0) writeAll(outFd, item.buf, 0, item.buf.length);
       } else {
         let remaining = item.size;
         let readPos = origBase + item.origOffset;
@@ -132,7 +149,7 @@ function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
           const toRead = Math.min(remaining, COPY_CHUNK_SIZE);
           const got = fs.readSync(inFd, copyBuf, 0, toRead, readPos);
           if (got !== toRead) throw new Error("Unexpected EOF while copying ASAR payload");
-          fs.writeSync(outFd, copyBuf, 0, got);
+          writeAll(outFd, copyBuf, 0, got);
           readPos += got;
           remaining -= got;
         }
@@ -140,8 +157,12 @@ function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
     }
   } finally {
     fs.closeSync(inFd);
-    fs.closeSync(outFd);
+    if (outFd !== undefined) fs.closeSync(outFd);
   }
+}
+
+function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
+  return patchFilesInAsar(asarPath, outPath, { [relPath]: nextBuf });
 }
 
 function createAsarFromFiles(outPath, filesMap) {
@@ -169,13 +190,84 @@ function createAsarFromFiles(outPath, filesMap) {
   const headerBuf = encodeHeader(header);
   const outFd = fs.openSync(outPath, "w");
   try {
-    fs.writeSync(outFd, headerBuf, 0, headerBuf.length);
+    writeAll(outFd, headerBuf, 0, headerBuf.length);
     for (const buf of payloads) {
-      if (buf.length > 0) fs.writeSync(outFd, buf, 0, buf.length);
+      if (buf.length > 0) writeAll(outFd, buf, 0, buf.length);
     }
   } finally {
     fs.closeSync(outFd);
   }
+}
+
+function verifyAsarIntegrity(asarPath) {
+  const stat = fs.statSync(asarPath);
+  const { header, baseOffset } = readAsarHeader(asarPath);
+  if (!header || typeof header !== "object" || !header.files || typeof header.files !== "object") {
+    throw new Error("Invalid ASAR: missing files root");
+  }
+  if (baseOffset > stat.size) throw new Error("Invalid ASAR: header exceeds file size");
+  const fd = fs.openSync(asarPath, "r");
+  try {
+    function walk(node, prefix) {
+      if (!node || typeof node !== "object" || !node.files) return;
+      for (const name of Object.keys(node.files)) {
+        const child = node.files[name];
+        const curPath = prefix ? `${prefix}/${name}` : name;
+        if (!child || typeof child !== "object") throw new Error(`Invalid ASAR entry: ${curPath}`);
+        if (child.files) { walk(child, curPath); continue; }
+        if (child.unpacked || child.link) continue;
+        const size = Number(child.size);
+        const offset = Number(child.offset);
+        if (!Number.isInteger(size) || size < 0 || !Number.isInteger(offset) || offset < 0) {
+          throw new Error(`Invalid ASAR offset/size: ${curPath}`);
+        }
+        if (baseOffset + offset + size > stat.size) throw new Error(`Truncated ASAR payload: ${curPath}`);
+        if (child.integrity) {
+          const integ = child.integrity;
+          if (integ.algorithm && integ.algorithm !== "SHA256") {
+            throw new Error(`Unsupported ASAR integrity algorithm for ${curPath}: ${integ.algorithm}`);
+          }
+          const blockSize = integ.blockSize === undefined ? INTEGRITY_BLOCK_SIZE : integ.blockSize;
+          if (!Number.isSafeInteger(blockSize) || blockSize <= 0) {
+            throw new Error(`Invalid ASAR integrity blockSize: ${curPath}`);
+          }
+          const fullHash = crypto.createHash("sha256");
+          const actualBlocks = [];
+          if (size === 0) {
+            actualBlocks.push(crypto.createHash("sha256").digest("hex"));
+          } else {
+            let remaining = size;
+            let pos = baseOffset + offset;
+            while (remaining > 0) {
+              const bLen = Math.min(remaining, blockSize);
+              const blockHash = crypto.createHash("sha256");
+              let bRem = bLen;
+              while (bRem > 0) {
+                const chunk = Buffer.allocUnsafe(Math.min(bRem, COPY_CHUNK_SIZE));
+                const got = fs.readSync(fd, chunk, 0, chunk.length, pos);
+                if (got !== chunk.length) throw new Error(`Truncated ASAR read: ${curPath}`);
+                fullHash.update(chunk);
+                blockHash.update(chunk);
+                pos += got;
+                bRem -= got;
+              }
+              actualBlocks.push(blockHash.digest("hex"));
+              remaining -= bLen;
+            }
+          }
+          const gotHash = fullHash.digest("hex");
+          if (integ.hash && gotHash !== integ.hash) throw new Error(`ASAR integrity hash mismatch: ${curPath}`);
+          if (Array.isArray(integ.blocks) && (integ.blocks.length !== actualBlocks.length || integ.blocks.some((b, i) => b !== actualBlocks[i]))) {
+            throw new Error(`ASAR integrity block mismatch: ${curPath}`);
+          }
+        }
+      }
+    }
+    walk(header, "");
+  } finally {
+    fs.closeSync(fd);
+  }
+  return { valid: true, header, baseOffset, size: stat.size };
 }
 
 module.exports = {
@@ -185,6 +277,8 @@ module.exports = {
   readAsarHeader,
   findEntry,
   readFileFromAsar,
+  verifyAsarIntegrity,
+  patchFilesInAsar,
   patchSingleFileInAsar,
   createAsarFromFiles
 };

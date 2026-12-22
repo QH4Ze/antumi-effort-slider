@@ -1,6 +1,6 @@
 {
   "name": "antumi-effort-slider",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Codex & Claude Code 风格推理等级物理滑条插件（适配 Antumi 桌面端）",
   "main": "./lib/client.js",
   "engines": {

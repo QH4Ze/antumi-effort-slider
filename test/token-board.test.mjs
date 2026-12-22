@@ -71,6 +71,47 @@ test("buildBoardViewModel aggregates KPIs, heatmap, daily stacked series, and pr
   assert.equal(qCard.title, "Gemini");
   assert.equal(qCard.rem, 56);
   assert.equal(qCard.badge.text, "充裕");
+
+  const rpcSnap = board.buildSnapshotFromRpc(
+    {
+      days: [{ day: "2026-12-22", input: 1000000, output: 10000, cacheRead: 800000, cacheWrite: 0, requests: 12 }],
+      models: [{ agent: "antigravity", model: "gemini-4-neon", input: 1000000, output: 10000, cacheRead: 800000, cacheWrite: 0, requests: 12 }],
+      sessions: [{ agent: "antigravity", session: "rs1", cwd: "C:\\Users\\demo\\Desktop\\Antumi", at: now.getTime(), input: 1000000, output: 10000, cacheRead: 800000, cacheWrite: 0, requests: 12 }]
+    },
+    [{ agent: "antigravity", account: "default", windows: [{ kind: "session", model: null, usedPercent: 40, resetsAt: now.getTime() + 3600000 }] }],
+    [{ model: "gemini-4-neon", agent: "antigravity", days: [{ day: "2026-12-22", input: 1000000, output: 10000, cacheRead: 800000, cacheWrite: 0, requests: 12 }] }]
+  );
+  assert.equal(rpcSnap.source, "rpc");
+  assert.equal(rpcSnap.rows.length, 1);
+  assert.equal(rpcSnap.quotas[0].remaining, 60);
+});
+
+test("resolveBoardViewModel resets missing project, persists state, and recomputes first frame", () => {
+  const now = new Date(2026, 11, 22, 12, 0, 0);
+  const snapshot = {
+    projects: ["Antumi"],
+    models: ["gemini-4-neon"],
+    rows: [{ d: "2026-12-22", p: 0, m: 0, a: "antigravity", in: 500000, out: 10000, cr: 400000, cw: 0, n: 4, sub: 0 }],
+    sessions: [["2026-12-22", 0, "s1"]],
+    quotas: []
+  };
+
+  // Before snapshot arrives, do not wipe persisted project
+  const loadingState = { range: "all", project: "DeletedProject" };
+  let persistCalls = 0;
+  board.resolveBoardViewModel(null, loadingState, () => { persistCalls++; });
+  assert.equal(loadingState.project, "DeletedProject");
+  assert.equal(persistCalls, 0);
+
+  // Once snapshot is loaded and project is absent, reset, persist, and recompute vm immediately
+  const state = { range: "all", project: "DeletedProject", now };
+  const persisted = [];
+  const vm = board.resolveBoardViewModel(snapshot, state, (s) => persisted.push({ ...s }));
+  assert.equal(state.project, "__all__");
+  assert.equal(persisted.length, 1);
+  assert.equal(persisted[0].project, "__all__");
+  assert.equal(vm.kpis.totalTokens, 510000);
+  assert.equal(vm.kpis.sessions, 1);
 });
 
 test("collectUsageSnapshot reads antumi.db read-only, joins missing cwd, and parses quotas", () => {
@@ -111,4 +152,25 @@ test("collectUsageSnapshot reads antumi.db read-only, joins missing cwd, and par
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("RPC residuals name only an unambiguous model and preserve totals", () => {
+  const day = "2026-12-22";
+  for (const count of [7, 8]) {
+    const models = Array.from({ length: count }, (_, i) => ({ model: "m" + i, input: 10 }));
+    const snap = board.buildSnapshotFromRpc({ models, days: [{ day, input: count * 10 }] }, [],
+      models.slice(0, 6).map(m => ({ model: m.model, days: [{ day, input: 10 }] })));
+    const last = snap.rows.at(-1);
+    assert.equal(snap.models[last.m], count === 7 ? "m6" : "其他模型");
+    assert.equal(last.in, (count - 6) * 10);
+    assert.equal(snap.rows.reduce((sum, row) => sum + row.in, 0), count * 10);
+  }
+});
+
+test("an ancient outlier does not generate decades of empty chart nodes", () => {
+  const rows = ["1970-01-01", "2026-12-22"].map(d => ({ d, p: 0, m: 0, in: 10, out: 0, n: 1 }));
+  const vm = board.buildBoardViewModel({ rows, projects: ["P"], models: ["m"], sessions: [], quotas: [] },
+    { range: "all", now: new Date(2026, 11, 22) });
+  assert.equal(vm.seriesDays.length, 2);
+  assert.equal(vm.kpis.totalTokens, 20);
 });
