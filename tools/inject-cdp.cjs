@@ -4,6 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const CLIENT_SRC = path.resolve(__dirname, "..", "lib", "client.js");
+const BOARD_SRC = path.resolve(__dirname, "..", "lib", "token-board.js");
+const { collectUsageSnapshot } = require("../lib/usage-collector.cjs");
 
 function parseArgs(argv) {
   let port = Number(process.env.ANTUMI_CDP_PORT || 9222);
@@ -53,9 +55,10 @@ async function main() {
   if (pages.length === 0) {
     throw new Error(`端口 ${port} 未找到 Antumi 窗口，请用 --remote-debugging-port=${port} 启动 Antumi。`);
   }
+  const snapJson = uninstall ? null : JSON.stringify(collectUsageSnapshot());
   const code = uninstall
-    ? "typeof window.__antumiEffortSliderDestroy==='function'?(window.__antumiEffortSliderDestroy(),'uninstalled'):'not-loaded'"
-    : `${fs.readFileSync(CLIENT_SRC, "utf8")}\n"injected";`;
+    ? "typeof window.__antumiEffortSliderDestroy==='function'&&window.__antumiEffortSliderDestroy();typeof window.__antumiTokenBoardDestroy==='function'&&window.__antumiTokenBoardDestroy();'uninstalled';"
+    : `${fs.readFileSync(CLIENT_SRC, "utf8")}\nwindow.__antumiTokenBoardInitialData=${snapJson};\n${fs.readFileSync(BOARD_SRC, "utf8")}\nwindow.__antumiTokenBoardPush&&window.__antumiTokenBoardPush(window.__antumiTokenBoardInitialData);\n"injected";`;
   for (const p of pages) {
     const out = await evalViaCdp(p.webSocketDebuggerUrl, code);
     console.log(`[CDP] ${p.title || p.url} -> ${out}`);

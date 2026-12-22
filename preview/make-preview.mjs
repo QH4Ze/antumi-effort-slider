@@ -5,7 +5,58 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const clientJs = fs.readFileSync(path.join(rootDir, "lib", "client.js"), "utf8");
+const tokenBoardJs = fs.readFileSync(path.join(rootDir, "lib", "token-board.js"), "utf8");
 const outPath = path.join(__dirname, "index.html");
+
+function buildDemoSnapshot() {
+  const now = new Date();
+  const projects = ["小程序", "Codex Enhanced", "Antumi", "比赛", "杂项"];
+  const models = [
+    "Gemini 4 Neon (Medium)",
+    "Gemini Neon (High)",
+    "Gemini 4 Neon (XHigh)",
+    "Gemini Neon (XHigh)",
+    "Gemini 4 Neon (High)",
+    "Gemini 4 Hydrogen (Medium)",
+    "Claude Opus 5.5 (High)",
+    "GPT-6-Luna · Codex (Medium)"
+  ];
+  const rows = [];
+  const sessions = [];
+  for (let i = 29; i >= 0; i--) {
+    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const day = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const wave = (Math.sin(i * 0.7) + 1.15) * (i % 5 === 0 ? 1.8 : i % 3 === 0 ? 0.35 : 0.9);
+    if (i % 7 === 4) continue;
+    for (let k = 0; k < 3; k++) {
+      const m = (i + k * 2) % models.length;
+      const p = (i + k) % projects.length;
+      const inp = Math.round(wave * (14 - k * 3.5) * 1e6 * (0.65 + ((i * 7 + k * 3) % 5) * 0.14));
+      const out = Math.round(inp * 0.011);
+      const cr = Math.round(inp * (0.91 + (k % 2) * 0.04));
+      const n = Math.max(2, Math.round(inp / 115000));
+      rows.push({ d: day, p, m, a: m >= 6 ? "claude" : "antigravity", in: inp, out, cr, cw: 0, n, sub: k === 2 ? Math.round((inp + out) * 0.25) : 0 });
+      sessions.push([day, p, `demo-${day}-${p}-${k}`]);
+    }
+  }
+  const nowMs = now.getTime();
+  return {
+    version: 1,
+    generatedAt: nowMs,
+    dbExists: true,
+    projects,
+    models,
+    rows,
+    sessions,
+    quotas: [
+      { agent: "antigravity", account: "default", windowKind: "session", group: null, used: 44, remaining: 56, resetAt: nowMs + 112 * 60000, identity: "demo@example.com" },
+      { agent: "antigravity", account: "default", windowKind: "session", group: "Orchestrator (Neon)", used: 44, remaining: 56, resetAt: nowMs + 112 * 60000, identity: "demo@example.com" },
+      { agent: "antigravity", account: "default", windowKind: "session", group: "Claude and GPT models", used: 0, remaining: 100, resetAt: nowMs + 297 * 60000, identity: "demo@example.com" },
+      { agent: "codex", account: "default", windowKind: "weekly", group: null, used: 63, remaining: 37, resetAt: nowMs + 96 * 3600000, identity: "demo@example.com" }
+    ]
+  };
+}
+const demoSnapshotJson = JSON.stringify(buildDemoSnapshot());
 
 const html = `<!doctype html>
 <html lang="zh-CN" data-theme="dark">
@@ -44,6 +95,12 @@ const html = `<!doctype html>
     <button class="pill" data-preset="codex">GPT-5.4 Codex (3档 · Codex皮肤)</button>
     <button class="pill" data-preset="locked">单档锁定模型</button>
   </div>
+
+  <section class="card" style="width:min(960px,100%)">
+    <h2><span>0. 新建会话首页 · 每日 Token 用量统计表（.chat-draft-start）</span></h2>
+    <p class="hint">支持 概览 / 模型（每日堆叠柱状图+趋势折线+悬浮明细） / 模型配额、按项目筛选与 全部 / 30 天 / 7 天 切换。</p>
+    <div class="chat-draft-start" style="display:flex;flex-direction:column;align-items:center;gap:10px" data-atb-host="1"></div>
+  </section>
 
   <div class="grid">
     <section class="card">
@@ -156,7 +213,9 @@ const html = `<!doctype html>
   renderMockDom();
   </script>
   <script>
+window.__antumiTokenBoardInitialData = ${demoSnapshotJson};
 ${clientJs}
+${tokenBoardJs}
   </script>
 </body>
 </html>

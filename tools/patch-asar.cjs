@@ -8,6 +8,8 @@ const { readFileFromAsar, patchSingleFileInAsar } = require("./asar-util.cjs");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const CLIENT_SRC = path.join(ROOT_DIR, "lib", "client.js");
+const TOKEN_BOARD_SRC = path.join(ROOT_DIR, "lib", "token-board.js");
+const COLLECTOR_SRC = path.join(ROOT_DIR, "lib", "usage-collector.cjs");
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "package.json"), "utf8"));
 
 const MAIN_ENTRY = "out/main/index.js";
@@ -50,9 +52,14 @@ function buildLoaderBlock() {
     "",
     START_MARKER,
     `;(function(){try{const e=require("electron"),f=require("node:fs"),p=require("node:path"),o=require("node:os");`,
-    `const getClient=()=>{const h=process.env.ANTUMI_HOME||p.join(o.homedir(),".antumi");const fp=p.join(h,"effort-slider","client.js");return f.existsSync(fp)?f.readFileSync(fp,"utf8"):null;};`,
+    `const extDir=()=>{const h=process.env.ANTUMI_HOME||p.join(o.homedir(),".antumi");return p.join(h,"effort-slider");};`,
+    `const readExt=(name)=>{const fp=p.join(extDir(),name);return f.existsSync(fp)?f.readFileSync(fp,"utf8"):null;};`,
+    `const loadCollector=()=>{try{const fp=p.join(extDir(),"usage-collector.cjs");if(!f.existsSync(fp))return null;delete require.cache[fp];return require(fp);}catch{return null;}};`,
     `const shouldInject=(url)=>{if(!url)return false;if(url.startsWith("file://"))return true;if(/^https?:\\/\\/(127\\.0\\.0\\.1|localhost)(:\\d+)?\\//i.test(url))return true;return false;};`,
-    `e.app.on("web-contents-created",(_ev,wc)=>{wc.on("dom-ready",()=>{try{if(!shouldInject(wc.getURL()))return;const code=getClient();if(code)wc.executeJavaScript(code,true).catch(()=>{});}catch{}});});`,
+    `e.app.on("web-contents-created",(_ev,wc)=>{let lastSig="",iv=null;const pushUsage=(force)=>{try{if(wc.isDestroyed()||!shouldInject(wc.getURL()))return;const c=loadCollector();if(!c)return;const sig=c.getDbSignature();if(!force&&sig===lastSig)return;lastSig=sig;const snap=c.collectUsageSnapshot();wc.executeJavaScript("window.__antumiTokenBoardInitialData="+JSON.stringify(snap)+";window.__antumiTokenBoardPush&&window.__antumiTokenBoardPush(window.__antumiTokenBoardInitialData);",true).catch(()=>{});}catch{}};`,
+    `wc.on("dom-ready",()=>{try{if(!shouldInject(wc.getURL()))return;const c1=readExt("client.js");if(c1)wc.executeJavaScript(c1,true).catch(()=>{});const c2=readExt("token-board.js");if(c2)wc.executeJavaScript(c2,true).catch(()=>{});pushUsage(true);if(!iv)iv=setInterval(()=>pushUsage(false),30000);}catch{}});`,
+    `wc.on("console-message",(ev,lvl,msg)=>{try{const t=typeof lvl==="string"?lvl:(typeof ev?.message==="string"?ev.message:String(msg||""));if(t==="__ANTUMI_TOKEN_BOARD_REFRESH__"){pushUsage(true);setTimeout(()=>pushUsage(true),900);}}catch{}});`,
+    `wc.on("destroyed",()=>{if(iv){clearInterval(iv);iv=null;}});});`,
     `}catch{}})();`,
     END_MARKER,
     ""
@@ -83,12 +90,16 @@ function deployExternalFiles(asarPath) {
   fs.mkdirSync(extDir, { recursive: true });
   const dstClient = path.join(extDir, "client.js");
   fs.copyFileSync(CLIENT_SRC, dstClient);
+  const dstBoard = path.join(extDir, "token-board.js");
+  if (fs.existsSync(TOKEN_BOARD_SRC)) fs.copyFileSync(TOKEN_BOARD_SRC, dstBoard);
+  const dstCollector = path.join(extDir, "usage-collector.cjs");
+  if (fs.existsSync(COLLECTOR_SRC)) fs.copyFileSync(COLLECTOR_SRC, dstCollector);
   fs.writeFileSync(path.join(extDir, "meta.json"), JSON.stringify({
     version: PKG.version,
     installedAt: new Date().toISOString(),
     asarPath
   }, null, 2), "utf8");
-  return { extDir, dstClient };
+  return { extDir, dstClient, dstBoard, dstCollector };
 }
 
 function atomicReplaceOrStage(stagedPath, targetPath, waitLock) {

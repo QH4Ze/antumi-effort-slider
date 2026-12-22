@@ -16,7 +16,7 @@ New-Item -ItemType Directory -Path (Join-Path $tmp "lib"), (Join-Path $tmp "tool
 $rawBase = "https://raw.githubusercontent.com/$Repo/$Branch"
 if ($Mirror) { $rawBase = ($Mirror.TrimEnd("/") + "/" + $rawBase) }
 
-$files = @("package.json", "lib/client.js", "tools/asar-util.cjs", "tools/patch-asar.cjs")
+$files = @("package.json", "lib/client.js", "lib/token-board.js", "lib/usage-collector.cjs", "tools/asar-util.cjs", "tools/patch-asar.cjs")
 try {
   foreach ($f in $files) {
     $url = "$rawBase/$f"

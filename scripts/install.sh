@@ -21,7 +21,7 @@ if [ -n "$MIRROR" ]; then
   RAW_BASE="${MIRROR%/}/$RAW_BASE"
 fi
 
-for f in package.json lib/client.js tools/asar-util.cjs tools/patch-asar.cjs; do
+for f in package.json lib/client.js lib/token-board.js lib/usage-collector.cjs tools/asar-util.cjs tools/patch-asar.cjs; do
   curl -fsSL "$RAW_BASE/$f" -o "$TMP_DIR/$f"
 done
 
