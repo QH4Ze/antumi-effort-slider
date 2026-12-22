@@ -1,0 +1,20 @@
+{
+  "name": "antumi-effort-slider",
+  "version": "1.0.0",
+  "description": "Codex & Claude Code 风格推理等级物理滑条插件（适配 Antumi 桌面端）",
+  "main": "./lib/client.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "install:patch": "node tools/patch-asar.cjs install",
+    "uninstall:patch": "node tools/patch-asar.cjs uninstall",
+    "status": "node tools/patch-asar.cjs status",
+    "dry-run": "node tools/patch-asar.cjs install --dry-run",
+    "inject": "node tools/inject-cdp.cjs",
+    "eject": "node tools/inject-cdp.cjs --uninstall",
+    "preview": "node preview/make-preview.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT"
+}
