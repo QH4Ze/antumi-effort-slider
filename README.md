@@ -1,8 +1,8 @@
 # Antumi Effort Slider
 
-在 Antumi 桌面端拖动滑条切换推理强度，在新建会话页查看每日 Token 用量、各模型占比和配额重置时间。
+在 Antumi 桌面端拖动滑条切换推理强度，在模型选择器右侧查看输出速度和缓存命中率，在新建会话页查看每日 Token 用量、各模型占比和配额重置时间。
 
-[下载 v1.2.0 安装包](https://github.com/QH4Ze/antumi-effort-slider/releases/download/v1.2.0/antumi-effort-slider-v1.2.0.zip) · [版本说明与校验文件](https://github.com/QH4Ze/antumi-effort-slider/releases/tag/v1.2.0) · [安装与卸载](#安装与卸载) · [常见问题](#常见问题)
+[下载 v1.3.0 安装包](https://github.com/QH4Ze/antumi-effort-slider/releases/download/v1.3.0/antumi-effort-slider-v1.3.0.zip) · [版本说明与校验文件](https://github.com/QH4Ze/antumi-effort-slider/releases/tag/v1.3.0) · [安装与卸载](#安装与卸载) · [常见问题](#常见问题)
 
 | Codex · 深色星尘轨道 | Claude · 浅色点阵轨道 |
 | :---: | :---: |
@@ -56,6 +56,17 @@ ANTUMI_SLIDER_REPO="QH4Ze/antumi-effort-slider" \
 ```
 
 </details>
+
+## 聊天指标
+
+模型选择器右侧显示最近一轮的两项指标，示例：
+
+**GPT-5.5 ▾　130.2 tok/s · 缓存 94.0%**
+
+- **输出速度**：输出 Token 数除以整轮耗时，包含工具调用和等待时间，不是瞬时生成速度。
+- **缓存命中率**：本轮各模型读取的缓存 Token 总数除以输入 Token 总数。输入量为零或缓存数据不完整时显示「—」。
+
+指标栏沿用聊天界面的字体，不额外显示上下文占用。数据来自当前会话，约每秒刷新一次；未上报的指标显示「—」。离线预览仅展示滑条和看板，聊天指标需在 Antumi 桌面端查看。
 
 ## 推理滑条
 
