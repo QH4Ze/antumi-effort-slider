@@ -68,7 +68,7 @@
 │   ├── install.ps1           # Windows PowerShell 一行在线安装脚本
 │   └── install.sh            # macOS / Linux 一行在线安装脚本
 ├── preview/                  # 离线交互预览生成器与生成的 preview/index.html
-├── test/                     # node:test 单元测试套件（66 项测试）
+├── test/                     # node:test 单元测试套件（67 项测试）
 ├── docs/                     # 设计文档（docs/specs/）与界面截图（docs/screenshots/）
 ├── install.cmd               # Windows 离线双击安装入口
 ├── uninstall.cmd             # Windows 离线双击还原入口
@@ -128,7 +128,7 @@ npm run eject            # 卸载本次运行期注入
 ## 开发与验证
 
 ```bash
-npm test                 # 运行全部 66 项单元测试
+npm test                 # 运行全部 67 项单元测试
 npm run preview          # 基于当前源码重新生成离线预览 preview/index.html
 npm run dry-run          # 检查本机 app.asar 兼容性
 ```

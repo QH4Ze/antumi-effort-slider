@@ -251,3 +251,43 @@ test("quick-undo works independently without question-popup via shared composer-
   assert.equal(createdButtons.length, 0);
   assert.equal(sandbox.window.__antumiQuickUndoDestroy, undefined);
 });
+
+test("quick-undo scheduleScan does not starve under continuous unrelated DOM mutations", () => {
+  const libDir = path.resolve("lib");
+  const src = `${bundleLoader.buildSharedBundle(libDir)}\n;\n${bundleLoader.buildFeatureBundle(libDir, "quickUndo")}`;
+  let clearCount = 0;
+  let scheduledFn = null;
+  let mutateCb = null;
+  const head = { appendChild() {} };
+  const doc = {
+    documentElement: {},
+    head,
+    createElement: () => ({ id: "", textContent: "" }),
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => []
+  };
+  const sandbox = {
+    window: {},
+    document: doc,
+    getComputedStyle: () => ({ display: "block", visibility: "visible", opacity: "1" }),
+    MutationObserver: class {
+      constructor(cb) { mutateCb = cb; }
+      observe() {}
+      disconnect() {}
+    },
+    setTimeout: (fn) => { scheduledFn = fn; return 1; },
+    clearTimeout: () => { clearCount++; },
+    console
+  };
+  sandbox.globalThis = sandbox;
+  sandbox.window.document = doc;
+  vm.runInNewContext(src, sandbox);
+  assert.equal(typeof scheduledFn, "function");
+  for (let i = 0; i < 10; i++) {
+    mutateCb([{ type: "attributes", target: { nodeType: 1 } }]);
+  }
+  assert.equal(clearCount, 0);
+  scheduledFn();
+  sandbox.window.__antumiQuickUndoDestroy();
+});
