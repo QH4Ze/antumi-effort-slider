@@ -167,6 +167,35 @@ test("thinking-translate engine handles machine fallback, OpenAI SSE streaming, 
     proxyConfig: null
   });
   assert.equal(bypassed.proxyUrl, null);
+
+  const seenThinkingFlags = [];
+  const strictFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    seenThinkingFlags.push(Boolean(body.thinking));
+    if (body.thinking) return makeJsonResponse({ error: "unknown field thinking" }, 400);
+    return makeJsonResponse({ choices: [{ message: { content: "自动降级成功" } }] });
+  };
+  const fallbackText = await engine.requestCustomChannel({
+    baseUrl: "https://strict-openai.example.com/v1",
+    apiKey: "sk-strict",
+    model: "gpt-4o-mini",
+    system: "sys",
+    user: "usr",
+    stream: false,
+    fetchImpl: strictFetch
+  });
+  assert.equal(fallbackText, "自动降级成功");
+  assert.deepEqual(seenThinkingFlags, [true, false]);
+  await engine.requestCustomChannel({
+    baseUrl: "https://strict-openai.example.com/v1",
+    apiKey: "sk-strict",
+    model: "gpt-4o-mini",
+    system: "sys",
+    user: "usr2",
+    stream: false,
+    fetchImpl: strictFetch
+  });
+  assert.deepEqual(seenThinkingFlags, [true, false, false]);
 });
 
 test("thinking-translate service isolates secrets, blocks key forwarding on baseUrl change, and caches translations", async () => {
@@ -411,4 +440,123 @@ test("thinking-translate renderer bundle compiles cleanly and registers destroy/
   assert.ok(removed.includes("interval"));
   assert.ok(removed.includes("storage"));
   assert.equal(attrs.size, 0);
+});
+
+test("thinking-translate small-model bridge borrows supported agent conversation when antigravity rejects one-off requests", async () => {
+  const bridge = require("../lib/thinking-translate/bridge.js");
+  const prevHud = globalThis.__antumiAgentHud;
+  try {
+    const calledIds = [];
+    const fakeRpc = {
+      on() {},
+      async call(method, params) {
+        if (method === "conversations.list") {
+          return [
+            { id: "conv-agy", agent: "antigravity" },
+            { id: "conv-codex", agent: "codex" }
+          ];
+        }
+        if (method === "conversations.translate") {
+          calledIds.push(params.id);
+          if (params.id === "conv-agy") throw new Error("antigravity takes no one-off requests");
+          return { text: "借用 Codex 小模型转译成功", model: "gpt-5-mini" };
+        }
+        throw new Error(`unexpected rpc: ${method}`);
+      }
+    };
+    globalThis.__antumiAgentHud = { rpcBridge: { findAntumiRpc: () => fakeRpc } };
+
+    const client = bridge.createClient();
+    const res = await client.translateReasoning(
+      { text: "Distinction discovered between patch and plugin.", to: "zh-CN", conversationId: "conv-agy" },
+      { mode: "ai", aiSource: "small-model" }
+    );
+    assert.equal(res.text, "借用 Codex 小模型转译成功");
+    assert.equal(res.model, "gpt-5-mini");
+    assert.deepEqual(calledIds, ["conv-codex"]);
+
+    const agyOnlyRpc = {
+      on() {},
+      async call(method, params) {
+        if (method === "conversations.list") return [{ id: "conv-agy", agent: "antigravity" }];
+        if (method === "conversations.translate") throw new Error("antigravity takes no one-off requests");
+        throw new Error(`unexpected rpc: ${method}`);
+      }
+    };
+    globalThis.__antumiAgentHud = { rpcBridge: { findAntumiRpc: () => agyOnlyRpc } };
+    const client2 = bridge.createClient();
+    await assert.rejects(
+      () => client2.translateReasoning(
+        { text: "Distinction discovered.", to: "zh-CN", conversationId: "conv-agy" },
+        { mode: "ai", aiSource: "small-model" }
+      ),
+      /不支持 Antumi 内置小模型直译/
+    );
+
+    const recentCalls = [];
+    const recentRpc = {
+      on() {},
+      async call(method, params) {
+        if (method === "conversations.list") {
+          return [
+            { id: "conv-agy", agent: "antigravity", updatedAt: 3000 },
+            { id: "conv-claude-old", agent: "claude", updatedAt: 1000 },
+            { id: "conv-codex-new", agent: "codex", updatedAt: 2500 }
+          ];
+        }
+        if (method === "conversations.translate") {
+          recentCalls.push(params.id);
+          return { text: "优先选中最近活跃的 Codex", model: "gpt-6-luna" };
+        }
+        throw new Error(`unexpected rpc: ${method}`);
+      }
+    };
+    globalThis.__antumiAgentHud = { rpcBridge: { findAntumiRpc: () => recentRpc } };
+    const client3 = bridge.createClient();
+    const res3 = await client3.translateReasoning(
+      { text: "Repository path requires inspection.", to: "zh-CN", conversationId: "conv-agy" },
+      { mode: "ai", aiSource: "small-model" }
+    );
+    assert.equal(res3.text, "优先选中最近活跃的 Codex");
+    assert.deepEqual(recentCalls, ["conv-codex-new"]);
+
+    const fallbackCalls = [];
+    const timeoutRpc = {
+      on() {},
+      async call(method, params) {
+        if (method === "conversations.list") {
+          return [
+            { id: "conv-agy", agent: "antigravity", updatedAt: 3000 },
+            { id: "conv-claude-hang", agent: "claude", updatedAt: 2800 },
+            { id: "conv-codex-ok", agent: "codex", updatedAt: 2000 }
+          ];
+        }
+        if (method === "conversations.translate") {
+          fallbackCalls.push(params.id);
+          if (params.id === "conv-claude-hang") return new Promise(() => {});
+          return { text: "超时后自动回退到 Codex", model: "gpt-6-luna" };
+        }
+        throw new Error(`unexpected rpc: ${method}`);
+      }
+    };
+    globalThis.__antumiAgentHud = { rpcBridge: { findAntumiRpc: () => timeoutRpc } };
+    const client4 = bridge.createClient({ smallModelTimeoutMs: 40 });
+    const res4 = await client4.translateReasoning(
+      { text: "Existing documentation should contain guidelines.", to: "zh-CN", conversationId: "conv-agy" },
+      { mode: "ai", aiSource: "small-model" }
+    );
+    assert.equal(res4.text, "超时后自动回退到 Codex");
+    assert.deepEqual(fallbackCalls, ["conv-claude-hang", "conv-codex-ok"]);
+
+    fallbackCalls.length = 0;
+    const res5 = await client4.translateReasoning(
+      { text: "Second request should skip cooled claude directly.", to: "zh-CN", conversationId: "conv-agy" },
+      { mode: "ai", aiSource: "small-model" }
+    );
+    assert.equal(res5.text, "超时后自动回退到 Codex");
+    assert.deepEqual(fallbackCalls, ["conv-codex-ok"]);
+  } finally {
+    if (prevHud === undefined) delete globalThis.__antumiAgentHud;
+    else globalThis.__antumiAgentHud = prevHud;
+  }
 });
