@@ -42,13 +42,15 @@
   .demo-chat-msg .copy-button{display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--sub);cursor:pointer}
   .demo-chat-msg .copy-button:hover{color:var(--text);background:var(--item-hover)}
   .demo-chat-msg .copy-button svg{width:14px;height:14px}
+  .demo-chat-view .chat-input-card{display:flex;align-items:center;gap:8px;min-height:48px}
+  .demo-chat-view textarea{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;padding:8px}
 </style>
 </head>
 <body>
   <div class="bar">
     <button class="pill is-on" id="themeBtn">切换主题：暗色</button>
     <button class="pill" id="hudToggleBtn">打开多 Agent 协同时间线</button>
-    <button class="pill" id="qPopupDemoBtn">触发问题选择弹窗</button>
+    <button class="pill" id="qPopupDemoBtn">体验多题快捷选择</button>
     <button class="pill is-on" data-preset="codex">GPT-5.3 Astra (5档+持续+Fast · Codex)</button>
     <button class="pill" data-preset="claude">Claude Opus 4.6 (4档+Fast · Claude)</button>
     <button class="pill" data-preset="gemini">Gemini 2.5 Pro (4档 · Codex)</button>
@@ -99,9 +101,9 @@
   </section>
 
   <section class="card" style="width:min(960px,100%)">
-    <h2><span>4. 回答底部快捷撤回按钮预览（quick-undo）</span></h2>
-    <p class="hint">仅挂载在最新一条已完成 AI 回答下方、紧邻原生复制按钮右侧；点击直接发送撤回上一步指令。</p>
-    <div class="chat-view demo-chat-view" data-antumi-quick-undo-host="true">
+    <h2><span>4. 快捷选择与撤回</span></h2>
+    <p class="hint">点击最新回答下的「快捷选择」，或先写一段草稿再提交，查看草稿保护效果。预览仅记录本地日志。</p>
+    <div class="chat-view demo-chat-view" data-conversation-id="demo-choices" data-antumi-quick-undo-host="true">
       <div class="chat-list demo-chat-list">
         <div class="chat-assistant demo-chat-msg" data-message-id="m-old">
           <div>历史回答：已初始化配置文件（旧消息不会挂载撤回按钮）。</div>
@@ -111,12 +113,16 @@
           </div>
         </div>
         <div class="chat-assistant demo-chat-msg" data-message-id="m-latest">
-          <div>最新回答：已按你的要求修改了登录校验与路由中间件。</div>
+          <div class="chat-markdown"><ol><li>先预览界面</li><li>先检查交互</li></ol><p>你想用哪一种？</p></div>
           <div class="chat-message-actions">
             <button type="button" class="copy-button" title="复制"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V4a1 1 0 0 1 1-1h7"/></svg></button>
             <span class="hint">刚刚</span>
           </div>
         </div>
+      </div>
+      <div class="chat-input-card">
+        <textarea class="chat-input" rows="1" placeholder="可在这里输入草稿" aria-label="预览草稿"></textarea>
+        <button class="chat-input-button pill" type="button">模拟发送</button>
       </div>
     </div>
   </section>
@@ -237,7 +243,7 @@
   renderMockDom();
   </script>
   <script>
-window.__antumiAgentHudInitialData = {"version":1,"generatedAt":1798020299729,"dbExists":true,"error":null,"conversations":{"conv-demo-main":{"id":"conv-demo-main","title":"结账时重试失败的付款 · 多 Agent 协同","agent":"claude","project":"storefront","updatedAt":1798020299729},"conv-child-codex":{"id":"conv-child-codex","title":"审一遍重试的改动","agent":"codex","project":"storefront","parentId":"conv-demo-main","updatedAt":1798020059729},"conv-child-ds":{"id":"conv-child-ds","title":"补上日语确认文案","agent":"deepseek","project":"storefront","parentId":"conv-demo-main","updatedAt":1798020179729},"conv-child-ag":{"id":"conv-child-ag","title":"订单页加载动画方案","agent":"antigravity","project":"storefront","parentId":"conv-demo-main","updatedAt":1798020239729}},"agentCalls":[{"id":"call-demo-1","parentId":"conv-demo-main","conversationId":"conv-child-codex","ref":"review-retry","agent":"codex","profileName":"Codex · 代码审查员","model":"gpt-6.3-astra","effort":"high","instruction":"只读审阅 checkout/pay.ts 的幂等键与超时重试改动，检查是否存在重复扣款边界。","result":"发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","error":"","state":"completed","readOnly":true,"workspace":"shared","scope":null,"waiting":null,"attempt":1,"questions":[],"createdAt":1798019459729,"updatedAt":1798019699729,"endedAt":1798019699729,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-2","parentId":"conv-demo-main","conversationId":"conv-child-ds","ref":"i18n-ja","agent":"deepseek","profileName":"DeepSeek Harness","model":"deepseek-v4","effort":"medium","instruction":"请补上「仍在确认」的日语文案，保持与现有结算页语气一致。","result":"已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","error":"","state":"completed","readOnly":false,"workspace":"worktree","scope":["locales/ja-JP.json"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798019579729,"updatedAt":1798019759729,"endedAt":1798019759729,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-3","parentId":"conv-demo-main","conversationId":"conv-child-ag","ref":"ui-spinner","agent":"antigravity","profileName":"Antigravity · UI 架构","model":"gemini-4-neon","effort":"high","instruction":"订单页在确认扣款时能否放一个小的加载动画并防重复点击？","result":"","error":"","state":"awaiting","readOnly":false,"workspace":"shared","scope":["src/checkout/"],"waiting":{"kind":"question"},"attempt":1,"questions":[{"id":"q-demo-1","text":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","options":["允许查看订单状态（推荐）","保持加载态直至超时"],"askedAt":1798020179729,"attempt":1,"answer":null,"answeredAt":null,"open":true}],"createdAt":1798019879729,"updatedAt":1798020239729,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-4","parentId":"conv-demo-main","conversationId":"conv-child-claude","ref":"test-sandbox","agent":"claude","profileName":"Claude · 测试验证专员","model":"claude-opus-5.5","effort":"high","instruction":"在支付沙箱重跑 checkout 回归测试与并发幂等用例。","result":"","error":"","state":"running","readOnly":false,"workspace":"worktree","scope":["test/checkout/"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798019879729,"updatedAt":1798020284729,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-5","parentId":"conv-demo-main","conversationId":"conv-child-kimi","ref":"audit-log","agent":"kimi","profileName":"Kimi · 审计日志","model":"kimi-k2","effort":"medium","instruction":"补充支付重试埋点与幂等冲突告警字段。","result":"","error":"","state":"running","readOnly":false,"workspace":"worktree","scope":["src/telemetry/"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798019879729,"updatedAt":1798020279729,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-6","parentId":"conv-demo-main","conversationId":"conv-child-opencode","ref":"perf-bench","agent":"opencode","profileName":"OpenCode · 压测","model":"gpt-5.3","effort":"medium","instruction":"对 /pay/retry 接口压测 200 QPS 并汇报 P99。","result":"","error":"","state":"running","readOnly":true,"workspace":"shared","scope":null,"waiting":null,"attempt":1,"questions":[],"createdAt":1798019879729,"updatedAt":1798020287729,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"}],"discussions":[{"id":"disc-demo-1","title":"自我检测有什么问题，并进行修复","topic":"排查并发写入与备份恢复竞态","format":"roundtable","state":"done","round":2,"maxRounds":2,"chairId":"m-codex","project":"Antumi","createdAt":1798018979729,"updatedAt":1798019219729,"members":[{"id":"m-codex","position":0,"conversationId":"c-d-1","agent":"codex","model":"gpt-6.3-astra","name":"Codex · gpt-6.3-astra","role":"主持"},{"id":"m-ag","position":1,"conversationId":"c-d-2","agent":"antigravity","model":"gemini-4-neon","name":"Antigravity","role":"评审"}],"posts":[{"id":"p-1","sequence":1,"round":1,"memberId":"m-codex","kind":"opening","state":"done","mentions":[],"replyTo":null,"verdict":null,"text":"初步审查发现：暂存路径固定且卸载前未校验备份构建哈希。","error":"","createdAt":1798018979729,"updatedAt":1798019039729},{"id":"p-2","sequence":2,"round":1,"memberId":"m-ag","kind":"rebuttal","state":"done","mentions":["m-codex"],"replyTo":"p-1","verdict":"agree","text":"同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","error":"","createdAt":1798019099729,"updatedAt":1798019159729}]}],"squadCalls":[],"taskCalls":[],"deliveries":[],"messagesByConv":{"conv-demo-main":[{"sequence":1,"role":"user","agent":"claude","text":"银行卡付款第一次失败就被丢掉了，请加上重试，但绝不能扣两次款。","complete":true,"createdAt":1798019399729},{"sequence":2,"role":"assistant","agent":"claude","text":"重试已经加上，每个订单现在带一个幂等键，同时已并行委派审查、文案与测试。","complete":true,"createdAt":1798019819729}]}};
+window.__antumiAgentHudInitialData = {"version":1,"generatedAt":1798026476023,"dbExists":true,"error":null,"conversations":{"conv-demo-main":{"id":"conv-demo-main","title":"结账时重试失败的付款 · 多 Agent 协同","agent":"claude","project":"storefront","updatedAt":1798026476023},"conv-child-codex":{"id":"conv-child-codex","title":"审一遍重试的改动","agent":"codex","project":"storefront","parentId":"conv-demo-main","updatedAt":1798026236023},"conv-child-ds":{"id":"conv-child-ds","title":"补上日语确认文案","agent":"deepseek","project":"storefront","parentId":"conv-demo-main","updatedAt":1798026356023},"conv-child-ag":{"id":"conv-child-ag","title":"订单页加载动画方案","agent":"antigravity","project":"storefront","parentId":"conv-demo-main","updatedAt":1798026416023}},"agentCalls":[{"id":"call-demo-1","parentId":"conv-demo-main","conversationId":"conv-child-codex","ref":"review-retry","agent":"codex","profileName":"Codex · 代码审查员","model":"gpt-6.3-astra","effort":"high","instruction":"只读审阅 checkout/pay.ts 的幂等键与超时重试改动，检查是否存在重复扣款边界。","result":"发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","error":"","state":"completed","readOnly":true,"workspace":"shared","scope":null,"waiting":null,"attempt":1,"questions":[],"createdAt":1798025636023,"updatedAt":1798025876023,"endedAt":1798025876023,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-2","parentId":"conv-demo-main","conversationId":"conv-child-ds","ref":"i18n-ja","agent":"deepseek","profileName":"DeepSeek Harness","model":"deepseek-v4","effort":"medium","instruction":"请补上「仍在确认」的日语文案，保持与现有结算页语气一致。","result":"已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","error":"","state":"completed","readOnly":false,"workspace":"worktree","scope":["locales/ja-JP.json"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798025756023,"updatedAt":1798025936023,"endedAt":1798025936023,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-3","parentId":"conv-demo-main","conversationId":"conv-child-ag","ref":"ui-spinner","agent":"antigravity","profileName":"Antigravity · UI 架构","model":"gemini-4-neon","effort":"high","instruction":"订单页在确认扣款时能否放一个小的加载动画并防重复点击？","result":"","error":"","state":"awaiting","readOnly":false,"workspace":"shared","scope":["src/checkout/"],"waiting":{"kind":"question"},"attempt":1,"questions":[{"id":"q-demo-1","text":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","options":["允许查看订单状态（推荐）","保持加载态直至超时"],"askedAt":1798026356023,"attempt":1,"answer":null,"answeredAt":null,"open":true}],"createdAt":1798026056023,"updatedAt":1798026416023,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-4","parentId":"conv-demo-main","conversationId":"conv-child-claude","ref":"test-sandbox","agent":"claude","profileName":"Claude · 测试验证专员","model":"claude-opus-5.5","effort":"high","instruction":"在支付沙箱重跑 checkout 回归测试与并发幂等用例。","result":"","error":"","state":"running","readOnly":false,"workspace":"worktree","scope":["test/checkout/"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798026056023,"updatedAt":1798026461023,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-5","parentId":"conv-demo-main","conversationId":"conv-child-kimi","ref":"audit-log","agent":"kimi","profileName":"Kimi · 审计日志","model":"kimi-k2","effort":"medium","instruction":"补充支付重试埋点与幂等冲突告警字段。","result":"","error":"","state":"running","readOnly":false,"workspace":"worktree","scope":["src/telemetry/"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798026056023,"updatedAt":1798026456023,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-6","parentId":"conv-demo-main","conversationId":"conv-child-opencode","ref":"perf-bench","agent":"opencode","profileName":"OpenCode · 压测","model":"gpt-5.3","effort":"medium","instruction":"对 /pay/retry 接口压测 200 QPS 并汇报 P99。","result":"","error":"","state":"running","readOnly":true,"workspace":"shared","scope":null,"waiting":null,"attempt":1,"questions":[],"createdAt":1798026056023,"updatedAt":1798026464023,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"}],"discussions":[{"id":"disc-demo-1","title":"自我检测有什么问题，并进行修复","topic":"排查并发写入与备份恢复竞态","format":"roundtable","state":"done","round":2,"maxRounds":2,"chairId":"m-codex","project":"Antumi","createdAt":1798025156023,"updatedAt":1798025396023,"members":[{"id":"m-codex","position":0,"conversationId":"c-d-1","agent":"codex","model":"gpt-6.3-astra","name":"Codex · gpt-6.3-astra","role":"主持"},{"id":"m-ag","position":1,"conversationId":"c-d-2","agent":"antigravity","model":"gemini-4-neon","name":"Antigravity","role":"评审"}],"posts":[{"id":"p-1","sequence":1,"round":1,"memberId":"m-codex","kind":"opening","state":"done","mentions":[],"replyTo":null,"verdict":null,"text":"初步审查发现：暂存路径固定且卸载前未校验备份构建哈希。","error":"","createdAt":1798025156023,"updatedAt":1798025216023},{"id":"p-2","sequence":2,"round":1,"memberId":"m-ag","kind":"rebuttal","state":"done","mentions":["m-codex"],"replyTo":"p-1","verdict":"agree","text":"同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","error":"","createdAt":1798025276023,"updatedAt":1798025336023}]}],"squadCalls":[],"taskCalls":[],"deliveries":[],"messagesByConv":{"conv-demo-main":[{"sequence":1,"role":"user","agent":"claude","text":"银行卡付款第一次失败就被丢掉了，请加上重试，但绝不能扣两次款。","complete":true,"createdAt":1798025576023},{"sequence":2,"role":"assistant","agent":"claude","text":"重试已经加上，每个订单现在带一个幂等键，同时已并行委派审查、文案与测试。","complete":true,"createdAt":1798025996023}]}};
 window.__antumiAgentHudMockNavigate = function (target) { log("HUD 跳转目标 -> " + JSON.stringify(target)); };
 window.__antumiAgentHudMockRpc = {
   on: function () { return function () {}; },
@@ -564,7 +570,7 @@ window.__antumiQuickUndoMockSend = function (text) { log("快捷撤回已发送 
   }
 
   function isChatBusy(chatView, composerCard) {
-    if (chatView?.querySelector('.chat-request[data-waiting="true"]')) return true;
+    if (chatView?.querySelector('.chat-request[data-waiting]:not([data-waiting="false"])')) return true;
     if (composerCard) {
       if (composerCard.hasAttribute("data-working") || composerCard.hasAttribute("data-awaiting")) return true;
       if (composerCard.hidden || composerCard.hasAttribute("inert")) return true;
@@ -574,6 +580,11 @@ window.__antumiQuickUndoMockSend = function (text) { log("快捷撤回已发送 
   }
 
   function findCodeMirrorView(card) {
+    // 新版 CodeMirror 的 findFromDOM 通过 cmTile.root 取视图；DOM 文本还包含占位提示。
+    function viewOf(node) {
+      const view = node?.cmTile?.root?.view ?? node?.cmView?.view;
+      return typeof view?.dispatch === "function" && view.state?.doc != null ? view : null;
+    }
     const candidates = [
       card.querySelector(".cm-content.chat-input"),
       card.querySelector(".cm-content"),
@@ -583,10 +594,11 @@ window.__antumiQuickUndoMockSend = function (text) { log("快捷撤回已发送 
     for (const el of candidates) {
       let cur = el;
       for (let depth = 0; depth < 4 && cur; depth++, cur = cur.parentElement) {
-        if (cur.cmView?.view && typeof cur.cmView.view.dispatch === "function") return cur.cmView.view;
+        const view = viewOf(cur);
+        if (view) return view;
       }
-      const cmContent = el.querySelector?.(".cm-content");
-      if (cmContent?.cmView?.view && typeof cmContent.cmView.view.dispatch === "function") return cmContent.cmView.view;
+      const nested = viewOf(el.querySelector?.(".cm-content"));
+      if (nested) return nested;
     }
     return null;
   }
@@ -636,7 +648,7 @@ window.__antumiQuickUndoMockSend = function (text) { log("快捷撤回已发送 
   function findSendButton(card) {
     const primary = card.querySelector("button.chat-input-button:not([data-stop])");
     if (primary) return primary;
-    for (const btn of card.querySelectorAll("button")) {
+    for (const btn of card.querySelectorAll?.("button") || []) {
       if (btn.hasAttribute("data-stop")) continue;
       if (/发送|send|submit/.test(`${btn.getAttribute("aria-label") || ""} ${btn.getAttribute("title") || ""} ${btn.textContent || ""}`.toLowerCase())) {
         return btn;
@@ -899,24 +911,13 @@ window.__antumiQuickUndoMockSend = function (text) { log("快捷撤回已发送 
     }
   }
 
-  function chatMetrics(turn) {
-    const models = turn?.metering?.models;
-    const rows = Array.isArray(models) && models.length ? models : [];
-    const output = turn?.usage?.output ?? (rows.length ? rows.reduce((n, m) => n + (Number(m?.output) || 0), 0) : null);
-    const input = rows.reduce((n, m) => n + (Number(m?.input) || 0), 0);
-    const read = rows.reduce((n, m) => n + (Number(m?.cacheRead) || 0), 0);
-    const speed = Number.isFinite(output) && turn?.durationMs > 0 ? (output * 1000 / turn.durationMs).toFixed(1) : "—";
-    const cache = input > 0 && rows.every((m) => Number.isFinite(m?.cacheRead)) ? `${(100 * read / input).toFixed(1)}%` : "—";
-    return { speed, cache };
-  }
-
   const core = {
     VERSION, STORAGE_KEY, STYLE_ID, DEFAULT_SETTINGS,
     clamp, pctFromIndex, indexFromPct, detentTargetIndex,
     motionStep, detectSkinFamily, isPersistentOption, splitEffortOptions,
     formatEffortLabel, classifyEffortTier, resolveTriggerEffortBadge, computeFlowSpeedMultiplier,
     generateStardustSeeds, isEffortOptionList, isSpeedOptionList,
-    isStandaloneEffortTriggerMeta, isStandaloneSpeedTriggerMeta, parseSettings, chatMetrics
+    isStandaloneEffortTriggerMeta, isStandaloneSpeedTriggerMeta, parseSettings
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = core;
@@ -2419,39 +2420,6 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
     }
   }
 
-  function refreshMetrics() {
-    document.querySelectorAll(".chat-view[data-conversation-id] .chat-input-card .chat-options").forEach((bar) => {
-      let f = dom.getReactFiber(bar);
-      let top = f;
-      while (top?.return) top = top.return;
-      if (top?.alternate && top.stateNode?.current === top.alternate) f = f.alternate;
-      while (f && f.type?.name !== "ConversationChat") f = f.return;
-      const spacer = bar.querySelector(":scope > .chat-dock-spacer");
-      let strip = bar.querySelector(":scope > .aes-metrics");
-      if (!f || !spacer) { strip?.remove(); return; }
-      let turn;
-      for (let h = f.memoizedState; h && !turn; h = h.next) {
-        const items = h.memoizedState?.[0];
-        if (Array.isArray(items)) turn = items.findLast((i) => i?.kind === "turn");
-      }
-      const { speed, cache } = core.chatMetrics(turn);
-      if (!strip) {
-        strip = document.createElement("div");
-        strip.className = "aes-metrics";
-        strip.style.cssText = "display:flex;align-items:center;min-width:0;flex-wrap:wrap;white-space:nowrap;gap:2px 6px;margin-inline-start:4px;font:inherit";
-        strip.innerHTML = "<span></span><span></span>";
-      }
-      if (spacer.previousElementSibling !== strip) spacer.before(strip);
-      const [rate, hit] = strip.children;
-      const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
-      set(rate, `${speed} tok/s`);
-      rate.title = "最近一轮输出 Token ÷ 整轮耗时（含工具等待）";
-      set(hit, `·  缓存 ${cache}`);
-      hit.title = "最近一轮缓存读取量 ÷ 输入量";
-    });
-  }
-  const metricsTimer = setInterval(refreshMetrics, 1000);
-
   function scanDom() {
     cleanupLegacySlider();
     styles.ensureStyles();
@@ -2485,7 +2453,7 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
   function isInternalMutation(m) {
     const t = m.target;
     if (!t || t.nodeType !== 1) return false;
-    return !!(t.closest("[data-aes-widget]") || t.closest(".aes-settings-pop") || t.closest("[data-aes-trigger-effort]") || t.closest(".aes-metrics"));
+    return !!(t.closest("[data-aes-widget]") || t.closest(".aes-settings-pop") || t.closest("[data-aes-trigger-effort]"));
   }
 
   const mo = new MutationObserver((records) => {
@@ -2544,8 +2512,6 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
   document.addEventListener("keydown", onDocKeyDown, true);
 
   window.__antumiEffortSliderDestroy = function destroy() {
-    clearInterval(metricsTimer);
-    document.querySelectorAll(".aes-metrics").forEach((el) => el.remove());
     mo.disconnect();
     window.removeEventListener("storage", onStorage);
     document.removeEventListener("pointerdown", onDocPointerDown, true);
@@ -4363,7 +4329,6 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
   const VERSION = "1.0.0";
   const STYLE_ID = "antumi-question-popup-styles";
   const ROOT_ID = "antumi-question-popup-root";
-  const STORAGE_KEY = "antumi.questionPopup.dismissed.v1";
   const SETTLE_MS = 750;
   const MIN_OPTIONS = 2;
   const MAX_OPTIONS = 8;
@@ -4374,9 +4339,13 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
   const NON_QUESTION_LEAD_RE =
     /(?:步骤|原因|改动|修改|变更|总结|清单|示例|结果|说明|注意事项|优点|缺点|包括|例如|已完成|steps|summary|changes|examples|results)(?:如下|包括)?[：:]?$/i;
 
-  const OPTIONS_HEADING_RE = /^(?:可选项|选项|可选方案|方案|可选|options|choices)(?:如下)?[：:]?$/i;
+  const OPTIONS_HEADING_RE = /^(?:可选项|选项|可选方案|方案|可选|options|choices)(?:如下|包括|有)?[：:]?$/i;
   const REPLY_HINT_RE = /回复\s*(?:数字|编号|选项|字母|[1-9A-H])|\breply with\b/i;
+  const PERSONAL_CHOICE_RE = /[你您](?:更|会|想要?|希望|打算|准备|要|决定|比较){0,2}(?:选[择用]?|采用|使用|用|喜欢|偏好|倾向于?|要|先?做|先?看|先?试|先?处理)(?:哪一?[种个项款条]|什么)|选[择用]?哪|\bwhich .{0,40}do you (?:want|prefer)\b|\bwhich\s+(?:one|option|approach|way|style|plan|strategy)\s+(?:should|would|do)\b/i;
+  const ANSWER_RE = /^(?:答案(?:是|为|[:：])|正确答案|结论(?:是|为|[:：])|(?:两者|二者|以上选项)都|the (?:correct )?answer (?:is|:))/i;
   const BACK_REFERENCE_RE = /(?:哪一?[个项种条款边]|哪)(?:方案|选项|方式|版本|路线)?(?:呢|好)?[？?。！!]?$|(?:上述|以上|前者|后者|二选一|请选)|\b(?:which (?:one|option|approach|plan)|which do you prefer|choose one|pick one|select one)\b/i;
+  const OBJECTIVE_Q_RE = /(?:最常见|最容易|原因|导致|因素|区别|发生)(?!.*(?:[你您]|请选|选哪|倾向|偏好|回复))/i;
+  const LIST_REF_RE = /哪一?[个项种条款边]|选哪|请选|二选一|上述|以上|\bwhich\b/i;
 
   const COMMAND_ONLY_RE = /^(?:https?:\/\/|\$\s|npm\s|pnpm\s|yarn\s|npx\s|git\s|node\s|cd\s|curl\s|pip\s|python\s)/i;
 
@@ -4477,27 +4446,59 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
     return replyHint;
   }
 
-  function matchesPrompt(question, items, trailing) {
-    const keys = question.match(/\b([A-H1-9])\s*(?:还是|或是?|\/|or)\s*([A-H1-9])\b/i);
+  function matchesPrompt(question, items, trailing, hasOtherPrompt) {
+    if (/^(?:为什么|为何|怎么回事|why\b)/i.test(question)) return false;
+    const keys = question.match(/(?:方案|选项|Option)\s*([A-H1-9])\s*(?:还是|或是?|\/|\bor\b)\s*(?:方案|选项|Option)?\s*([A-H1-9])(?![\w+])/i)
+      || question.match(/(?:选|用|要|prefer|choose|pick|select)\s*([A-H1-9])\s*(?:还是|或是?|\/|\bor\b)\s*([A-H1-9])(?![\w+])/i)
+      || question.match(/\b([A-H1-9])\s*(?:还是|或是?|\bor\b)\s*([A-H1-9])\b/i);
     if (keys) return keys.slice(1).every(k => items.some(item => item.key === k.toUpperCase()));
-    // 题干直接写出“浅色还是深色”时，不把旁边另一组列表当作这两个答案。
-    if (/还是|\bor\b/i.test(question)) {
+    // 题干直接写出“浅色还是深色”且未泛指列表时，不把旁边另一组列表当作这两个答案。
+    if ((/还是|\bor\b/i.test(question)) && !LIST_REF_RE.test(question)) {
       const named = items.filter(item => {
         const title = cleanInlineMarkdown(item.bodyLines[0]).split(/[：:（(—]/)[0].trim();
         return title && question.toLowerCase().includes(title.toLowerCase());
       });
       return named.length >= 2;
     }
-    if (trailing) return BACK_REFERENCE_RE.test(question) || REPLY_HINT_RE.test(question);
+    const personal = PERSONAL_CHOICE_RE.test(question);
+    if (trailing) {
+      if (OBJECTIVE_Q_RE.test(question)) return false;
+      if (BACK_REFERENCE_RE.test(question) || REPLY_HINT_RE.test(question)) return true;
+      // 带主题名的尾问可以引用前面的列表，但不能借走上一道前置问题的选项。
+      return personal && !hasOtherPrompt;
+    }
     if (/吗[?？]$|是否|要不要|能不能/.test(question) && !/选|哪/.test(question)) {
       return items.some(item => /^(?:不|否|暂|取消|稍后|以后|跳过|先不|拒绝)/.test(cleanInlineMarkdown(item.bodyLines[0])));
     }
-    return !/^(?:为什么|为何|怎么回事|why\b)/i.test(question);
+    // 问号仅用于定位段落。只有明确邀请选择的措辞才值得添加入口。
+    return personal || REPLY_HINT_RE.test(question) ||
+      /(?:请选|^(?:先选|选择|用什么|选什么)|更倾向|更偏好|更喜欢|你(?:想|要|希望|喜欢|建议|打算).{0,12}哪|二选一)|\b(?:which do you|do you prefer|would you (?:prefer|like|choose)|pick|choose|select)\b/i.test(question);
+  }
+
+  function isContinuationLine(raw) {
+    return typeof raw === "string" && (/^\s{2,}/.test(raw) || /^\t/.test(raw)) && !matchOptionLine(raw);
+  }
+
+  function normalizeQuestionLines(rawText) {
+    const lines = stripCodeFences(rawText).split("\n").filter(line => line.trim());
+    // 区分「1. 题干？ / A. 选项」和普通编号列表中的问句。
+    for (let i = 0; i < lines.length - 2; i++) {
+      const heading = matchOptionLine(lines[i]);
+      if (!heading || !/[?？]$/.test(cleanInlineMarkdown(heading.rawBody))) continue;
+      let nextIdx = i + 1;
+      if (OPTIONS_HEADING_RE.test(cleanInlineMarkdown(lines[nextIdx]))) nextIdx++;
+      const first = matchOptionLine(lines[nextIdx]);
+      if (first && first.order <= 1 && first.kind !== heading.kind) lines[i] = heading.rawBody;
+    }
+    return lines;
   }
 
   function parseQuestionBlock(rawText) {
-    const lines = stripCodeFences(rawText).split("\n").filter(line => line.trim());
-    const prompt = findLastPrompt(lines);
+    const lines = normalizeQuestionLines(rawText);
+    return parseLines(lines, findLastPrompt(lines));
+  }
+
+  function parseLines(lines, prompt, span) {
     if (prompt < 0) return null;
     const question = cleanInlineMarkdown(lines[prompt]).replace(/[：:]\s*$/, "");
     if (!question || question.length > 320) return null;
@@ -4537,8 +4538,12 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
 
       const trailing = j === prompt && !hasFollowingList && following === prompt + 1;
       if ((startIdx === following || trailing) && items.length >= MIN_OPTIONS && items.length <= MAX_OPTIONS) {
-        if (trailing && NON_QUESTION_LEAD_RE.test(cleanInlineMarkdown(lines[startIdx - 1]))) return null;
-        if (!matchesPrompt(question, items, trailing)) return null;
+        const lead = cleanInlineMarkdown(lines[startIdx - 1]);
+        const hasOptionsLead = OPTIONS_HEADING_RE.test(lead);
+        if (trailing && !hasOptionsLead && NON_QUESTION_LEAD_RE.test(lead)) return null;
+        if (ANSWER_RE.test(cleanInlineMarkdown(lines[trailing ? prompt + 1 : j]))) return null;
+        const hasOtherPrompt = hasQuestionSignal(lead) && !matchOptionLine(lines[startIdx - 2]);
+        if (!matchesPrompt(question, items, trailing, hasOtherPrompt)) return null;
 
         const options = items.map((it, idx) => {
           const split = splitOptionTitleAndDesc(it.bodyLines.map(cleanInlineMarkdown).filter(Boolean).join(" — "));
@@ -4558,6 +4563,7 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
         const bulletOk = first.kind !== "bullet" || (options.length <= 6 && options.every((o) => o.full.length <= 96));
         const allQuestions = options.every(o => /[?？]$/.test(o.full));
         if (validLengths && !allCommands && !allQuestions && bulletOk) {
+          if (span) span.start = trailing ? (hasOptionsLead ? startIdx - 1 : startIdx) : prompt;
           return { question, options, kind: first.kind, signature: hashString(JSON.stringify([question, options.map(o => o.sendText)])) };
         }
       }
@@ -4565,6 +4571,49 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
     }
 
     return null;
+  }
+
+  function parseQuestionnaire(rawText) {
+    const lines = normalizeQuestionLines(rawText);
+    const span = {};
+    const last = parseLines(lines, findLastPrompt(lines), span);
+    if (!last) return [];
+    const questions = [last];
+    // 从上一组的边界向前回溯，前问和尾问都必须紧邻自己的完整选项组。
+    let end = span.start;
+    while (end > 0) {
+      const lastLine = lines[end - 1];
+      const trailing = !matchOptionLine(lastLine) && !isContinuationLine(lastLine);
+      const listEnd = trailing ? end - 1 : end;
+      let start = listEnd;
+      let count = 0;
+      while (start > 0) {
+        const line = lines[start - 1];
+        if (matchOptionLine(line)) { count++; start--; continue; }
+        if (isContinuationLine(line)) {
+          let k = start - 2;
+          while (k >= 0 && isContinuationLine(lines[k])) k--;
+          if (k >= 0 && matchOptionLine(lines[k])) { start--; continue; }
+        }
+        break;
+      }
+      if (count < MIN_OPTIONS || count > MAX_OPTIONS) break;
+      const lead = cleanInlineMarkdown(lines[start - 1]);
+      const hasOptionsLead = OPTIONS_HEADING_RE.test(lead);
+      if (!trailing) {
+        if (hasOptionsLead) start--;
+        start--;
+      } else if (hasOptionsLead) {
+        start--;
+      } else if (NON_QUESTION_LEAD_RE.test(lead)) break;
+      const prompt = trailing ? end - 1 : start;
+      if (start < 0 || !hasQuestionSignal(lines[prompt])) break;
+      const previous = parseLines(lines.slice(start, end), prompt - start);
+      if (!previous || previous.options.length !== count) break;
+      questions.push(previous);
+      end = start;
+    }
+    return questions.reverse();
   }
 
   function composeReplyText(selectedOption, customText) {
@@ -4610,7 +4659,12 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
         for (let c = node.firstChild; c; c = c.nextSibling) {
           if (c.nodeType !== 1 || c.tagName !== "LI") continue;
           const liText = readInline(c).replace(/\s+/g, " ").trim();
-          if (liText) {
+          // Markdown 有序题号下的嵌套列表是该题的选项，而不是下一道题。
+          const nested = c.querySelector?.(":scope > ol, :scope > ul");
+          if (nested && hasQuestionSignal(liText)) {
+            out.push(liText);
+            walk(nested);
+          } else if (liText) {
             if (tag === "OL") {
               out.push(/^(?:[（(]?\d{1,2}[）).、:：]|[（(]?[A-Ha-h][）).、:：])/.test(liText) ? liText : `${start + idx}. ${liText}`);
             } else {
@@ -4653,16 +4707,16 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
     return {
       question: String(payload.question),
       options: payload.options.map((o, idx) => {
-        const raw = typeof o === "string" ? o : (o.full || o.title || "");
+        const raw = typeof o === "string" ? o : (o?.full || o?.title || "");
         const split = splitOptionTitleAndDesc(raw);
         return {
           index: idx,
           key: String(idx + 1),
           badge: String(idx + 1),
-          title: (typeof o === "object" && o.title) || split.title,
-          desc: (typeof o === "object" && o.desc) || split.desc,
+          title: o?.title || split.title,
+          desc: o?.desc || split.desc,
           full: split.full,
-          sendText: (typeof o === "object" && o.sendText) || `${idx + 1}. ${split.full}`
+          sendText: o?.sendText || `${idx + 1}. ${split.full}`
         };
       }),
       kind: "manual",
@@ -4670,10 +4724,19 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
     };
   }
 
+  function normalizeQuestionnaire(payload) {
+    if (typeof payload === "string") return parseQuestionnaire(payload);
+    const items = Array.isArray(payload?.questions) ? payload.questions : [payload];
+    const questions = items.map(item => normalizeManualPayload(item && {
+      ...item, question: item.question || item.title, options: item.options ?? []
+    }));
+    return questions.every(Boolean) ? questions : [];
+  }
+
   const core = {
-    VERSION, STYLE_ID, ROOT_ID, STORAGE_KEY, SETTLE_MS, MIN_OPTIONS, MAX_OPTIONS,
+    VERSION, STYLE_ID, ROOT_ID, SETTLE_MS, MIN_OPTIONS, MAX_OPTIONS,
     hashString, stripCodeFences, cleanInlineMarkdown, splitOptionTitleAndDesc,
-    matchOptionLine, hasQuestionSignal, parseQuestionBlock,
+    matchOptionLine, hasQuestionSignal, parseQuestionBlock, parseQuestionnaire, normalizeQuestionnaire,
     composeReplyText, extractTextFromMessageElement, normalizeManualPayload
   };
 
@@ -4694,66 +4757,100 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
   const { ROOT_ID, STYLE_ID } = parser;
 
   const CSS_TEXT = `
-#${ROOT_ID}{position:fixed;z-index:99990;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;box-sizing:border-box}
+.chat-message-actions:has(.aqp-trigger){opacity:1}
+.chat-ask-head:has(.aqp-progress){flex-wrap:wrap}
+.chat-assistant .aqp-trigger,.chat-turn-actions .aqp-trigger,.chat-ask-head .aqp-progress{
+  flex:none;display:inline-flex;align-items:center;white-space:nowrap;padding:2px 8px;
+  border:0;border-radius:6px;background:var(--fill,rgba(128,128,128,.1));font:inherit;
+  font-size:12px;line-height:18px;font-variant-numeric:tabular-nums;color:var(--accent,#487cdf);cursor:pointer
+}
+.chat-assistant .aqp-trigger:is(:hover,[aria-expanded="true"]),.chat-turn-actions .aqp-trigger:is(:hover,[aria-expanded="true"]),.chat-ask-head .aqp-progress:enabled:hover{
+  background:var(--fill-2,rgba(128,128,128,.2))
+}
+.chat-ask-head .aqp-progress:disabled{background:none;color:var(--muted,inherit);cursor:default}
+.aqp-unsent{color:var(--aqp-muted);font-size:12px;margin:4px 12px}
+.aqp-answer{display:block;width:100%;margin-top:4px;padding:6px 8px;font:12px/18px inherit;background:var(--aqp-row);border:1px solid var(--aqp-line);color:var(--aqp-text);border-radius:6px;resize:none}
+#${ROOT_ID}{
+  position:fixed;z-index:99990;pointer-events:none;font:14px/20px "Segoe UI","Microsoft YaHei",sans-serif;
+  --aqp-bg:linear-gradient(#17181d,#101115);--aqp-edge:#27282e;--aqp-text:#eeeff4;--aqp-muted:#a4a5b0;
+  --aqp-row:rgba(255,255,255,.022);--aqp-hover:rgba(255,255,255,.06);--aqp-badge:#26272d;
+  --aqp-line:#3b3c45;--aqp-dim:#898b98;--aqp-hint:#717482;--aqp-blue:#609dff;
+  --aqp-active:#1e293c;--aqp-ring:#547bb7;--aqp-shadow:rgba(0,0,0,.24)
+}
+#${ROOT_ID}[data-theme="light"]{
+  --aqp-bg:linear-gradient(#fff,#fafbfd);--aqp-edge:#dfe2e8;--aqp-text:#171b24;--aqp-muted:#505563;
+  --aqp-row:#f4f5f8;--aqp-hover:#eaedf2;--aqp-badge:#fff;--aqp-line:#d6dae1;--aqp-dim:#646b79;
+  --aqp-hint:#727886;--aqp-blue:#326dda;--aqp-active:#e7efff;--aqp-ring:#6796ec;--aqp-shadow:rgba(25,40,70,.12)
+}
 #${ROOT_ID} *{box-sizing:border-box}
-.aqp-card{pointer-events:auto;width:100%;background:#212120;color:#f2f1ed;border:1px solid rgba(255,255,255,.11);border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.48),0 1px 0 rgba(255,255,255,.04) inset;overflow:hidden;animation:aqpSlideIn 170ms cubic-bezier(.16,1,.3,1)}
-#${ROOT_ID}[data-theme="light"] .aqp-card{background:#fff;color:#1c1c1a;border-color:rgba(0,0,0,.11);box-shadow:0 14px 36px rgba(15,23,42,.14)}
-@keyframes aqpSlideIn{from{opacity:0;transform:translateY(8px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
-.aqp-card[data-minimized="true"]{border-radius:13px}
-.aqp-card[data-minimized="true"] .aqp-header,.aqp-card[data-minimized="true"] .aqp-question,.aqp-card[data-minimized="true"] .aqp-options,.aqp-card[data-minimized="true"] .aqp-footer{display:none}
-.aqp-header{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 6px 18px}
-.aqp-header-title{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#9e9d98;user-select:none}
-#${ROOT_ID}[data-theme="light"] .aqp-header-title{color:#6b6a65}
-.aqp-header-actions{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px}
-.aqp-icon-btn,.aqp-close{width:26px;height:26px;border:none;border-radius:8px;background:transparent;color:#9e9d98;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 120ms ease,color 120ms ease}
-.aqp-icon-btn:hover,.aqp-close:hover{background:rgba(255,255,255,.08);color:#f2f1ed}
-#${ROOT_ID}[data-theme="light"] .aqp-icon-btn:hover,#${ROOT_ID}[data-theme="light"] .aqp-close:hover{background:rgba(0,0,0,.06);color:#1c1c1a}
-.aqp-mini-bar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;cursor:pointer;user-select:none;transition:background 120ms ease}
-.aqp-card[data-minimized="true"] .aqp-mini-bar{display:flex}
-.aqp-mini-bar:hover{background:rgba(255,255,255,.03)}
-#${ROOT_ID}[data-theme="light"] .aqp-mini-bar:hover{background:rgba(0,0,0,.025)}
-.aqp-mini-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px}
-.aqp-mini-icon{flex:0 0 auto;position:relative;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:#a8a7a2}
-#${ROOT_ID}[data-theme="light"] .aqp-mini-icon{color:#6b6a65}
-.aqp-mini-dot{position:absolute;top:0;right:-1px;width:6px;height:6px;border-radius:50%;background:#4c8bf5;box-shadow:0 0 0 1.5px #212120}
-#${ROOT_ID}[data-theme="light"] .aqp-mini-dot{box-shadow:0 0 0 1.5px #fff}
-.aqp-mini-question{flex:1 1 auto;min-width:0;font-size:14px;font-weight:500;line-height:1.35;color:#f3f2ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#${ROOT_ID}[data-theme="light"] .aqp-mini-question{color:#171715}
-.aqp-question{padding:2px 18px 12px;font-size:15px;font-weight:600;line-height:1.5;color:#f3f2ee;max-height:96px;overflow-y:auto;word-break:break-word}
-#${ROOT_ID}[data-theme="light"] .aqp-question{color:#171715}
-.aqp-options{display:flex;flex-direction:column;gap:4px;padding:0 12px 10px;max-height:268px;overflow-y:auto}
-.aqp-option{width:100%;display:flex;align-items:flex-start;gap:12px;padding:8px 10px;border-radius:11px;border:1px solid transparent;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit;transition:background 120ms ease,border-color 120ms ease}
-.aqp-option:hover{background:rgba(255,255,255,.055)}
-#${ROOT_ID}[data-theme="light"] .aqp-option:hover{background:rgba(0,0,0,.045)}
-.aqp-option[data-selected="true"]{background:rgba(255,255,255,.095);border-color:rgba(255,255,255,.22)}
-#${ROOT_ID}[data-theme="light"] .aqp-option[data-selected="true"]{background:rgba(15,23,42,.07);border-color:rgba(15,23,42,.24)}
-.aqp-badge{flex:0 0 auto;min-width:24px;height:24px;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);color:#a8a7a2;font-size:12px;font-weight:600;line-height:22px;text-align:center;transition:background 120ms ease,color 120ms ease,border-color 120ms ease}
-#${ROOT_ID}[data-theme="light"] .aqp-badge{background:rgba(0,0,0,.045);border-color:rgba(0,0,0,.12);color:#5c5b57}
-.aqp-option[data-selected="true"] .aqp-badge{background:#ecebe6;border-color:#ecebe6;color:#191918}
-#${ROOT_ID}[data-theme="light"] .aqp-option[data-selected="true"] .aqp-badge{background:#1c1c1a;border-color:#1c1c1a;color:#fff}
-.aqp-option-body{flex:1 1 auto;min-width:0;padding-top:2px;display:flex;flex-direction:column;gap:2px}
-.aqp-option-title{font-size:14px;font-weight:500;line-height:1.4;color:#ecebe6;word-break:break-word}
-#${ROOT_ID}[data-theme="light"] .aqp-option-title{color:#1f1f1d}
-.aqp-option-desc{font-size:12.5px;line-height:1.4;color:#9b9a95;word-break:break-word}
-#${ROOT_ID}[data-theme="light"] .aqp-option-desc{color:#6b6a65}
-.aqp-footer{display:flex;align-items:center;gap:10px;padding:10px 14px 13px 18px;border-top:1px solid rgba(255,255,255,.06)}
-#${ROOT_ID}[data-theme="light"] .aqp-footer{border-top-color:rgba(0,0,0,.07)}
-.aqp-input-wrap{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;color:#8e8d88}
-.aqp-custom-input{width:100%;border:none;outline:none;background:transparent;color:#f2f1ed;font-size:13.5px;line-height:1.4;font-family:inherit}
-.aqp-custom-input::placeholder{color:#7c7b76}
-#${ROOT_ID}[data-theme="light"] .aqp-custom-input{color:#1c1c1a}
-#${ROOT_ID}[data-theme="light"] .aqp-custom-input::placeholder{color:#8b8a84}
-.aqp-actions{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px}
-.aqp-btn{height:32px;border:none;border-radius:999px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;transition:background 120ms ease,opacity 120ms ease,color 120ms ease}
-.aqp-btn-skip{padding:0 14px;background:rgba(255,255,255,.08);color:#d6d5d0}
-.aqp-btn-skip:hover{background:rgba(255,255,255,.14);color:#fff}
-#${ROOT_ID}[data-theme="light"] .aqp-btn-skip{background:rgba(0,0,0,.06);color:#44433f}
-#${ROOT_ID}[data-theme="light"] .aqp-btn-skip:hover{background:rgba(0,0,0,.11);color:#111110}
-.aqp-btn-send{padding:0 16px;background:#ecebe6;color:#1a1a19;font-weight:600}
-.aqp-btn-send:hover:not(:disabled){background:#fff}
-.aqp-btn-send:disabled{background:rgba(255,255,255,.16);color:rgba(255,255,255,.42);cursor:not-allowed}
-#${ROOT_ID}[data-theme="light"] .aqp-btn-send{background:#1c1c1a;color:#fff}
-#${ROOT_ID}[data-theme="light"] .aqp-btn-send:disabled{background:rgba(0,0,0,.14);color:rgba(0,0,0,.36)}
+#${ROOT_ID} button{font:inherit;cursor:pointer;border:none;padding:0;background:transparent;color:inherit}
+#${ROOT_ID} button:disabled{opacity:.45;cursor:default}
+#${ROOT_ID} button:focus-visible{outline:2px solid var(--aqp-blue);outline-offset:-2px}
+#${ROOT_ID} button[hidden]{display:none}
+.aqp-card{
+  pointer-events:auto;display:flex;flex-direction:column;width:100%;max-height:inherit;overflow:hidden;
+  background:var(--aqp-bg);color:var(--aqp-text);border:1px solid var(--aqp-edge);border-radius:10px;
+  box-shadow:0 8px 20px var(--aqp-shadow),inset 0 1px rgba(255,255,255,.07);
+  animation:aqpSlideIn 170ms ease-out
+}
+@keyframes aqpSlideIn{from{opacity:0;transform:translateY(6px)}}
+.aqp-header{display:flex;align-items:center;min-height:44px;flex:none;padding:8px 10px 8px 12px;gap:4px}
+.aqp-icon{position:relative;display:flex;color:var(--aqp-muted);margin-right:4px}
+.aqp-icon::after{content:"";position:absolute;right:-1px;top:-1px;width:4px;height:4px;border-radius:50%;background:var(--aqp-blue)}
+.aqp-question{flex:1;min-width:0;font-size:13px;line-height:20px;font-weight:600;overflow-wrap:anywhere;max-height:80px;overflow:auto}
+.aqp-count{font-size:12px;font-weight:600;color:var(--aqp-muted);font-variant-numeric:tabular-nums}
+#${ROOT_ID} .aqp-icon-btn{display:inline-flex;flex:none;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:var(--aqp-dim)}
+#${ROOT_ID} .aqp-icon-btn:hover:enabled,#${ROOT_ID} .aqp-btn-skip:hover{background:var(--aqp-hover);color:var(--aqp-text)}
+.aqp-fold{display:grid;grid-template-rows:1fr;min-height:0;transition:grid-template-rows 200ms cubic-bezier(.2,.8,.35,1)}
+.aqp-body{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.aqp-card[data-minimized="true"] .aqp-header{cursor:pointer}
+.aqp-card[data-minimized="true"] .aqp-question{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.aqp-card[data-minimized="true"] .aqp-fold{grid-template-rows:0fr}
+.aqp-options{display:flex;flex-direction:column;gap:2px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 6px}
+.aqp-options:not(:empty){padding-top:2px}
+#${ROOT_ID} .aqp-option,#${ROOT_ID} .aqp-input-wrap{
+  position:relative;display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 11px;
+  border:1px solid transparent;border-radius:8px;background:var(--aqp-row);text-align:left;
+  color:var(--aqp-muted);transition:background 120ms,border-color 120ms,color 120ms,box-shadow 120ms
+}
+#${ROOT_ID} .aqp-option{flex:none;width:100%}
+#${ROOT_ID} .aqp-option:hover,#${ROOT_ID} .aqp-input-wrap:hover{background:var(--aqp-hover);color:var(--aqp-text)}
+#${ROOT_ID} :is(.aqp-option[data-selected="true"],.aqp-input-wrap[data-selected="true"],.aqp-input-wrap:focus-within){
+  background:var(--aqp-active);border-color:var(--aqp-ring);color:var(--aqp-text);
+  box-shadow:inset 0 0 0 .5px var(--aqp-ring),0 2px 9px rgba(81,143,255,.15)
+}
+.aqp-badge{
+  flex:none;width:16px;height:16px;border-radius:4px;font:12px/14px "Segoe UI",sans-serif;text-align:center;
+  background:var(--aqp-badge);border:1px solid var(--aqp-line);color:var(--aqp-dim)
+}
+:is(.aqp-option[data-selected="true"],.aqp-input-wrap[data-selected="true"],.aqp-input-wrap:focus-within)>.aqp-badge{
+  background:var(--aqp-blue);color:white;border-color:transparent;box-shadow:0 0 8px #639fff61;font-weight:700
+}
+:is(.aqp-option[data-selected="true"],.aqp-input-wrap[data-selected="true"],.aqp-input-wrap:focus-within)::before{
+  content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;border-radius:2px;background:var(--aqp-blue)
+}
+.aqp-option-body{min-width:0;overflow-wrap:anywhere}
+.aqp-option[data-selected="true"] .aqp-option-title{font-weight:600}
+.aqp-option-desc{display:block;font-size:12px;line-height:18px;color:var(--aqp-muted)}
+.aqp-footer{display:flex;flex:none;align-items:center;gap:6px;padding:2px 6px 6px}
+#${ROOT_ID} .aqp-input-wrap{flex:1;min-width:0;cursor:text}
+#${ROOT_ID} .aqp-custom-input{font:inherit;flex:1;min-width:0;width:0;padding:0;background:none;color:var(--aqp-text);outline:0;border:0;box-shadow:none}
+.aqp-custom-input::placeholder{color:var(--aqp-hint)}
+#${ROOT_ID} .aqp-mic{height:20px;color:var(--aqp-muted)}
+#${ROOT_ID} .aqp-btn{display:inline-flex;align-items:center;justify-content:center;height:28px;flex:none;border-radius:99px;transition:opacity .12s,background .12s}
+#${ROOT_ID} .aqp-btn-skip{width:46px;color:var(--aqp-dim)}
+#${ROOT_ID} .aqp-btn-send{width:61px;gap:3px;background:var(--aqp-blue);color:white;font-size:13px;font-weight:600}
+.aqp-btn-send svg{opacity:.6}
+.aqp-btn-send:hover:enabled{filter:brightness(.93)}
+@media(max-height:540px){.aqp-question{max-height:40px}}
+@media(max-width:420px){
+  .aqp-header{padding-inline:8px;gap:1px}
+  #${ROOT_ID} .aqp-mic{display:none}
+  .aqp-footer{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){
+  #${ROOT_ID} *{animation:none;transition:none}
+}
 `;
 
   function ensureStyle() {
@@ -4796,7 +4893,85 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
     };
   }
 
-  const api = { getLatestAssistantInfo };
+  // 只读取原生题签的完成标记。备注和直接回复也是 tab，但不计入题数。
+  function nativeProgress(card) {
+    if (!card) return null;
+    const allTabs = Array.from(card.querySelectorAll(".chat-ask-tab"));
+    const count = card.querySelector(".chat-ask-count")?.textContent;
+    const countTotal = Number(count?.match(/\/\s*(\d+)\s*$/)?.[1]);
+    const altIdx = allTabs.findIndex(tab => tab.classList.contains("chat-ask-tab-alt"));
+    const freeSelected = altIdx > 1 && allTabs.slice(altIdx).some(tab => tab.getAttribute("aria-selected") === "true");
+    const total = countTotal > 1 ? countTotal : (freeSelected ? altIdx : 0);
+    if (!(total > 1)) return null;
+    const tabs = allTabs.slice(0, total);
+    const current = tabs.findIndex(tab => tab.getAttribute("aria-selected") === "true");
+    if (tabs.length !== total || (current < 0 && !freeSelected) || tabs.some(tab => tab.classList.contains("chat-ask-tab-alt"))) return null;
+    // 直接回复会替代全部逐题答案，宿主此时只在「直接回复」上显示对勾。
+    if (allTabs[total]?.classList.contains("chat-ask-tab-alt") && allTabs[total + 1]?.querySelector("svg")) {
+      return { total, answered: total, next: null };
+    }
+    let answered = 0, next = null;
+    const base = current >= 0 ? current : 0;
+    for (let offset = 0; offset < total; offset++) {
+      const tab = tabs[(base + offset) % total];
+      if (tab.querySelector("svg")) answered++;
+      else if ((current < 0 || offset) && !next) next = tab;
+    }
+    return { total, answered, next };
+  }
+
+  const normText = s => String(s ?? "").replace(/\r\n?/g, "\n");
+
+  function composerText(composer, card) {
+    const cm = composer.findCodeMirrorView(card);
+    if (cm) return normText(cm.state.doc.toString());
+    const ta = card.querySelector("textarea.chat-input, textarea");
+    if (ta) return normText(ta.value);
+    const ce = card.querySelector('.chat-input[contenteditable="true"], [contenteditable="true"]');
+    if (!ce) return undefined;
+    const raw = normText(ce.innerText ?? ce.textContent ?? "");
+    return raw === "\n" ? "" : raw;
+  }
+
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  async function sendChoice(chatView, reply, isCurrent, retry) {
+    const composer = root.__antumiShared.composerBridge;
+    const card = composer.findComposerCard(chatView);
+    if (!card || composer.isChatBusy(chatView, card)) return { status: "blocked" };
+    const blocked = () => card.querySelector('.chat-images, .chat-quotes, .chat-handoff-send, .cm-content[contenteditable="false"], textarea:disabled, textarea[readonly]');
+    const expected = normText(reply);
+    const matchesExpected = text => text === expected || (text != null && text.endsWith("\n") && text.slice(0, -1) === expected);
+    const draft = composerText(composer, card);
+    // 只复用同一卡片上次超时留下的原文，其他内容即使与选项相同也视为用户草稿。
+    const reuse = retry?.card === card && retry.reply === reply && matchesExpected(draft);
+    if (blocked() || (!reuse && draft !== "")) return { status: "blocked" };
+    if (!reuse && !composer.writeComposerText(card, reply).ok) return { status: "blocked" };
+
+    const sameCard = () => composer.findActiveChatView() === chatView && composer.findComposerCard(chatView) === card;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if (attempt) await wait(25);
+      if (!sameCard() || composer.isChatBusy(chatView, card) || blocked() || !matchesExpected(composerText(composer, card))) {
+        return { status: "changed" };
+      }
+      const button = (typeof composer.findSendButton === "function" ? composer.findSendButton(card) : null) ||
+        card.querySelector("button.chat-input-button:not([data-stop])");
+      if (!button || button.disabled) continue;
+      if (!isCurrent()) return { status: "changed" };
+      button.click();
+      // 单次点击后只观察宿主是否接收，绝不因确认超时再次点击。
+      for (let check = 0; check < 20; check++) {
+        if (!sameCard()) return { status: "changed" };
+        if (composerText(composer, card) === "" || composer.isChatBusy(chatView, card)) return { status: "submitted" };
+        await wait(50);
+      }
+      return { status: "unconfirmed" };
+    }
+    return { status: "timeout", retry: { card, reply } };
+  }
+
+  const api = { getLatestAssistantInfo, nativeProgress, sendChoice };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) {
     root.__antumiQuestionPopup = root.__antumiQuestionPopup || {};
@@ -4813,9 +4988,82 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
   const styles = isNode ? require("./styles.js") : root.__antumiQuestionPopup.styles;
   const composer = isNode ? require("../shared/composer-bridge.js") : root.__antumiShared.composerBridge;
   const theme = isNode ? require("../shared/theme.js") : root.__antumiShared.theme;
+  const messageBridge = isNode ? require("./composer-bridge.js") : root.__antumiQuestionPopup.composerBridge;
 
   function createPopupView(handlers) {
     let rootEl = null;
+    let trigger = null;
+    let progress = null;
+
+    function syncTrigger(host, key, expanded) {
+      if (trigger && (trigger.parentElement !== host || trigger.getAttribute("data-key") !== key)) {
+        trigger.remove();
+        trigger = null;
+      }
+      if (!host) return;
+      if (!trigger) {
+        styles.ensureStyle();
+        trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "aqp-trigger";
+        trigger.setAttribute("data-key", key);
+        trigger.setAttribute("aria-haspopup", "dialog");
+        trigger.textContent = "快捷选择";
+        trigger.addEventListener("click", ev => {
+          ev.stopPropagation();
+          handlers.onOpen(key);
+        });
+        host.appendChild(trigger);
+      }
+      trigger.setAttribute("aria-expanded", String(expanded));
+    }
+
+    function syncNative(card) {
+      const info = messageBridge.nativeProgress(card);
+      const host = info && card.querySelector(".chat-ask-head");
+      if (progress && progress.parentElement !== host) {
+        progress.remove();
+        progress = null;
+      }
+      if (!host) return;
+      if (!progress) {
+        styles.ensureStyle();
+        progress = document.createElement("button");
+        progress.type = "button";
+        progress.className = "aqp-progress";
+        progress.addEventListener("click", ev => {
+          ev.stopPropagation();
+          // 跳转仍走宿主 tab，不替宿主记录答案或提交请求。
+          const next = messageBridge.nativeProgress(card)?.next;
+          if (next && next.isConnected) {
+            next.click();
+            next.focus({ preventScroll: true });
+          }
+        });
+        host.appendChild(progress);
+      }
+      const label = `已答 ${info.answered}/${info.total}${info.next ? " · 跳至未答" : ""}`;
+      if (progress.textContent !== label) progress.textContent = label;
+      progress.disabled = !info.next;
+    }
+
+    function icon(paths, size = 14) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    }
+
+    function control(name, label, paths, onClick) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "aqp-icon-btn " + name;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.innerHTML = icon(paths);
+      button.addEventListener("click", ev => {
+        ev.stopPropagation();
+        onClick();
+      });
+      return button;
+    }
 
     function ensureRoot() {
       styles.ensureStyle();
@@ -4838,112 +5086,113 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
       const vh = window.innerHeight;
       if (card) {
         const rect = card.getBoundingClientRect();
-        const width = Math.min(Math.max(rect.width, 320), vw - 32);
+        const width = Math.min(rect.width, vw - 32);
         rootEl.style.left = `${Math.round(Math.min(Math.max(rect.left, 16), vw - width - 16))}px`;
         rootEl.style.width = `${Math.round(width)}px`;
-        rootEl.style.bottom = `${Math.round(Math.max(16, vh - rect.top + 10))}px`;
+        const gap = rect.top >= 300 ? 50 : 10;
+        const bottom = Math.min(vh - 156, vh - rect.top + gap);
+        rootEl.style.bottom = `${Math.round(Math.max(16, bottom))}px`;
       } else {
-        const width = Math.min(680, vw - 32);
+        const width = Math.min(768, vw - 32);
         rootEl.style.left = `${Math.round((vw - width) / 2)}px`;
         rootEl.style.width = `${Math.round(width)}px`;
         rootEl.style.bottom = "108px";
       }
+      rootEl.style.maxHeight = `${Math.max(100, vh - parseFloat(rootEl.style.bottom) - 12)}px`;
       rootEl.style.right = "auto";
       rootEl.setAttribute("data-theme", theme.detectThemeMode());
     }
 
     function updateSelection(activeState) {
       if (!rootEl || !activeState) return;
+      const { selectedIndex, customText, reply, skipped } = activeState.current;
+      rootEl.querySelector(".aqp-card").setAttribute("aria-busy", String(activeState.sending));
+      rootEl.querySelector(".aqp-body").inert = activeState.minimized || activeState.sending;
+      rootEl.querySelector(".aqp-unsent").hidden = true;
       rootEl.querySelectorAll(".aqp-option").forEach((btn, idx) => {
-        const sel = idx === activeState.selectedIndex ? "true" : "false";
-        btn.setAttribute("data-selected", sel);
-        btn.setAttribute("aria-pressed", sel);
+        const selected = String(idx === selectedIndex);
+        btn.setAttribute("data-selected", selected);
+        btn.setAttribute("aria-pressed", selected);
       });
-      const sendBtn = rootEl.querySelector(".aqp-btn-send");
-      if (sendBtn) sendBtn.disabled = !(activeState.selectedIndex >= 0 || Boolean(String(activeState.customText || "").trim()));
-      const input = rootEl.querySelector(".aqp-custom-input");
-      if (input) input.placeholder = activeState.selectedIndex >= 0 ? "补充说明（可选），回车发送" : "或自行撰写回复";
+      rootEl.querySelector(".aqp-input-wrap").setAttribute("data-selected", String(!!customText.trim() && selectedIndex < 0));
+      rootEl.querySelector(".aqp-custom-input").placeholder = skipped && activeState.pages.length > 1
+        ? "本题已跳过（点选选项或输入可恢复）"
+        : (selectedIndex >= 0 ? "补充说明（可选）" : "其他（自行填写）");
+      const skip = rootEl.querySelector(".aqp-btn-skip");
+      if (skip) {
+        skip.textContent = skipped && activeState.pages.length > 1 ? "已跳过" : "跳过";
+        skip.disabled = activeState.sending || activeState.unconfirmed || (skipped && activeState.pages.length > 1);
+      }
+      const send = rootEl.querySelector(".aqp-btn-send");
+      send.disabled = activeState.sending || activeState.unconfirmed || !reply || skipped;
+      rootEl.querySelector(".aqp-send-label").textContent = activeState.sending ? "发送中" :
+        activeState.nextPending < 0 ? "提交" : "继续";
     }
 
     function updateMinimized(activeState) {
-      if (!rootEl || !activeState) return;
-      const card = rootEl.querySelector(".aqp-card");
+      const card = rootEl?.querySelector(".aqp-card");
       if (!card) return;
-      card.setAttribute("data-minimized", activeState.minimized ? "true" : "false");
+      const { minimized } = activeState;
+      card.setAttribute("data-minimized", String(minimized));
+      card.querySelector(".aqp-body").inert = minimized || activeState.sending;
+      card.querySelector(".aqp-minimize").hidden = minimized;
+      card.querySelector(".aqp-expand").hidden = !minimized;
       position(activeState);
+      if (!minimized && !activeState.sending) card.focus({ preventScroll: true });
     }
 
-    function render(activeState) {
-      if (!activeState) {
-        if (rootEl) rootEl.innerHTML = "";
-        return;
-      }
+    function render(activeState, paging = false) {
+      if (!activeState) return clear();
       const container = ensureRoot();
-      const { parsed } = activeState;
+      const { pages, pageIndex, current } = activeState;
+      const { parsed } = current;
 
       const card = document.createElement("div");
       card.className = "aqp-card";
+      card.tabIndex = -1;
       card.setAttribute("role", "dialog");
-      card.setAttribute("aria-label", "问题选择");
-      card.setAttribute("data-minimized", activeState.minimized ? "true" : "false");
+      card.setAttribute("aria-label", parsed.question);
+      if (paging) card.style.animation = "none";
 
       const header = document.createElement("div");
-      header.className = "aqp-header";
-      header.innerHTML =
-        `<span class="aqp-header-title">` +
-        `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
-        `<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>` +
-        `<path d="M9.5 9a2.5 2.5 0 0 1 4.8.8c0 1.4-2.3 1.8-2.3 3.2"></path>` +
-        `<circle cx="12" cy="15.8" r="0.6" fill="currentColor"></circle></svg><span>问题</span></span>` +
-        `<div class="aqp-header-actions">` +
-        `<button type="button" class="aqp-icon-btn aqp-minimize" aria-label="缩小" title="缩小">` +
-        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>` +
-        `<button type="button" class="aqp-icon-btn aqp-close" aria-label="关闭" title="关闭">` +
-        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>` +
-        `</div>`;
-      header.querySelector(".aqp-minimize").addEventListener("click", () => handlers.onToggleMinimize(true));
-      header.querySelector(".aqp-close").addEventListener("click", () => handlers.onClose(true));
+      header.className = "aqp-header aqp-mini-bar";
+      header.innerHTML = `<span class="aqp-icon">${icon('<path d="M21.4 10.6A9.5 9.5 0 1 1 13.4 2.6M9.6 9.2a2.5 2.5 0 0 1 4.7.8c0 1.4-2.3 1.9-2.3 3.2M12 16.5h.01"/>', 15)}</span>`;
+      const title = document.createElement("span");
+      title.className = "aqp-question aqp-mini-question";
+      title.textContent = title.title = parsed.question;
+      header.appendChild(title);
+      if (pages.length > 1) {
+        const prev = control("aqp-prev", "上一题", '<path d="M20 12H4m7-7-7 7 7 7"/>', () => handlers.onPage(pageIndex - 1));
+        const next = control("aqp-next", "下一题", '<path d="M4 12h16m-7-7 7 7-7 7"/>', () => handlers.onPage(pageIndex + 1));
+        prev.disabled = pageIndex === 0;
+        next.disabled = pageIndex === pages.length - 1;
+        const count = document.createElement("span");
+        count.className = "aqp-count";
+        count.textContent = `${pageIndex + 1}/${pages.length}`;
+        header.append(prev, count, next);
+      }
+      header.append(
+        control("aqp-minimize", "收起", '<path d="m6 9 6 6 6-6"/>', () => handlers.onToggleMinimize(true)),
+        control("aqp-expand", "展开", '<path d="m6 15 6-6 6 6"/>', () => handlers.onToggleMinimize(false)),
+        control("aqp-close", "关闭", '<path d="M18 6 6 18M6 6l12 12"/>', () => handlers.onClose())
+      );
+      header.addEventListener("click", () => {
+        if (activeState.minimized) handlers.onToggleMinimize(false);
+      });
       card.appendChild(header);
 
-      const miniBar = document.createElement("div");
-      miniBar.className = "aqp-mini-bar";
-      miniBar.innerHTML =
-        `<div class="aqp-mini-main">` +
-        `<span class="aqp-mini-icon" aria-hidden="true">` +
-        `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">` +
-        `<path d="M21.4 10.6A9.5 9.5 0 1 1 13.4 2.6"></path>` +
-        `<path d="M9.6 9.2a2.5 2.5 0 0 1 4.7.8c0 1.4-2.3 1.9-2.3 3.2"></path>` +
-        `<circle cx="12" cy="16.5" r="0.7" fill="currentColor" stroke="none"></circle></svg>` +
-        `<span class="aqp-mini-dot"></span></span>` +
-        `<span class="aqp-mini-question"></span></div>` +
-        `<div class="aqp-header-actions">` +
-        `<button type="button" class="aqp-icon-btn aqp-expand" aria-label="展开" title="展开">` +
-        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"></path></svg></button>` +
-        `<button type="button" class="aqp-icon-btn aqp-close" aria-label="关闭" title="关闭">` +
-        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>` +
-        `</div>`;
-      const miniQ = miniBar.querySelector(".aqp-mini-question");
-      miniQ.textContent = parsed.question;
-      miniQ.title = parsed.question;
-      miniBar.addEventListener("click", () => handlers.onToggleMinimize(false));
-      miniBar.querySelector(".aqp-expand").addEventListener("click", (ev) => { ev.stopPropagation(); handlers.onToggleMinimize(false); });
-      miniBar.querySelector(".aqp-close").addEventListener("click", (ev) => { ev.stopPropagation(); handlers.onClose(true); });
-      card.appendChild(miniBar);
-
-      const qEl = document.createElement("div");
-      qEl.className = "aqp-question";
-      qEl.textContent = parsed.question;
-      card.appendChild(qEl);
-
+      const fold = document.createElement("div");
+      fold.className = "aqp-fold";
+      const body = document.createElement("div");
+      body.className = "aqp-body";
+      fold.appendChild(body);
+      card.appendChild(fold);
       const optList = document.createElement("div");
       optList.className = "aqp-options";
       parsed.options.forEach((opt, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "aqp-option";
-        const sel = idx === activeState.selectedIndex ? "true" : "false";
-        btn.setAttribute("data-selected", sel);
-        btn.setAttribute("aria-pressed", sel);
 
         const badge = document.createElement("span");
         badge.className = "aqp-badge";
@@ -4967,63 +5216,105 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
         btn.addEventListener("dblclick", () => handlers.onQuickSubmit(idx));
         optList.appendChild(btn);
       });
-      card.appendChild(optList);
+      body.appendChild(optList);
+
+      const unsent = document.createElement("div");
+      unsent.className = "aqp-unsent";
+      unsent.setAttribute("role", "status");
+      const reason = document.createElement("span");
+      reason.className = "aqp-reason";
+      unsent.appendChild(reason);
+      const output = document.createElement("textarea");
+      output.className = "aqp-answer";
+      output.rows = 3;
+      output.readOnly = true;
+      output.setAttribute("aria-label", "待复制的回答");
+      unsent.appendChild(output);
+      body.appendChild(unsent);
 
       const footer = document.createElement("div");
       footer.className = "aqp-footer";
 
       const inputWrap = document.createElement("div");
       inputWrap.className = "aqp-input-wrap";
-      inputWrap.innerHTML =
-        `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
-        `<path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>`;
-
+      const badge = document.createElement("span");
+      badge.className = "aqp-badge";
+      badge.textContent = String(parsed.options.length + 1);
       const customInput = document.createElement("input");
       customInput.type = "text";
       customInput.className = "aqp-custom-input";
-      customInput.placeholder = "或自行撰写回复";
-      customInput.value = activeState.customText || "";
+      customInput.setAttribute("aria-label", "自行填写或补充回答");
+      customInput.value = current.customText;
       customInput.addEventListener("input", () => handlers.onCustomInput(customInput.value));
-      customInput.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" && !ev.isComposing && !ev.shiftKey) { ev.preventDefault(); handlers.onSubmit(); }
-        else if (ev.key === "Escape") { ev.preventDefault(); handlers.onClose(true); }
+      customInput.addEventListener("keydown", ev => {
+        if (ev.isComposing || ev.keyCode === 229) return;
+        if (ev.key === "Enter" && !ev.shiftKey) {
+          ev.preventDefault();
+          if (!ev.repeat) handlers.onSubmit();
+        }
       });
-      inputWrap.appendChild(customInput);
-      footer.appendChild(inputWrap);
+      inputWrap.append(badge, customInput);
+      inputWrap.addEventListener("click", () => customInput.focus());
+      if (/Win/i.test(root.navigator?.platform || "")) {
+        const mic = control("aqp-mic", "语音输入：按 Win + H", '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/>', () => {
+          customInput.focus();
+          customInput.placeholder = "按 Win + H 开始语音输入";
+        });
+        inputWrap.appendChild(mic);
+      }
+      const skip = document.createElement("button");
+      skip.type = "button";
+      skip.className = "aqp-btn aqp-btn-skip";
+      skip.textContent = "跳过";
+      skip.addEventListener("click", handlers.onSkip);
 
-      const actions = document.createElement("div");
-      actions.className = "aqp-actions";
-      const skipBtn = document.createElement("button");
-      skipBtn.type = "button";
-      skipBtn.className = "aqp-btn aqp-btn-skip";
-      skipBtn.textContent = "跳过";
-      skipBtn.addEventListener("click", () => handlers.onClose(true));
-
-      const sendBtn = document.createElement("button");
-      sendBtn.type = "button";
-      sendBtn.className = "aqp-btn aqp-btn-send";
-      sendBtn.textContent = "发送";
-      sendBtn.disabled = true;
-      sendBtn.addEventListener("click", () => handlers.onSubmit());
-
-      actions.append(skipBtn, sendBtn);
-      footer.appendChild(actions);
-      card.appendChild(footer);
+      const send = document.createElement("button");
+      send.type = "button";
+      send.className = "aqp-btn aqp-btn-send";
+      send.innerHTML = `<span class="aqp-send-label"></span>${icon('<path d="M19 5v9H5m5-5-5 5 5 5"/>', 10)}`;
+      send.addEventListener("click", handlers.onSubmit);
+      footer.append(inputWrap, skip, send);
+      body.appendChild(footer);
 
       container.innerHTML = "";
       container.appendChild(card);
       updateSelection(activeState);
-      position(activeState);
+      updateMinimized(activeState);
     }
 
-    function clear() { if (rootEl) rootEl.innerHTML = ""; }
+    function focusInput() {
+      rootEl?.querySelector(".aqp-custom-input")?.focus();
+    }
+
+    function showUnsent(reply, status) {
+      const reasons = {
+        blocked: "输入框已有内容或暂不可用，未发送。可复制下方回答：",
+        changed: "输入内容或会话已变化，已停止发送。请核对后再提交。",
+        timeout: "发送按钮暂不可用，回答已保留在输入框。可点击重试。",
+        unconfirmed: "未确认是否已发送，请先检查会话，避免重复提交。"
+      };
+      rootEl.querySelector(".aqp-unsent").hidden = false;
+      rootEl.querySelector(".aqp-reason").textContent = reasons[status];
+      if (status === "timeout") rootEl.querySelector(".aqp-send-label").textContent = "重试";
+      if (status === "unconfirmed") rootEl.querySelector(".aqp-btn-send").disabled = true;
+      const output = rootEl.querySelector(".aqp-answer");
+      output.value = reply;
+      if (status === "blocked") output.select();
+    }
+
+    function clear() {
+      trigger?.setAttribute("aria-expanded", "false");
+      if (rootEl) rootEl.innerHTML = "";
+    }
     function remove() {
+      trigger?.remove();
+      progress?.remove();
       document.getElementById(parser.ROOT_ID)?.remove();
       document.getElementById(parser.STYLE_ID)?.remove();
       rootEl = null;
     }
 
-    return { render, updateSelection, updateMinimized, position, clear, remove };
+    return { render, focusInput, updateSelection, updateMinimized, position, clear, remove, syncTrigger, syncNative, showUnsent };
   }
 
   const api = { createPopupView };
@@ -5055,74 +5346,116 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
   const messageBridge = root.__antumiQuestionPopup.composerBridge;
   const popupViewMod = root.__antumiQuestionPopup.popupView;
 
-  function loadDismissedSet() {
-    try {
-      const arr = JSON.parse(sessionStorage.getItem(parser.STORAGE_KEY) || "null");
-      return Array.isArray(arr) ? new Set(arr.slice(-120)) : new Set();
-    } catch { return new Set(); }
-  }
-
-  function saveDismissedSet(set) {
-    try { sessionStorage.setItem(parser.STORAGE_KEY, JSON.stringify([...set].slice(-120))); } catch {}
-  }
-
-  const dismissedKeys = loadDismissedSet();
+  const WAITING = '.chat-request[data-waiting]:not([data-waiting="false"])';
   let activeState = null;
+  let destroyed = false;
   let scanTimer = null;
   let positionRaf = null;
 
-  function closePopup(markDismissed) {
+  function closePopup() {
     if (!activeState) return;
-    if (markDismissed && activeState.messageKey) {
-      dismissedKeys.add(activeState.messageKey);
-      saveDismissedSet(dismissedKeys);
-    }
+    if (!activeState.messageKey && !destroyed) scheduleScan(0);
     activeState = null;
     view.clear();
   }
 
-  function submitCurrent() {
-    if (!activeState) return;
+  function goToPage(index) {
+    if (!activeState || activeState.sending || activeState.unconfirmed || index < 0 || index >= activeState.pages.length) return;
+    activeState.pageIndex = index;
+    view.render(activeState, true);
+  }
+
+  async function submitCurrent() {
+    if (!activeState || activeState.sending || activeState.unconfirmed || !activeState.current.reply) return;
     // 防抖期间会话或消息可能已经变了，不能把旧选项提交给新问题。
-    if (activeState.convId) {
-      const pending = activeState;
-      evaluateNow();
-      if (activeState !== pending) return;
+    const pending = activeState;
+    evaluateNow();
+    if (activeState !== pending) return;
+    const { pages, nextPending, chatView, onSend, convId, messageKey } = activeState;
+    if (nextPending >= 0) return goToPage(nextPending);
+
+    const reply = pages.length === 1 ? pages[0].reply : pages
+      .filter(page => !page.skipped)
+      .map(page => `${page.parsed.question}\n${page.reply}`).join("\n\n");
+    if (onSend) {
+      closePopup();
+      onSend(reply);
+      return;
     }
-    const selectedOpt = activeState.selectedIndex >= 0 ? activeState.parsed.options[activeState.selectedIndex] : null;
-    const reply = parser.composeReplyText(selectedOpt, activeState.customText);
-    if (!reply) return;
-    const { messageKey, chatView, onSend } = activeState;
-    dismissedKeys.add(messageKey);
-    saveDismissedSet(dismissedKeys);
-    closePopup(false);
-    if (typeof onSend === "function") onSend(reply);
-    else composer.sendReplyToAntumi(chatView, reply);
+    const isCurrent = () => !destroyed && activeState === pending && chatView?.getAttribute("data-conversation-id") === convId &&
+      !chatView.querySelector(WAITING) && (!messageKey || getCandidate(chatView)?.messageKey === messageKey);
+    pending.sending = true;
+    view.updateSelection(pending);
+    let result;
+    try {
+      result = chatView ? await messageBridge.sendChoice(chatView, reply, isCurrent, pending.retry) : { status: "blocked" };
+    } catch {
+      result = { status: "unconfirmed" };
+    }
+    if (activeState !== pending) return;
+    pending.sending = false;
+    if (result.status === "submitted") return closePopup();
+    pending.retry = result.retry;
+    pending.unconfirmed = result.status === "unconfirmed";
+    evaluateNow();
+    if (activeState !== pending) return;
+    view.updateSelection(pending);
+    view.showUnsent(reply, result.status);
+  }
+
+  function toggleSelect(idx) {
+    if (!activeState || activeState.sending || activeState.unconfirmed) return;
+    const page = activeState.current;
+    page.skipped = false;
+    page.selectedIndex = page.selectedIndex === idx ? -1 : idx;
+    view.updateSelection(activeState);
   }
 
   const view = popupViewMod.createPopupView({
-    onClose: (mark) => closePopup(mark),
+    onOpen(key) {
+      const candidate = evaluateNow();
+      if (candidate?.messageKey !== key) return;
+      if (activeState?.messageKey === key) {
+        if (!activeState.minimized) return closePopup();
+        activeState.minimized = false;
+        view.updateMinimized(activeState);
+      } else {
+        showQuestion(candidate.questions, candidate);
+      }
+      view.syncTrigger(candidate.host, key, true);
+    },
+    onClose: closePopup,
+    onPage: goToPage,
+    onSkip() {
+      if (!activeState || activeState.sending || activeState.unconfirmed) return;
+      const { pages, current, nextPending } = activeState;
+      Object.assign(current, { skipped: true, selectedIndex: -1, customText: "" });
+      // 跳过只翻页，不代替用户提交其他答案。
+      const next = nextPending >= 0 ? nextPending : pages.findIndex(page => !page.skipped);
+      if (next < 0) closePopup();
+      else goToPage(next);
+    },
     onToggleMinimize(next) {
       if (!activeState) return;
-      activeState.minimized = typeof next === "boolean" ? next : !activeState.minimized;
+      activeState.minimized = next;
       view.updateMinimized(activeState);
     },
-    onToggleSelect(idx) {
-      if (!activeState) return;
-      activeState.selectedIndex = activeState.selectedIndex === idx ? -1 : idx;
-      view.updateSelection(activeState);
-    },
+    onToggleSelect: toggleSelect,
     onQuickSubmit(idx) {
-      if (!activeState) return;
-      activeState.selectedIndex = idx;
+      if (!activeState || activeState.sending || activeState.unconfirmed) return;
+      activeState.current.selectedIndex = idx;
+      activeState.current.skipped = false;
+      // 双击前的第二次 click 可能已取消选中；提交受阻时仍要能重试。
+      view.updateSelection(activeState);
       submitCurrent();
     },
     onCustomInput(val) {
-      if (!activeState) return;
-      activeState.customText = val;
+      if (!activeState || activeState.sending || activeState.unconfirmed) return;
+      activeState.current.customText = val;
+      activeState.current.skipped = false;
       view.updateSelection(activeState);
     },
-    onSubmit: () => submitCurrent()
+    onSubmit: submitCurrent
   });
 
   function schedulePosition() {
@@ -5132,8 +5465,8 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
       if (activeState?.convId) {
         const { chatView, convId } = activeState;
         if (!composer.isElementVisible(chatView) || chatView.getAttribute("data-conversation-id") !== convId ||
-            composer.isChatBusy(chatView, composer.findComposerCard(chatView))) {
-          closePopup(false);
+            chatView.querySelector(WAITING) || composer.isChatBusy(chatView, composer.findComposerCard(chatView))) {
+          closePopup();
           return;
         }
       }
@@ -5141,77 +5474,134 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
     });
   }
 
-  function showQuestion(parsed, meta = {}) {
-    const messageKey = meta.messageKey || `manual::${parsed.signature}`;
-    if (activeState && activeState.messageKey === messageKey) {
-      activeState.chatView = meta.chatView || activeState.chatView;
-      schedulePosition();
-      return;
-    }
+  function showQuestion(questions, meta) {
+    const { messageKey } = meta;
     activeState = {
       messageKey,
-      parsed,
+      pages: questions.map(parsed => ({
+        parsed, selectedIndex: -1, customText: "", skipped: false,
+        get reply() {
+          return parser.composeReplyText(parsed.options[this.selectedIndex], this.customText);
+        }
+      })),
+      pageIndex: 0,
+      sending: false,
+      unconfirmed: false,
+      retry: null,
+      get current() { return this.pages[this.pageIndex]; },
+      get nextPending() {
+        for (let offset = 1; offset < this.pages.length; offset++) {
+          const i = (this.pageIndex + offset) % this.pages.length;
+          if (!this.pages[i].skipped && !this.pages[i].reply) return i;
+        }
+        return -1;
+      },
       convId: meta.convId,
       chatView: meta.chatView || composer.findActiveChatView(),
-      selectedIndex: -1,
-      customText: "",
       minimized: false,
       onSend: meta.onSend || null
     };
     view.render(activeState);
   }
 
-  function evaluateNow() {
-    if (activeState?.onSend) return;
-    const chatView = composer.findActiveChatView();
-    if (!chatView || composer.isChatBusy(chatView, composer.findComposerCard(chatView))) return closePopup(false);
+  function findTriggerHost(el) {
+    const own = el.querySelector?.(".chat-message-actions");
+    if (own) return own;
+    const next = (el.closest?.(".chat-entry") || el).nextElementSibling;
+    if (next && !next.querySelector?.(".chat-assistant") && !next.querySelector?.(".chat-user")) {
+      const turnActions = next.querySelector?.(".chat-turn-actions");
+      if (turnActions?.classList?.contains("chat-message-actions")) return turnActions;
+    }
+    return el;
+  }
+
+  function getCandidate(chatView) {
     const latest = messageBridge.getLatestAssistantInfo(chatView);
-    if (!latest) return closePopup(false);
-    const parsed = parser.parseQuestionBlock(latest.text);
-    if (!parsed) return closePopup(false);
-    const messageKey = `${latest.convId}::${latest.msgId || parsed.signature}::${parsed.signature}`;
-    if (dismissedKeys.has(messageKey)) return closePopup(false);
-    showQuestion(parsed, { messageKey, chatView, convId: latest.convId });
+    if (!latest) return null;
+    const questions = parser.parseQuestionnaire(latest.text);
+    if (!questions.length) return null;
+    const signature = questions.map(q => q.signature).join(".");
+    const messageKey = `${latest.convId}::${latest.msgId || signature}::${signature}`;
+    const host = findTriggerHost(latest.element);
+    return { questions, messageKey, chatView, convId: latest.convId, host };
+  }
+
+  function evaluateNow() {
+    const chatView = composer.findActiveChatView();
+    const request = chatView?.querySelector(WAITING);
+    view.syncNative(request?.classList?.contains("chat-ask") ? request : null);
+    if (request || (chatView && composer.isChatBusy(chatView, composer.findComposerCard(chatView)))) {
+      view.syncTrigger(null);
+      closePopup();
+      return;
+    }
+    if (activeState && !activeState.messageKey) {
+      if (activeState.chatView === chatView && activeState.convId === chatView?.getAttribute("data-conversation-id")) return;
+      closePopup();
+    }
+    // 文本解析只能提供入口；扫描、切换会话和历史重绘均不自动打开。
+    const candidate = chatView && getCandidate(chatView);
+    if (activeState && (activeState.chatView !== chatView || activeState.messageKey !== candidate?.messageKey)) closePopup();
+    view.syncTrigger(candidate?.host, candidate?.messageKey, !!activeState);
+    return candidate;
   }
 
   function scheduleScan(delay = parser.SETTLE_MS) {
+    // HUD 等其他组件可能持续更新；不要让无关变更无限推迟扫描。
+    if (scanTimer && delay > 0) return;
     if (scanTimer) clearTimeout(scanTimer);
     scanTimer = setTimeout(() => { scanTimer = null; evaluateNow(); }, delay);
   }
 
+  function isOwnNode(node) {
+    if (!node || node.nodeType !== 1) return false;
+    return !!(node.id === parser.ROOT_ID || node.id === parser.STYLE_ID ||
+      node.classList?.contains("aqp-trigger") || node.classList?.contains("aqp-progress") ||
+      node.closest?.(`#${parser.ROOT_ID}, .aqp-progress, .aqp-trigger`));
+  }
+
   function isOwnMutation(record) {
-    const t = record?.target;
-    if (!t || t.nodeType !== 1) return false;
-    return !!(t.id === parser.ROOT_ID || t.closest?.(`#${parser.ROOT_ID}`));
+    if (isOwnNode(record?.target)) return true;
+    if (record?.type !== "childList") return false;
+    const nodes = [...Array.from(record.addedNodes || []), ...Array.from(record.removedNodes || [])];
+    return nodes.length > 0 && nodes.every(isOwnNode);
   }
 
   const mo = new MutationObserver((records) => {
-    for (let i = 0; i < records.length; i++) {
-      if (!isOwnMutation(records[i])) {
-        scheduleScan(parser.SETTLE_MS);
-        if (activeState) schedulePosition();
-        return;
-      }
-    }
+    if (records.every(isOwnMutation)) return;
+    const hasRequestNode = nodes => Array.from(nodes || []).some(node => node?.matches?.(".chat-request") || !!node?.querySelector?.(".chat-request"));
+    const nativeChanged = records.some(record => {
+      const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      return target?.closest?.(".chat-ask") || hasRequestNode(record.addedNodes) || hasRequestNode(record.removedNodes);
+    });
+    scheduleScan(nativeChanged ? 0 : parser.SETTLE_MS);
+    if (activeState) schedulePosition();
   });
   mo.observe(document.documentElement, {
     childList: true, subtree: true, characterData: true, attributes: true,
-    attributeFilter: ["data-streaming", "data-working", "data-awaiting", "data-waiting", "data-conversation-id", "hidden", "inert", "class"]
+    attributeFilter: ["data-streaming", "data-working", "data-awaiting", "data-waiting", "data-conversation-id", "data-message-id", "aria-selected", "hidden", "inert", "class"]
   });
 
   const onKeyDown = (ev) => {
-    if (!activeState || activeState.minimized || ev.metaKey || ev.ctrlKey || ev.altKey || ev.isComposing) return;
+    if (!activeState || activeState.minimized || ev.metaKey || ev.ctrlKey || ev.altKey || ev.isComposing || ev.defaultPrevented) return;
     const target = ev.target;
+    if (!target?.closest?.(`#${parser.ROOT_ID} .aqp-card`)) return;
+    if (ev.key === "Escape") { ev.preventDefault(); closePopup(); return; }
+    if (activeState.sending || activeState.unconfirmed) return;
     if (target?.classList?.contains("aqp-custom-input") || composer.isEditableTarget(target)) return;
-    if (ev.key === "Escape") { ev.preventDefault(); closePopup(true); return; }
-    if (ev.key === "Enter" && activeState.selectedIndex >= 0) { ev.preventDefault(); submitCurrent(); return; }
+    if (ev.key === "Enter" && activeState.current.reply && !target?.closest?.(".aqp-header, .aqp-btn, .aqp-mic")) {
+      ev.preventDefault();
+      if (!ev.repeat) submitCurrent();
+      return;
+    }
     if (/^[1-9]$/.test(ev.key)) {
+      if (ev.repeat) return;
       const idx = Number(ev.key) - 1;
-      if (idx >= 0 && idx < activeState.parsed.options.length) {
-        ev.preventDefault();
-        activeState.selectedIndex = activeState.selectedIndex === idx ? -1 : idx;
-        view.updateSelection(activeState);
-      }
+      const count = activeState.current.parsed.options.length;
+      if (idx > count) return;
+      ev.preventDefault();
+      if (idx === count) view.focusInput();
+      else toggleSelect(idx);
     }
   };
 
@@ -5221,23 +5611,27 @@ button.chat-picker[data-kind="route-model"]:has(.aes-trigger-effort){max-width:2
   window.addEventListener("scroll", onResize, true);
 
   window.__antumiQuestionPopupShow = function showManual(payload) {
-    const parsed = parser.normalizeManualPayload(payload);
-    if (!parsed) return false;
-    showQuestion(parsed, {
-      messageKey: `manual::${parsed.signature}::${Date.now()}`,
-      onSend: typeof payload === "object" ? payload.onSend : null
+    const questions = parser.normalizeQuestionnaire(payload);
+    const chatView = composer.findActiveChatView();
+    if (!questions.length || chatView?.querySelector(WAITING) ||
+        (chatView && composer.isChatBusy(chatView, composer.findComposerCard(chatView)))) return false;
+    view.syncTrigger(null);
+    showQuestion(questions, {
+      chatView, convId: chatView?.getAttribute("data-conversation-id"),
+      onSend: typeof payload?.onSend === "function" ? payload.onSend : null
     });
     return true;
   };
   window.__antumiQuestionPopupScan = evaluateNow;
   window.__antumiQuestionPopupDestroy = function destroy() {
+    destroyed = true;
     if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
     if (positionRaf) { cancelAnimationFrame(positionRaf); positionRaf = null; }
     mo.disconnect();
     document.removeEventListener("keydown", onKeyDown, true);
     window.removeEventListener("resize", onResize);
     window.removeEventListener("scroll", onResize, true);
-    closePopup(false);
+    closePopup();
     view.remove();
     delete window.__antumiQuestionPopupShow;
     delete window.__antumiQuestionPopupScan;
@@ -5534,20 +5928,23 @@ button[${BTN_ATTR}="true"]:disabled{opacity:.55;cursor:default}
 document.getElementById("hudToggleBtn")?.addEventListener("click", () => {
   window.__antumiAgentHudOpen && window.__antumiAgentHudOpen(true);
 });
+document.querySelector(".demo-chat-view .chat-input-button").addEventListener("click", () => {
+  const field = document.querySelector(".demo-chat-view textarea");
+  if (field.value) log("模拟发送 -> " + field.value);
+  field.value = "";
+});
 document.getElementById("qPopupDemoBtn")?.addEventListener("click", () => {
   window.__antumiQuestionPopupShow && window.__antumiQuestionPopupShow({
-    question: "模块化重构后，你希望优先验证哪一项？",
-    options: [
-      "推理滑条：验证拖拽切档与双皮肤动效",
-      "协同 HUD：验证分支时间线与快捷回复",
-      "桌面悬浮球：验证贴边磁吸与配额环"
+    questions: [
+      { question: "你希望优先验证哪一项？", options: ["推理滑条", "协同 HUD", "桌面悬浮球"] },
+      { question: "用哪种主题预览？", options: ["浅色", "深色"] }
     ],
     onSend: (reply) => log("问题弹窗已发送 -> " + reply)
   });
 });
 (function mountOrbPreviews() {
   const orbHtml = "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"UTF-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n<title>Antumi Agent Orb<\/title>\n<style>\n@keyframes orb-pulse{0%,100%{transform:scale(1);opacity:.62}50%{transform:scale(1.1);opacity:1}}\n@keyframes orb-spin{to{transform:rotate(360deg)}}\n@keyframes orb-flash{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 9px transparent}}\n:root{--bg:linear-gradient(155deg,rgba(32,40,60,.62) 0%,rgba(16,20,32,.52) 52%,rgba(24,32,48,.6) 100%);--surface:rgba(255,255,255,.08);--card:rgba(255,255,255,.07);--border:rgba(255,255,255,.26);--border-soft:rgba(255,255,255,.14);--text:#f8fafc;--sub:#cbd5e1;--muted:#94a3b8;--hover:rgba(255,255,255,.13);--glow:#64748b;--glass-spec:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.04) 38%,transparent 100%);--glass-shadow:0 18px 46px rgba(0,0,0,.46),0 2px 10px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.08)}\nhtml.is-light{--bg:linear-gradient(155deg,rgba(255,255,255,.72) 0%,rgba(241,245,252,.58) 52%,rgba(255,255,255,.68) 100%);--surface:rgba(255,255,255,.52);--card:rgba(255,255,255,.42);--border:rgba(255,255,255,.78);--border-soft:rgba(15,23,42,.1);--text:#0f172a;--sub:#334155;--muted:#64748b;--hover:rgba(15,23,42,.07);--glass-spec:linear-gradient(180deg,rgba(255,255,255,.68) 0%,rgba(255,255,255,.12) 40%,transparent 100%);--glass-shadow:0 18px 44px rgba(15,23,42,.2),0 2px 10px rgba(15,23,42,.1),inset 0 1px 1px rgba(255,255,255,.92),inset 0 -1px 1px rgba(15,23,42,.06)}\n*{box-sizing:border-box;user-select:none}\ninput,textarea{user-select:text}\nhtml,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent;font:12px/1.42 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;color:var(--text)}\n.stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}\n.orb-wrap{position:relative;display:flex;align-items:center;justify-content:center;cursor:grab;transition:transform .14s ease}\n.orb-wrap.is-orb{width:56px;height:56px}\n.orb-wrap.is-edge-v{width:42px;height:158px}\n.orb-wrap.is-edge-h{width:158px;height:42px}\n.orb-wrap.is-dragging{cursor:grabbing;transform:scale(1.04)}\n.orb-wrap[data-tone=\"running\"]{--glow:#22c55e}\n.orb-wrap[data-tone=\"awaiting\"]{--glow:#f59e0b}\n.orb-wrap[data-tone=\"error\"]{--glow:#ef4444}\n.orb-wrap[data-tone=\"idle\"]{--glow:#64748b}\n.orb-halo{display:none}\n.orb-core{width:100%;height:100%;border-radius:999px;background:var(--bg);border:1.5px solid color-mix(in srgb,var(--glow) 52%,var(--border));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.48),inset 0 -1px 2px rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;overflow:hidden;transition:transform .14s ease,border-color .2s ease}\n.orb-core::before{content:\"\";position:absolute;inset:0;border-radius:inherit;background:var(--glass-spec);pointer-events:none}\n.orb-wrap.is-edge-h .orb-core{flex-direction:row;gap:6px;padding:0 10px}\n.orb-wrap.is-edge-v .orb-core{flex-direction:column;gap:6px;padding:10px 0}\n.orb-wrap.is-flash .orb-core{animation:orb-flash .9s ease 2}\n.orb-wrap:hover .orb-core{transform:scale(1.03)}\n.orb-ring{position:absolute;inset:-2px;border-radius:999px;border:2px solid transparent;border-top-color:var(--glow);opacity:0;pointer-events:none}\n.orb-wrap.is-orb[data-tone=\"running\"] .orb-ring{opacity:.95;animation:orb-spin 1.25s linear infinite}\n.orb-dots{display:flex;align-items:center;justify-content:center;gap:3px;position:relative;z-index:1}\n.orb-wrap.is-orb .orb-dots{gap:0}\n.orb-wrap.is-orb .orb-av-mini{width:22px;height:22px;margin-left:-3px;border:none}\n.orb-wrap.is-orb .orb-av-mini:first-child{margin-left:0}\n.orb-wrap.is-edge-v .orb-dots{flex-direction:column}\n.orb-av-mini{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;overflow:visible;padding:3px}\n.orb-av-mini.is-running::after{content:\"\";position:absolute;inset:-2px;border-radius:50%;border:1.5px solid transparent;border-top-color:currentColor;animation:orb-spin 1.1s linear infinite}\n.orb-av-img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;position:relative;z-index:1}\n.av-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}\n.q-tip{position:fixed;z-index:9999;pointer-events:none;padding:6px 10px;border-radius:10px;background:rgba(24,24,28,.94);color:#f1f5f9;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:11px;line-height:1.5;white-space:pre;display:none}\n.q-tip.is-show{display:block}\n.orb-label{font-size:9.5px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;position:relative;z-index:1}\n.orb-badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--glow);color:#0b0f17;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.42)}\n.orb-badge.is-show{display:inline-flex}\n.panel{display:none;width:100%;height:100%;padding:8px}\n.stage.is-expanded .orb-wrap{display:none}\n.stage.is-expanded .panel{display:flex}\n.panel-card{width:100%;height:100%;border-radius:20px;background:var(--bg);border:1px solid var(--border);box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 1px rgba(255,255,255,.1);display:flex;flex-direction:column;overflow:hidden;position:relative}\n.panel-card::before{content:\"\";position:absolute;inset:0;border-radius:inherit;background:var(--glass-spec);pointer-events:none;z-index:0}\n.panel-card>*{position:relative;z-index:1}\n.p-head{padding:10px 12px 8px;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}\n.p-title-wrap{display:flex;align-items:center;gap:7px;min-width:0}\n.p-live{width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow);flex-shrink:0}\n.p-title{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.p-btns{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}\n.p-btn{border:1px solid var(--border-soft);background:transparent;color:var(--sub);height:24px;min-width:24px;padding:0 6px;border-radius:7px;font:inherit;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}\n.p-btn:hover{background:var(--hover);color:var(--text)}\n.p-stats{padding:7px 12px;border-bottom:1px solid var(--border-soft);display:flex;flex-direction:column;gap:6px;flex-shrink:0}\n.p-stats-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--sub)}\n.p-agents{display:inline-flex;align-items:center;gap:4px}\n.p-av{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;overflow:visible;padding:3px}\n.p-q-ico{width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:3px;object-fit:cover}\n.p-quotas{display:flex;gap:6px}\n.p-q{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}\n.p-q-top{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums}\n.p-q-bar{height:4px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden}\n.p-q-fill{height:100%;border-radius:999px;background:#38bdf8}\n.p-filters{display:flex;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--border-soft);flex-shrink:0;overflow-x:auto}\n.p-filter{border:none;background:transparent;color:var(--sub);padding:3px 8px;border-radius:7px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}\n.p-filter:hover{background:var(--hover);color:var(--text)}\n.p-filter.is-active{background:rgba(59,130,246,.22);color:var(--text);font-weight:650}\n.p-list{flex:1;min-height:0;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.28) transparent}\n.p-item{border:1px solid var(--border-soft);background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);border-radius:13px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);transition:border-color .14s,background .14s}\n.p-item:hover{border-color:var(--border)}\n.p-item.is-awaiting{border-color:rgba(245,158,11,.42);background:rgba(245,158,11,.06)}\n.p-item.is-error{border-color:rgba(239,68,68,.42);background:rgba(239,68,68,.06)}\n.p-item-top{display:flex;align-items:center;justify-content:space-between;gap:6px}\n.p-item-who{display:inline-flex;align-items:center;gap:6px;min-width:0;font-weight:650;font-size:11.5px}\n.p-item-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.p-item-time{font-size:10px;color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums}\n.p-item-sub{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.p-item-sum{font-size:11px;color:var(--sub);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.p-item-sum.is-expanded{display:block;-webkit-line-clamp:unset;max-height:170px;overflow-y:auto}\n.p-item-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:2px;font-size:10.5px}\n.p-st{padding:1px 6px;border-radius:999px;font-weight:600;font-size:10px}\n.p-st.is-running{color:#38bdf8;background:rgba(56,189,248,.16)}\n.p-st.is-awaiting{color:#fbbf24;background:rgba(245,158,11,.18)}\n.p-st.is-error{color:#f87171;background:rgba(239,68,68,.18)}\n.p-st.is-done{color:#34d399;background:rgba(16,185,129,.14)}\n.p-st.is-cancelled,.p-st.is-idle{color:var(--muted);background:rgba(148,163,184,.14)}\n.p-link{border:none;background:transparent;color:#60a5fa;padding:1px 4px;border-radius:5px;font:inherit;font-size:10.5px;cursor:pointer}\n.p-link:hover{background:rgba(96,165,250,.16)}\n.p-cancel{border:1px solid rgba(239,68,68,.38);background:rgba(239,68,68,.1);color:#f87171;padding:1px 7px;border-radius:6px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}\n.p-cancel.is-armed{background:#ef4444;color:#fff;border-color:#ef4444}\n.p-qbox{margin-top:4px;padding:7px 8px;border-radius:8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.32);display:flex;flex-direction:column;gap:5px}\n.p-qtext{font-size:11px;color:var(--text);font-weight:500}\n.p-qopts{display:flex;flex-wrap:wrap;gap:4px}\n.p-qopt{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:3px 7px;border-radius:6px;font:inherit;font-size:10.5px;cursor:pointer}\n.p-qopt:hover{border-color:#f59e0b;color:#fbbf24}\n.p-qform{display:flex;gap:5px}\n.p-qinput{flex:1;min-width:0;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:4px 7px;border-radius:7px;font:inherit;font-size:11px;outline:none}\n.p-qinput:focus{border-color:#38bdf8}\n.p-qsend{border:none;background:#2563eb;color:#fff;padding:4px 9px;border-radius:7px;font:inherit;font-size:10.5px;font-weight:600;cursor:pointer}\n.p-qsend:disabled{opacity:.5;cursor:not-allowed}\n.p-empty{padding:44px 12px;text-align:center;color:var(--muted);font-size:11.5px}\n.p-toast{padding:4px 12px;font-size:10.5px;color:#38bdf8;background:rgba(56,189,248,.1);border-top:1px solid rgba(56,189,248,.22);display:none}\n.p-toast.is-show{display:block}\n.p-foot{padding:8px 10px;border-top:1px solid var(--border-soft);display:flex;gap:6px;flex-shrink:0}\n.p-open{flex:1;border:none;border-radius:8px;background:#2563eb;color:#fff;padding:6px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}\n.p-open:hover{background:#1d4ed8}\n\n<\/style>\n<\/head>\n<body>\n<div class=\"stage\" id=\"stage\">\n  <div class=\"orb-wrap is-orb\" id=\"orb\" data-tone=\"idle\" title=\"Antumi 多 Agent 协同（点击或悬停展开控制 · 拖动贴边 · 右键菜单）\">\n    <div class=\"orb-halo\"><\/div>\n    <div class=\"orb-core\">\n      <div class=\"orb-ring\"><\/div>\n      <div class=\"orb-dots\" id=\"orbDots\"><\/div>\n      <div class=\"orb-label\" id=\"orbLabel\">协同<\/div>\n    <\/div>\n    <span class=\"orb-badge\" id=\"orbBadge\"><\/span>\n  <\/div>\n\n  <div class=\"panel\" id=\"panel\">\n    <div class=\"panel-card\" id=\"panelCard\">\n      <div class=\"p-head\">\n        <div class=\"p-title-wrap\">\n          <span class=\"p-live\" id=\"panelLive\"><\/span>\n          <span class=\"p-title\">Antumi 协同 HUD<\/span>\n        <\/div>\n        <div class=\"p-btns\">\n          <button type=\"button\" class=\"p-btn\" id=\"btnStyle\" title=\"切换悬浮球 / 边缘条形态\">◎<\/button>\n          <button type=\"button\" class=\"p-btn\" id=\"btnRefresh\" title=\"立即刷新\">↻<\/button>\n          <button type=\"button\" class=\"p-btn\" id=\"btnCollapse\" title=\"收起\">✕<\/button>\n        <\/div>\n      <\/div>\n      <div class=\"p-stats\">\n        <div class=\"p-stats-row\">\n          <span id=\"panelStat\">正在读取…<\/span>\n          <span class=\"p-agents\" id=\"panelAgents\"><\/span>\n        <\/div>\n        <div class=\"p-quotas\" id=\"panelQuotas\"><\/div>\n      <\/div>\n      <div class=\"p-filters\" id=\"panelFilters\"><\/div>\n      <div class=\"p-list\" id=\"panelList\"><\/div>\n      <div class=\"p-toast\" id=\"panelToast\"><\/div>\n      <div class=\"p-foot\">\n        <button type=\"button\" class=\"p-open\" id=\"btnOpenMain\">在 Antumi 打开分支时间线 ↗<\/button>\n      <\/div>\n    <\/div>\n  <\/div>\n  <div class=\"q-tip\" id=\"qTip\"><\/div>\n<\/div>\n<script>\n(function (root) {\n  \"use strict\";\n\n  const AGENT_THEMES = Object.freeze({\n    antigravity: { label: \"Antigravity\", short: \"AG\", color: \"#38bdf8\", bg: \"rgba(56,189,248,.18)\" },\n    codex: { label: \"Codex\", short: \"CD\", color: \"#22c55e\", bg: \"rgba(34,197,94,.18)\" },\n    claude: { label: \"Claude\", short: \"CL\", color: \"#f97316\", bg: \"rgba(249,115,22,.18)\" },\n    deepseek: { label: \"DeepSeek\", short: \"DS\", color: \"#818cf8\", bg: \"rgba(129,140,248,.18)\" },\n    gemini: { label: \"Gemini\", short: \"GM\", color: \"#60a5fa\", bg: \"rgba(96,165,250,.18)\" },\n    kimi: { label: \"Kimi\", short: \"KM\", color: \"#fb7185\", bg: \"rgba(251,113,133,.18)\" },\n    opencode: { label: \"OpenCode\", short: \"OC\", color: \"#14b8a6\", bg: \"rgba(20,184,166,.18)\" },\n    cursor: { label: \"Cursor\", short: \"CR\", color: \"#eab308\", bg: \"rgba(234,179,8,.18)\" },\n    squad: { label: \"团队\", short: \"SQ\", color: \"#a855f7\", bg: \"rgba(168,85,247,.18)\" },\n    task: { label: \"任务\", short: \"TK\", color: \"#06b6d4\", bg: \"rgba(6,182,212,.18)\" },\n    user: { label: \"你\", short: \"你\", color: \"#94a3b8\", bg: \"rgba(148,163,184,.18)\" },\n    unknown: { label: \"Agent\", short: \"AI\", color: \"#94a3b8\", bg: \"rgba(148,163,184,.18)\" }\n  });\n\n  function normAgentKey(raw) {\n    const s = String(raw || \"\").toLowerCase().trim();\n    if (!s) return \"unknown\";\n    if (s.includes(\"antigravity\") || s === \"agy\") return \"antigravity\";\n    if (s.includes(\"codex\") || s.includes(\"openai\") || s.includes(\"gpt\")) return \"codex\";\n    if (s.includes(\"claude\") || s.includes(\"anthropic\")) return \"claude\";\n    if (s.includes(\"deepseek\") || s.includes(\"dsh\")) return \"deepseek\";\n    if (s.includes(\"gemini\")) return \"gemini\";\n    if (s.includes(\"kimi\")) return \"kimi\";\n    if (s.includes(\"opencode\")) return \"opencode\";\n    if (s.includes(\"cursor\")) return \"cursor\";\n    if (s.includes(\"squad\")) return \"squad\";\n    if (s.includes(\"task\")) return \"task\";\n    if (s === \"user\") return \"user\";\n    return s;\n  }\n\n  function getAgentMeta(rawAgent) {\n    const s = String(rawAgent || \"\").toLowerCase().trim();\n    if (!s) return AGENT_THEMES.unknown;\n    if (AGENT_THEMES[s]) return AGENT_THEMES[s];\n    const key = normAgentKey(s);\n    if (AGENT_THEMES[key]) return AGENT_THEMES[key];\n    const clean = String(rawAgent).trim();\n    return { label: clean, short: clean.slice(0, 2).toUpperCase(), color: \"#94a3b8\", bg: \"rgba(148,163,184,.18)\" };\n  }\n\n  const api = { AGENT_THEMES, normAgentKey, getAgentMeta };\n  if (typeof module !== \"undefined\" && module.exports) module.exports = api;\n  if (root) {\n    root.__antumiShared = root.__antumiShared || {};\n    root.__antumiShared.agentMeta = api;\n  }\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n\n<\/script>\n<script>\n(function (root) {\n  \"use strict\";\n\n  const svgUri = (s) => `data:image/svg+xml;utf8,${encodeURIComponent(s)}`;\n\n  const MODEL_ICONS = Object.freeze({\n    antigravity: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"ag\" x1=\"0\" y1=\"0\" x2=\"0.15\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#ef4444\"/><stop offset=\"28%\" stop-color=\"#f59e0b\"/><stop offset=\"55%\" stop-color=\"#10b981\"/><stop offset=\"80%\" stop-color=\"#3b82f6\"/><stop offset=\"100%\" stop-color=\"#6366f1\"/><\/linearGradient><\/defs><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M7.5 24c3.6-2.4 5.2-13.5 8.5-15.5 3.3 2 4.9 13.1 8.5 15.5-2.8-1-4.8-6.4-8.5-6.4s-5.7 5.4-8.5 6.4z\" fill=\"url(#ag)\"/><\/svg>'),\n    codex: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path fill=\"#18181b\" d=\"M23.5 14.2a4.6 4.6 0 0 0-.4-3.8 4.7 4.7 0 0 0-5-2.2 4.6 4.6 0 0 0-3.5-1.5 4.7 4.7 0 0 0-4.5 3.2 4.6 4.6 0 0 0-3.1 2.2 4.7 4.7 0 0 0 .6 5.5 4.6 4.6 0 0 0 .4 3.8 4.7 4.7 0 0 0 5 2.2 4.6 4.6 0 0 0 3.5 1.5 4.7 4.7 0 0 0 4.5-3.2 4.6 4.6 0 0 0 3.1-2.2 4.7 4.7 0 0 0-.6-5.5zm-7 9.6a3.5 3.5 0 0 1-2.2-.8l.1-.1 3.7-2.1a.6.6 0 0 0 .3-.5v-5.2l1.6.9v4.3a3.5 3.5 0 0 1-3.5 3.5zm-7.5-3.2a3.5 3.5 0 0 1-.4-2.3l.1.1 3.7 2.1a.6.6 0 0 0 .6 0l4.5-2.6v1.8l-3.7 2.1a3.5 3.5 0 0 1-4.8-1.2zm-1-8.1a3.5 3.5 0 0 1 1.8-1.5v4.4a.6.6 0 0 0 .3.5l4.5 2.6-1.6.9-3.7-2.1a3.5 3.5 0 0 1-1.3-4.8zm12.8 3-4.5-2.6 1.6-.9 3.7 2.1a3.5 3.5 0 0 1-.5 6.3V16a.6.6 0 0 0-.3-.5zm1.5-2.4-.1-.1-3.7-2.1a.6.6 0 0 0-.6 0l-4.5 2.6v-1.8l3.7-2.1a3.5 3.5 0 0 1 5.2 3.4zm-9.8 3.2-1.6-.9v-4.3a3.5 3.5 0 0 1 5.7-2.7l-.1.1-3.7 2.1a.6.6 0 0 0-.3.5v5.2zm.9-1.8 2-1.2 2 1.2v2.3l-2 1.2-2-1.2v-2.3z\"/><\/svg>'),\n    claude: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><g stroke=\"#d97757\" stroke-width=\"2\" stroke-linecap=\"round\"><line x1=\"16\" y1=\"6.5\" x2=\"16\" y2=\"25.5\"/><line x1=\"6.5\" y1=\"16\" x2=\"25.5\" y2=\"16\"/><line x1=\"9.2\" y1=\"9.2\" x2=\"22.8\" y2=\"22.8\"/><line x1=\"22.8\" y1=\"9.2\" x2=\"9.2\" y2=\"22.8\"/><line x1=\"11.5\" y1=\"7.6\" x2=\"20.5\" y2=\"24.4\"/><line x1=\"24.4\" y1=\"11.5\" x2=\"7.6\" y2=\"20.5\"/><\/g><\/svg>'),\n    gemini: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"gm\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#1e3a8a\"/><stop offset=\"55%\" stop-color=\"#312e81\"/><stop offset=\"100%\" stop-color=\"#581c87\"/><\/linearGradient><\/defs><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"5\" y=\"5\" width=\"22\" height=\"22\" rx=\"6\" fill=\"url(#gm)\"/><path d=\"M12 11.5l6.5 4.5-6.5 4.5\" fill=\"none\" stroke=\"#60a5fa\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>'),\n    codebuddy: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"5.5\" y=\"5.5\" width=\"21\" height=\"21\" rx=\"6\" fill=\"#18181b\"/><path d=\"M11 21c1-3.5 3.5-5.5 6.5-5.5 2 0 3.5 1 4.5 2.5l-2.5 3.5h-8.5z\" fill=\"#fff\"/><circle cx=\"14.5\" cy=\"12\" r=\"2.2\" fill=\"#fff\"/><path d=\"M19.5 10.5l3 2.5-3 2.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>'),\n    codearts: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"ca\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#3b82f6\"/><stop offset=\"45%\" stop-color=\"#a855f7\"/><stop offset=\"75%\" stop-color=\"#f97316\"/><stop offset=\"100%\" stop-color=\"#10b981\"/><\/linearGradient><\/defs><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M10 9.5h12l-6 6.5 6 6.5H10l6-6.5z\" fill=\"none\" stroke=\"url(#ca)\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/><\/svg>'),\n    trae: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"6\" y=\"8.5\" width=\"20\" height=\"15\" rx=\"3.5\" fill=\"#18181b\"/><rect x=\"8.5\" y=\"11\" width=\"15\" height=\"10\" rx=\"2\" fill=\"#fff\"/><circle cx=\"13\" cy=\"16\" r=\"1.6\" fill=\"#18181b\"/><circle cx=\"19\" cy=\"16\" r=\"1.6\" fill=\"#18181b\"/><\/svg>'),\n    omp: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M8.5 11.5h15M13 11.5v11.5M19 11.5v11.5\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><\/svg>'),\n    hermes: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M10.5 8.5v15M21.5 8.5v15M10.5 16h11\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"3.2\" stroke-linecap=\"square\"/><\/svg>'),\n    workbuddy: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><circle cx=\"16\" cy=\"16\" r=\"10.5\" fill=\"#10b981\"/><path d=\"M9.5 18.5l8-8M13.5 22.5l8-8\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><\/svg>'),\n    minimax: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M9 22.5V10.5l7 7.5 7-7.5v12\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>'),\n    cursor: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><polygon points=\"16,6 25,11 25,21 16,26 7,21 7,11\" fill=\"#18181b\"/><polygon points=\"16,6 25,11 16,16 7,11\" fill=\"#3f3f46\"/><polygon points=\"16,16 25,11 25,21 16,26\" fill=\"#e4e4e7\"/><\/svg>'),\n    opencode: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"9\" y=\"7\" width=\"14\" height=\"18\" rx=\"1.5\" fill=\"#18181b\"/><rect x=\"12.5\" y=\"10.5\" width=\"7\" height=\"11\" fill=\"#a1a1aa\"/><rect x=\"12.5\" y=\"15.5\" width=\"7\" height=\"6\" fill=\"#e4e4e7\"/><\/svg>'),\n    pi: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"9\" y=\"8\" width=\"5\" height=\"5\" fill=\"#18181b\"/><rect x=\"14\" y=\"8\" width=\"5\" height=\"5\" fill=\"#18181b\"/><rect x=\"19\" y=\"13\" width=\"4\" height=\"5\" fill=\"#18181b\"/><rect x=\"9\" y=\"13\" width=\"5\" height=\"5\" fill=\"#18181b\"/><rect x=\"9\" y=\"18\" width=\"5\" height=\"6\" fill=\"#18181b\"/><rect x=\"14\" y=\"18\" width=\"5\" height=\"4\" fill=\"#18181b\"/><\/svg>'),\n    deepseek: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M7.5 18.5c2-5.5 7.5-8 13-5.5-1.3 1.2-1.7 2.6-1.1 4.1 1.6.4 3-.1 4.1-1.2-.9 4.5-5.3 7-10.5 6.5-2.6-.2-4.6-1.5-5.5-3.9z\" fill=\"#4f46e5\"/><circle cx=\"17\" cy=\"15\" r=\"1.2\" fill=\"#fff\"/><\/svg>'),\n    zcode: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M9.5 10h13l-13 12h13\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"3\" stroke-linecap=\"square\" stroke-linejoin=\"round\"/><\/svg>'),\n    kimi: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M10.5 9.5v13M20 9.5l-7 6.5 7.5 6.5\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"22.5\" cy=\"9.5\" r=\"1.8\" fill=\"#18181b\"/><\/svg>'),\n    qoder: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><circle cx=\"14\" cy=\"15.5\" r=\"5.5\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.1\"/><circle cx=\"18\" cy=\"16.5\" r=\"5.5\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.1\"/><\/svg>'),\n    kiro: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M10 15a6 6 0 0 1 12 0v8l-3-2-3 2-3-2-3 2z\" fill=\"#18181b\"/><circle cx=\"14\" cy=\"15\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"18\" cy=\"15\" r=\"1.2\" fill=\"#fff\"/><\/svg>'),\n    doubao: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"db\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#dbeafe\"/><stop offset=\"100%\" stop-color=\"#bfdbfe\"/><\/linearGradient><\/defs><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"url(#db)\"/><circle cx=\"16\" cy=\"13.5\" r=\"5\" fill=\"#1f2937\"/><circle cx=\"16\" cy=\"14\" r=\"3.6\" fill=\"#fde68a\"/><path d=\"M9.5 25c1.2-4 3.8-6 6.5-6s5.3 2 6.5 6\" fill=\"#3b82f6\"/><\/svg>'),\n    xiaohuanxiong: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><circle cx=\"10.5\" cy=\"11\" r=\"2.6\" fill=\"#1e3a8a\"/><circle cx=\"21.5\" cy=\"11\" r=\"2.6\" fill=\"#1e3a8a\"/><ellipse cx=\"16\" cy=\"17\" rx=\"8\" ry=\"6.2\" fill=\"#e2e8f0\" stroke=\"#1e3a8a\" stroke-width=\"1.6\"/><ellipse cx=\"13\" cy=\"16.5\" rx=\"2.3\" ry=\"1.6\" fill=\"#1e3a8a\"/><ellipse cx=\"19\" cy=\"16.5\" rx=\"2.3\" ry=\"1.6\" fill=\"#1e3a8a\"/><circle cx=\"13\" cy=\"16.5\" r=\".7\" fill=\"#fff\"/><circle cx=\"19\" cy=\"16.5\" r=\".7\" fill=\"#fff\"/><circle cx=\"16\" cy=\"19.2\" r=\"1.1\" fill=\"#1e3a8a\"/><\/svg>'),\n    penguin: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><ellipse cx=\"16\" cy=\"17\" rx=\"6.2\" ry=\"7.8\" fill=\"#18181b\"/><ellipse cx=\"16\" cy=\"18.2\" rx=\"3.8\" ry=\"5.2\" fill=\"#fff\"/><circle cx=\"14.4\" cy=\"12.5\" r=\".9\" fill=\"#fff\"/><circle cx=\"17.6\" cy=\"12.5\" r=\".9\" fill=\"#fff\"/><polygon points=\"15,14 17,14 16,15.5\" fill=\"#f59e0b\"/><\/svg>'),\n    squad: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#9333ea\"/><circle cx=\"16\" cy=\"12\" r=\"3\" fill=\"#fff\"/><circle cx=\"10.2\" cy=\"19.5\" r=\"2.5\" fill=\"#e9d5ff\"/><circle cx=\"21.8\" cy=\"19.5\" r=\"2.5\" fill=\"#e9d5ff\"/><path d=\"M12.2 18l2.5-3.8M19.8 18l-2.5-3.8\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><\/svg>'),\n    task: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#0891b2\"/><path d=\"M10.5 16.5l3.6 3.6 7.4-7.8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>'),\n    default: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#475569\"/><path d=\"M16 8.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z\" fill=\"#fff\"/><\/svg>')\n  });\n\n  const VISUAL_RULES = [\n    [[\"antigravity\"], MODEL_ICONS.antigravity, \"#38bdf8\", \"rgba(56,189,248,.22)\"],\n    [[\"codex\", \"openai\", \"gpt\"], MODEL_ICONS.codex, \"#22c55e\", \"rgba(34,197,94,.22)\"],\n    [[\"claude\", \"anthropic\"], MODEL_ICONS.claude, \"#f97316\", \"rgba(249,115,22,.22)\"],\n    [[\"gemini\"], MODEL_ICONS.gemini, \"#60a5fa\", \"rgba(96,165,250,.22)\"],\n    [[\"codebuddy\"], MODEL_ICONS.codebuddy, \"#94a3b8\", \"rgba(148,163,184,.22)\"],\n    [[\"codearts\"], MODEL_ICONS.codearts, \"#a855f7\", \"rgba(168,85,247,.22)\"],\n    [[\"trae\"], MODEL_ICONS.trae, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"omp\"], MODEL_ICONS.omp, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"hermes\"], MODEL_ICONS.hermes, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"workbuddy\"], MODEL_ICONS.workbuddy, \"#10b981\", \"rgba(16,185,129,.22)\"],\n    [[\"minimax\", \"mcode\"], MODEL_ICONS.minimax, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"cursor\"], MODEL_ICONS.cursor, \"#94a3b8\", \"rgba(148,163,184,.22)\"],\n    [[\"opencode\"], MODEL_ICONS.opencode, \"#14b8a6\", \"rgba(20,184,166,.22)\"],\n    [[\"deepseek\", \"dsh\"], MODEL_ICONS.deepseek, \"#818cf8\", \"rgba(129,140,248,.22)\"],\n    [[\"zcode\"], MODEL_ICONS.zcode, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"kimi\"], MODEL_ICONS.kimi, \"#fb7185\", \"rgba(251,113,133,.22)\"],\n    [[\"qoder\"], MODEL_ICONS.qoder, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"kiro\"], MODEL_ICONS.kiro, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"doubao\", \"豆包\"], MODEL_ICONS.doubao, \"#3b82f6\", \"rgba(59,130,246,.22)\"],\n    [[\"xiaohuanxiong\", \"box-agent\", \"小浣熊\"], MODEL_ICONS.xiaohuanxiong, \"#1d4ed8\", \"rgba(29,78,216,.22)\"],\n    [[\"penguin\"], MODEL_ICONS.penguin, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"squad\"], MODEL_ICONS.squad, \"#a855f7\", \"rgba(168,85,247,.22)\"],\n    [[\"task\"], MODEL_ICONS.task, \"#06b6d4\", \"rgba(6,182,212,.22)\"]\n  ];\n\n  function getAgentVisual(raw) {\n    const s = String(raw || \"\").toLowerCase();\n    for (const [keys, icon, color, bg] of VISUAL_RULES) {\n      if (keys.some((k) => s.includes(k))) return { icon, color, bg };\n    }\n    if (s === \"pi\" || s.includes(\"pi-coding\")) return { icon: MODEL_ICONS.pi, color: \"#64748b\", bg: \"rgba(100,116,139,.22)\" };\n    return { icon: MODEL_ICONS.default, color: \"#94a3b8\", bg: \"rgba(148,163,184,.22)\" };\n  }\n\n  function getModelIconUri(raw) {\n    return getAgentVisual(raw).icon;\n  }\n\n  const api = { MODEL_ICONS, getAgentVisual, getModelIconUri };\n  if (typeof module !== \"undefined\" && module.exports) module.exports = api;\n  if (root) {\n    root.__antumiShared = root.__antumiShared || {};\n    root.__antumiShared.modelIcons = api;\n  }\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n\n<\/script>\n<script>\n(function (root) {\n  \"use strict\";\n\n  function hasOpenQuestions(questions) {\n    return Array.isArray(questions) && questions.some((q) => q && (q.open || q.answer == null));\n  }\n\n  function hasWaitingPayload(waiting) {\n    if (!waiting) return false;\n    if (Array.isArray(waiting)) return waiting.length > 0;\n    if (typeof waiting === \"object\") return Object.keys(waiting).length > 0;\n    return !!waiting;\n  }\n\n  function classifyState(state, waiting, error, questions) {\n    const s = String(state || \"\").toLowerCase().trim();\n    if (s === \"failed\" || s === \"error\" || (error && String(error).trim() && s !== \"completed\" && s !== \"done\")) return \"error\";\n    if (s === \"cancelled\" || s === \"canceled\" || s === \"abandoned\") return \"cancelled\";\n    if (s === \"awaiting\" || s === \"paused\" || hasOpenQuestions(questions) || (hasWaitingPayload(waiting) && ![\"completed\", \"done\", \"accepted\"].includes(s))) return \"awaiting\";\n    if ([\"running\", \"starting\", \"queued\", \"in_progress\", \"active\", \"streaming\", \"pending\"].includes(s)) return \"running\";\n    if ([\"completed\", \"done\", \"accepted\", \"finished\", \"settled\"].includes(s)) return \"done\";\n    return \"idle\";\n  }\n\n  function stateLabel(status, isDiscussion) {\n    if (status === \"running\") return \"进行中\";\n    if (status === \"awaiting\") return isDiscussion ? \"已暂停\" : \"等待回复\";\n    if (status === \"error\") return \"出错\";\n    if (status === \"cancelled\") return \"已取消\";\n    if (status === \"done\") return isDiscussion ? \"已完成\" : \"已回复\";\n    return \"空闲\";\n  }\n\n  function toneColor(tone) {\n    if (tone === \"error\") return \"#ef4444\";\n    if (tone === \"awaiting\") return \"#f59e0b\";\n    if (tone === \"running\") return \"#22c55e\";\n    return \"#64748b\";\n  }\n\n  function formatDuration(ms) {\n    const v = Math.max(0, Number(ms) || 0);\n    if (v < 1000) return \"<1s\";\n    const sec = Math.round(v / 1000);\n    if (sec < 60) return `${sec}s`;\n    const min = Math.floor(sec / 60);\n    const remSec = sec % 60;\n    if (min < 60) return remSec >= 10 && min < 5 ? `${min}分${remSec}秒` : `${min} 分钟`;\n    const hr = Math.floor(min / 60);\n    const remMin = min % 60;\n    return remMin ? `${hr}小时${remMin}分` : `${hr} 小时`;\n  }\n\n  function formatClock(ts) {\n    const n = Number(ts);\n    if (!n || !Number.isFinite(n)) return \"\";\n    const d = new Date(n);\n    if (Number.isNaN(d.getTime())) return \"\";\n    return `${String(d.getHours()).padStart(2, \"0\")}:${String(d.getMinutes()).padStart(2, \"0\")}`;\n  }\n\n  function formatShortDateClock(ts, nowMs) {\n    const n = Number(ts);\n    if (!n || !Number.isFinite(n)) return \"\";\n    const d = new Date(n);\n    if (Number.isNaN(d.getTime())) return \"\";\n    const now = new Date(nowMs || Date.now());\n    const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();\n    const hm = formatClock(n);\n    return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;\n  }\n\n  function buildSummaryText(raw, maxLen = 110) {\n    const oneLine = String(raw || \"\").replace(/\\s+/g, \" \").trim();\n    if (!oneLine) return \"\";\n    return oneLine.length <= maxLen ? oneLine : `${oneLine.slice(0, maxLen)}…`;\n  }\n\n  function escapeHtml(s) {\n    return String(s).replace(/[&<>\"']/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\" }[c]));\n  }\n\n  const api = {\n    hasOpenQuestions,\n    hasWaitingPayload,\n    classifyState,\n    stateLabel,\n    toneColor,\n    formatDuration,\n    formatClock,\n    formatShortDateClock,\n    buildSummaryText,\n    escapeHtml\n  };\n  if (typeof module !== \"undefined\" && module.exports) module.exports = api;\n  if (root) {\n    root.__antumiShared = root.__antumiShared || {};\n    root.__antumiShared.collabStatus = api;\n  }\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n\n<\/script>\n<script>\n(function (root) {\n  \"use strict\";\n\n  const api = window.orbApi;\n  const shared = root.__antumiShared || {};\n  const normAgentKey = shared.agentMeta?.normAgentKey || ((v) => String(v || \"\").toLowerCase());\n  const getAgentVisual = shared.modelIcons?.getAgentVisual || (() => ({ icon: \"\", color: \"#94a3b8\", bg: \"rgba(148,163,184,.22)\" }));\n  const stateLabel = shared.collabStatus?.stateLabel || ((s) => s);\n  const formatClock = shared.collabStatus?.formatClock || (() => \"\");\n  const toneColor = shared.collabStatus?.toneColor || (() => \"#64748b\");\n\n  const stage = document.getElementById(\"stage\");\n  const orb = document.getElementById(\"orb\");\n  const orbDots = document.getElementById(\"orbDots\");\n  const orbLabel = document.getElementById(\"orbLabel\");\n  const orbBadge = document.getElementById(\"orbBadge\");\n  const panelCard = document.getElementById(\"panelCard\");\n  const panelLive = document.getElementById(\"panelLive\");\n  const panelStat = document.getElementById(\"panelStat\");\n  const panelAgents = document.getElementById(\"panelAgents\");\n  const panelQuotas = document.getElementById(\"panelQuotas\");\n  const panelFilters = document.getElementById(\"panelFilters\");\n  const panelList = document.getElementById(\"panelList\");\n  const panelToast = document.getElementById(\"panelToast\");\n  const btnStyle = document.getElementById(\"btnStyle\");\n  const qTip = document.getElementById(\"qTip\");\n\n  let lastPayload = null;\n  let filter = \"all\";\n  let hoverExpand = true;\n  let curStyle = \"orb\";\n  const expandedIds = new Set();\n  const armedCancels = new Map();\n  let hoverTimer = null;\n  let toastTimer = null;\n\n  function makeAvatarImg(meta, alt) {\n    const img = document.createElement(\"img\");\n    img.className = \"orb-av-img\";\n    img.src = meta.icon;\n    img.alt = alt || \"model\";\n    img.draggable = false;\n    return img;\n  }\n\n  function buildQuotaMap(quotas) {\n    const map = new Map();\n    if (!Array.isArray(quotas)) return map;\n    for (const q of quotas) {\n      if (!q?.agent) continue;\n      const k = normAgentKey(q.agent);\n      let entry = map.get(k);\n      if (!entry) { entry = { session: null, weekly: null }; map.set(k, entry); }\n      if (String(q.windowKind || \"session\").toLowerCase().includes(\"week\")) entry.weekly = q;\n      else entry.session = q;\n    }\n    return map;\n  }\n\n  function quotaColor(rem) {\n    return rem <= 15 ? \"#ef4444\" : rem <= 35 ? \"#f59e0b\" : \"#e2e8f0\";\n  }\n\n  function quotaTooltipText(agentName, qInfo) {\n    const lines = [];\n    if (qInfo?.session) lines.push(`5 小时限额 · 剩余 ${qInfo.session.remaining}%`);\n    if (qInfo?.weekly) lines.push(`每周限额 · 剩余 ${qInfo.weekly.remaining}%`);\n    return lines.length ? lines.join(\"\\n\") : String(agentName || \"Agent\");\n  }\n\n  function makeQuotaRingSvg(qInfo) {\n    if (!qInfo || (!qInfo.session && !qInfo.weekly)) return null;\n    const ns = \"http://www.w3.org/2000/svg\";\n    const svg = document.createElementNS(ns, \"svg\");\n    svg.setAttribute(\"class\", \"av-ring\");\n    svg.setAttribute(\"viewBox\", \"0 0 28 28\");\n    const r = 12.5;\n    const C = 2 * Math.PI * r;\n    const track = \"rgba(148,163,184,0.28)\";\n    const mkCircle = (stroke, dash, offset, rot) => {\n      const c = document.createElementNS(ns, \"circle\");\n      c.setAttribute(\"cx\", \"14\");\n      c.setAttribute(\"cy\", \"14\");\n      c.setAttribute(\"r\", String(r));\n      c.setAttribute(\"fill\", \"none\");\n      c.setAttribute(\"stroke\", stroke);\n      c.setAttribute(\"stroke-width\", \"2.1\");\n      c.setAttribute(\"stroke-linecap\", \"round\");\n      if (dash) c.setAttribute(\"stroke-dasharray\", dash);\n      if (offset != null) c.setAttribute(\"stroke-dashoffset\", String(offset));\n      c.setAttribute(\"transform\", `rotate(${rot} 14 14)`);\n      return c;\n    };\n    if (qInfo.session && qInfo.weekly) {\n      const half = C * 0.44;\n      const gap = C - half;\n      const sLen = Math.max(0.5, half * (qInfo.session.remaining / 100));\n      const wLen = Math.max(0.5, half * (qInfo.weekly.remaining / 100));\n      svg.appendChild(mkCircle(track, `${half.toFixed(2)} ${gap.toFixed(2)}`, 0, 100));\n      svg.appendChild(mkCircle(quotaColor(qInfo.session.remaining), `${sLen.toFixed(2)} ${(C - sLen).toFixed(2)}`, 0, 100));\n      svg.appendChild(mkCircle(track, `${half.toFixed(2)} ${gap.toFixed(2)}`, 0, -80));\n      svg.appendChild(mkCircle(quotaColor(qInfo.weekly.remaining), `${wLen.toFixed(2)} ${(C - wLen).toFixed(2)}`, 0, -80));\n    } else {\n      const q = qInfo.weekly || qInfo.session;\n      const len = Math.max(0.5, C * (q.remaining / 100));\n      svg.appendChild(mkCircle(track, null, null, -90));\n      svg.appendChild(mkCircle(quotaColor(q.remaining), `${len.toFixed(2)} ${(C - len).toFixed(2)}`, 0, -90));\n    }\n    return svg;\n  }\n\n  function attachQuotaRing(el, agentName, quotaMap, useFloatingTip) {\n    const qInfo = quotaMap.get(normAgentKey(agentName));\n    const tipText = quotaTooltipText(agentName, qInfo);\n    el.title = tipText;\n    const ring = makeQuotaRingSvg(qInfo);\n    if (ring) el.appendChild(ring);\n    if (useFloatingTip && qInfo && (qInfo.session || qInfo.weekly)) {\n      el.addEventListener(\"pointerenter\", () => {\n        qTip.textContent = tipText;\n        qTip.classList.add(\"is-show\");\n        const r = el.getBoundingClientRect();\n        const tw = qTip.offsetWidth || 150;\n        const th = qTip.offsetHeight || 40;\n        qTip.style.left = `${Math.max(6, Math.min(window.innerWidth - tw - 6, r.left + r.width / 2 - tw / 2))}px`;\n        qTip.style.top = `${r.top - th - 8 > 6 ? r.top - th - 8 : r.bottom + 8}px`;\n      });\n      el.addEventListener(\"pointerleave\", () => qTip.classList.remove(\"is-show\"));\n    }\n  }\n\n  function showToast(msg) {\n    panelToast.textContent = msg;\n    panelToast.classList.add(\"is-show\");\n    if (toastTimer) clearTimeout(toastTimer);\n    toastTimer = setTimeout(() => panelToast.classList.remove(\"is-show\"), 2200);\n  }\n\n  async function runAction(payload, btn) {\n    if (!api || typeof api.performAction !== \"function\") { showToast(\"控制通道未就绪\"); return; }\n    if (btn) btn.disabled = true;\n    try {\n      const res = await api.performAction(payload);\n      if (res?.ok) showToast(payload.action === \"reply\" ? \"已发送回复给子 Agent\" : \"已请求取消任务\");\n      else showToast(res?.error || \"操作失败\");\n    } catch (err) {\n      showToast(`操作失败：${err?.message || \"未知错误\"}`);\n    } finally {\n      if (btn) btn.disabled = false;\n    }\n  }\n\n  function applyOrbModeClass(style, orient) {\n    curStyle = style === \"edge\" ? \"edge\" : \"orb\";\n    orb.classList.remove(\"is-orb\", \"is-edge-v\", \"is-edge-h\");\n    if (curStyle === \"edge\") orb.classList.add(orient === \"horizontal\" ? \"is-edge-h\" : \"is-edge-v\");\n    else orb.classList.add(\"is-orb\");\n    btnStyle.textContent = curStyle === \"edge\" ? \"◉\" : \"▭\";\n    btnStyle.title = curStyle === \"edge\" ? \"切换为圆形悬浮球\" : \"切换为简约边缘条\";\n  }\n\n  function render(payload) {\n    lastPayload = payload;\n    const summary = payload?.summary || { tone: \"idle\", running: 0, awaiting: 0, error: 0, badgeCount: 0, total: 0, agents: [], quotas: [], items: [] };\n    hoverExpand = payload?.hoverExpand !== false;\n    document.documentElement.classList.toggle(\"is-light\", payload?.dark === false);\n    stage.classList.toggle(\"is-expanded\", !!payload?.expanded);\n    applyOrbModeClass(payload?.style, payload?.orient);\n\n    orb.dataset.tone = summary.tone || \"idle\";\n    if (payload?.alert) {\n      orb.classList.remove(\"is-flash\");\n      void orb.offsetWidth;\n      orb.classList.add(\"is-flash\");\n    }\n\n    const glow = toneColor(summary.tone);\n    panelCard.style.setProperty(\"--glow\", glow);\n    panelLive.style.background = glow;\n    panelLive.style.boxShadow = `0 0 8px ${glow}`;\n\n    const quotaMap = buildQuotaMap(summary.quotas);\n    orbDots.innerHTML = \"\";\n    const showAgents = summary.agents.length ? summary.agents.slice(0, curStyle === \"edge\" ? 4 : 3) : [{ agent: \"antigravity\" }];\n    for (const ag of showAgents) {\n      const m = getAgentVisual(ag.agent);\n      const av = document.createElement(\"span\");\n      av.className = `orb-av-mini${ag.running > 0 ? \" is-running\" : \"\"}`;\n      av.style.color = m.color;\n      av.appendChild(makeAvatarImg(m, ag.agent));\n      attachQuotaRing(av, ag.agent, quotaMap, false);\n      orbDots.appendChild(av);\n    }\n\n    if (curStyle === \"edge\") orbLabel.textContent = summary.badgeCount > 0 ? String(summary.badgeCount) : (summary.total > 0 ? String(summary.total) : \"—\");\n    else if (summary.error > 0) orbLabel.textContent = `出错 ${summary.error}`;\n    else if (summary.awaiting > 0) orbLabel.textContent = `等待 ${summary.awaiting}`;\n    else if (summary.running > 0) orbLabel.textContent = `运行 ${summary.running}`;\n    else orbLabel.textContent = summary.total > 0 ? `${summary.total} 条` : \"空闲\";\n\n    if (summary.badgeCount > 0) {\n      orbBadge.textContent = summary.badgeCount > 99 ? \"99+\" : String(summary.badgeCount);\n      orbBadge.classList.add(\"is-show\");\n    } else {\n      orbBadge.classList.remove(\"is-show\");\n    }\n\n    const statParts = [];\n    if (summary.running > 0) statParts.push(`运行 ${summary.running}`);\n    if (summary.awaiting > 0) statParts.push(`等待 ${summary.awaiting}`);\n    if (summary.error > 0) statParts.push(`出错 ${summary.error}`);\n    panelStat.textContent = statParts.length ? statParts.join(\" · \") : `共 ${summary.total} 条协同`;\n\n    panelAgents.innerHTML = \"\";\n    for (const ag of summary.agents.slice(0, 4)) {\n      const m = getAgentVisual(ag.agent);\n      const av = document.createElement(\"span\");\n      av.className = \"p-av\";\n      av.style.color = m.color;\n      av.appendChild(makeAvatarImg(m, ag.agent));\n      attachQuotaRing(av, ag.agent, quotaMap, true);\n      panelAgents.appendChild(av);\n    }\n\n    panelQuotas.innerHTML = \"\";\n    if (Array.isArray(summary.quotas) && summary.quotas.length) {\n      panelQuotas.style.display = \"flex\";\n      for (const q of summary.quotas) {\n        const m = getAgentVisual(q.agent);\n        const qColor = q.used >= 90 ? \"#ef4444\" : q.used >= 70 ? \"#f59e0b\" : m.color;\n        const box = document.createElement(\"div\");\n        box.className = \"p-q\";\n        box.innerHTML =\n          `<div class=\"p-q-top\"><span><img class=\"p-q-ico\" src=\"${m.icon}\" alt=\"\" />${q.windowKind === \"weekly\" ? \"周\" : \"会\"}<\/span><span>剩 ${q.remaining}%<\/span><\/div>` +\n          `<div class=\"p-q-bar\"><div class=\"p-q-fill\" style=\"width:${q.remaining}%;background:${qColor}\"><\/div><\/div>`;\n        panelQuotas.appendChild(box);\n      }\n    } else {\n      panelQuotas.style.display = \"none\";\n    }\n\n    const allItems = summary.items || [];\n    const counts = {\n      all: allItems.length,\n      pending: allItems.filter((x) => x.status === \"running\" || x.status === \"awaiting\" || x.status === \"error\").length,\n      exchange: allItems.filter((x) => x.kind === \"exchange\").length,\n      discussion: allItems.filter((x) => x.kind === \"discussion\").length,\n      error: allItems.filter((x) => x.status === \"error\").length\n    };\n    panelFilters.innerHTML = \"\";\n    for (const [id, lbl] of [[\"all\", \"全部\"], [\"pending\", \"待处理\"], [\"exchange\", \"互发\"], [\"discussion\", \"讨论\"], [\"error\", \"出错\"]]) {\n      const fb = document.createElement(\"button\");\n      fb.type = \"button\";\n      fb.className = `p-filter${filter === id ? \" is-active\" : \"\"}`;\n      fb.textContent = `${lbl} ${counts[id]}`;\n      fb.addEventListener(\"click\", () => { filter = id; render(lastPayload); });\n      panelFilters.appendChild(fb);\n    }\n\n    const visible = allItems.filter((it) => {\n      if (filter === \"pending\") return it.status === \"running\" || it.status === \"awaiting\" || it.status === \"error\";\n      if (filter === \"exchange\") return it.kind === \"exchange\";\n      if (filter === \"discussion\") return it.kind === \"discussion\";\n      if (filter === \"error\") return it.status === \"error\";\n      return true;\n    });\n\n    panelList.innerHTML = \"\";\n    if (!visible.length) {\n      const emp = document.createElement(\"div\");\n      emp.className = \"p-empty\";\n      emp.textContent = \"当前筛选下暂无协同消息\";\n      panelList.appendChild(emp);\n      return;\n    }\n\n    for (const it of visible) {\n      const m = getAgentVisual(it.agent);\n      const card = document.createElement(\"div\");\n      card.className = `p-item${it.status === \"awaiting\" ? \" is-awaiting\" : it.status === \"error\" ? \" is-error\" : \"\"}`;\n\n      const top = document.createElement(\"div\");\n      top.className = \"p-item-top\";\n      const who = document.createElement(\"span\");\n      who.className = \"p-item-who\";\n      const av = document.createElement(\"span\");\n      av.className = \"p-av\";\n      av.style.color = m.color;\n      av.appendChild(makeAvatarImg(m, it.agent));\n      attachQuotaRing(av, it.agent, quotaMap, true);\n      const ttl = document.createElement(\"span\");\n      ttl.className = \"p-item-title\";\n      ttl.textContent = it.title;\n      who.append(av, ttl);\n      const tm = document.createElement(\"span\");\n      tm.className = \"p-item-time\";\n      tm.textContent = formatClock(it.ts);\n      top.append(who, tm);\n      card.appendChild(top);\n\n      if (it.subtitle) {\n        const sub = document.createElement(\"div\");\n        sub.className = \"p-item-sub\";\n        sub.textContent = it.subtitle;\n        card.appendChild(sub);\n      }\n\n      const isExp = expandedIds.has(it.id);\n      const sum = document.createElement(\"div\");\n      sum.className = `p-item-sum${isExp ? \" is-expanded\" : \"\"}`;\n      sum.textContent = isExp ? (it.fullText || it.summary || \"（无内容）\") : (it.summary || \"（无摘要）\");\n      card.appendChild(sum);\n\n      const foot = document.createElement(\"div\");\n      foot.className = \"p-item-foot\";\n      const st = document.createElement(\"span\");\n      st.className = `p-st is-${it.status}`;\n      st.textContent = `${it.hasQuestion ? \"待回答 · \" : \"\"}${stateLabel(it.status, it.kind === \"discussion\")}`;\n      foot.appendChild(st);\n\n      if ((it.fullText && it.fullText.length > 90) || (it.summary && it.summary.length > 75)) {\n        const expBtn = document.createElement(\"button\");\n        expBtn.type = \"button\";\n        expBtn.className = \"p-link\";\n        expBtn.textContent = isExp ? \"收起\" : \"原文\";\n        expBtn.addEventListener(\"click\", () => {\n          if (expandedIds.has(it.id)) expandedIds.delete(it.id);\n          else expandedIds.add(it.id);\n          render(lastPayload);\n        });\n        foot.appendChild(expBtn);\n      }\n\n      const jumpBtn = document.createElement(\"button\");\n      jumpBtn.type = \"button\";\n      jumpBtn.className = \"p-link\";\n      jumpBtn.textContent = \"↳ 回到会话\";\n      jumpBtn.addEventListener(\"click\", () => api?.focusMain({ openDrawer: true, highlightId: it.id, navTarget: it.navTarget }));\n      foot.appendChild(jumpBtn);\n\n      if (it.canCancel && it.callId && it.parentId) {\n        const armed = armedCancels.has(it.callId);\n        const cBtn = document.createElement(\"button\");\n        cBtn.type = \"button\";\n        cBtn.className = `p-cancel${armed ? \" is-armed\" : \"\"}`;\n        cBtn.textContent = armed ? \"确认取消？\" : \"取消\";\n        cBtn.addEventListener(\"click\", () => {\n          if (!armedCancels.has(it.callId)) {\n            armedCancels.set(it.callId, setTimeout(() => { armedCancels.delete(it.callId); render(lastPayload); }, 3000));\n            render(lastPayload);\n            return;\n          }\n          clearTimeout(armedCancels.get(it.callId));\n          armedCancels.delete(it.callId);\n          void runAction({ action: \"cancel\", callKind: it.callKind, parentId: it.parentId, callId: it.callId }, cBtn);\n        });\n        foot.appendChild(cBtn);\n      }\n      card.appendChild(foot);\n\n      if (it.openQuestion && it.callId && it.parentId) {\n        const q = it.openQuestion;\n        const qBox = document.createElement(\"div\");\n        qBox.className = \"p-qbox\";\n        const qt = document.createElement(\"div\");\n        qt.className = \"p-qtext\";\n        qt.textContent = `提问：${q.text}`;\n        qBox.appendChild(qt);\n\n        const form = document.createElement(\"form\");\n        form.className = \"p-qform\";\n        const inp = document.createElement(\"input\");\n        inp.type = \"text\";\n        inp.className = \"p-qinput\";\n        inp.placeholder = \"直接在桌面回复子 Agent…\";\n        const sBtn = document.createElement(\"button\");\n        sBtn.type = \"submit\";\n        sBtn.className = \"p-qsend\";\n        sBtn.textContent = \"回复\";\n        form.append(inp, sBtn);\n        form.addEventListener(\"submit\", (e) => {\n          e.preventDefault();\n          void runAction({ action: \"reply\", parentId: it.parentId, callId: it.callId, questionId: q.id, answer: inp.value }, sBtn);\n        });\n\n        if (Array.isArray(q.options) && q.options.length) {\n          const opts = document.createElement(\"div\");\n          opts.className = \"p-qopts\";\n          for (const opt of q.options) {\n            const ob = document.createElement(\"button\");\n            ob.type = \"button\";\n            ob.className = \"p-qopt\";\n            ob.textContent = opt;\n            ob.addEventListener(\"click\", () => {\n              inp.value = opt;\n              void runAction({ action: \"reply\", parentId: it.parentId, callId: it.callId, questionId: q.id, answer: opt }, sBtn);\n            });\n            opts.appendChild(ob);\n          }\n          qBox.appendChild(opts);\n        }\n\n        qBox.appendChild(form);\n        card.appendChild(qBox);\n      }\n\n      panelList.appendChild(card);\n    }\n  }\n\n  let drag = null;\n  orb.addEventListener(\"pointerdown\", (e) => {\n    if (e.button !== 0) return;\n    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }\n    drag = { startSX: e.screenX, startSY: e.screenY, winX: window.screenX, winY: window.screenY, moved: false };\n    orb.setPointerCapture(e.pointerId);\n  });\n\n  orb.addEventListener(\"pointermove\", (e) => {\n    if (!drag) return;\n    const dx = e.screenX - drag.startSX;\n    const dy = e.screenY - drag.startSY;\n    if (!drag.moved && Math.hypot(dx, dy) > 4) {\n      drag.moved = true;\n      orb.classList.add(\"is-dragging\");\n    }\n    if (drag.moved) api?.move(drag.winX + dx, drag.winY + dy);\n  });\n\n  orb.addEventListener(\"pointerup\", (e) => {\n    if (!drag) return;\n    const moved = drag.moved;\n    const fx = drag.winX + (e.screenX - drag.startSX);\n    const fy = drag.winY + (e.screenY - drag.startSY);\n    drag = null;\n    orb.classList.remove(\"is-dragging\");\n    try { orb.releasePointerCapture(e.pointerId); } catch {}\n    if (moved) api?.dragEnd(fx, fy);\n    else api?.setExpanded(true);\n  });\n\n  orb.addEventListener(\"pointerenter\", () => {\n    if (!hoverExpand || drag) return;\n    hoverTimer = setTimeout(() => {\n      if (!drag && !stage.classList.contains(\"is-expanded\")) api?.setExpanded(true);\n    }, 340);\n  });\n\n  orb.addEventListener(\"pointerleave\", () => {\n    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }\n  });\n\n  orb.addEventListener(\"contextmenu\", (e) => {\n    e.preventDefault();\n    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }\n    api?.showMenu();\n  });\n\n  btnStyle.addEventListener(\"click\", () => api?.setStyle(curStyle === \"edge\" ? \"orb\" : \"edge\"));\n  document.getElementById(\"btnCollapse\").addEventListener(\"click\", () => api?.setExpanded(false));\n  document.getElementById(\"btnRefresh\").addEventListener(\"click\", () => { api?.refresh(); showToast(\"已刷新协同状态\"); });\n  document.getElementById(\"btnOpenMain\").addEventListener(\"click\", () => api?.focusMain({ openDrawer: true }));\n  document.addEventListener(\"keydown\", (e) => { if (e.key === \"Escape\") api?.setExpanded(false); });\n\n  if (api) {\n    api.onData(render);\n    api.onMode((m) => {\n      stage.classList.toggle(\"is-expanded\", !!m?.expanded);\n      if (m?.style) applyOrbModeClass(m.style, m.orient);\n    });\n    api.ready();\n  }\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n\n<\/script>\n<\/body>\n<\/html>\n";
-  let curSummary = {"now":1798020299729,"tone":"awaiting","running":3,"awaiting":1,"error":0,"badgeCount":1,"total":7,"agents":[{"agent":"antigravity","running":0,"awaiting":1,"error":0,"total":2,"lastAt":1798020239729},{"agent":"opencode","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798020287729},{"agent":"claude","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798020284729},{"agent":"kimi","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798020279729},{"agent":"deepseek","running":0,"awaiting":0,"error":0,"total":1,"lastAt":1798019759729}],"quotas":[{"agent":"antigravity","windowKind":"session","used":44,"remaining":56,"resetAt":1798027019729},{"agent":"codex","windowKind":"weekly","used":63,"remaining":37,"resetAt":1798365899729}],"items":[{"id":"call:call-demo-3","kind":"exchange","callKind":"agent","callId":"call-demo-3","parentId":"conv-demo-main","conversationId":"conv-child-ag","agent":"antigravity","title":"发给 Antigravity · UI 架构","subtitle":"gemini-4-neon · storefront","summary":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","fullText":"指令：订单页在确认扣款时能否放一个小的加载动画并防重复点击？","status":"awaiting","ts":1798020239729,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":true,"openQuestion":{"id":"q-demo-1","text":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","options":["允许查看订单状态（推荐）","保持加载态直至超时"]},"navTarget":{"conversationId":"conv-child-ag","parentId":"conv-demo-main","callId":"call-demo-3"}},{"id":"call:call-demo-6","kind":"exchange","callKind":"agent","callId":"call-demo-6","parentId":"conv-demo-main","conversationId":"conv-child-opencode","agent":"opencode","title":"发给 OpenCode · 压测","subtitle":"gpt-5.3 · 只读 · storefront","summary":"对 /pay/retry 接口压测 200 QPS 并汇报 P99。","fullText":"指令：对 /pay/retry 接口压测 200 QPS 并汇报 P99。","status":"running","ts":1798020287729,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-opencode","parentId":"conv-demo-main","callId":"call-demo-6"}},{"id":"call:call-demo-4","kind":"exchange","callKind":"agent","callId":"call-demo-4","parentId":"conv-demo-main","conversationId":"conv-child-claude","agent":"claude","title":"发给 Claude · 测试验证专员","subtitle":"claude-opus-5.5 · storefront","summary":"在支付沙箱重跑 checkout 回归测试与并发幂等用例。","fullText":"指令：在支付沙箱重跑 checkout 回归测试与并发幂等用例。","status":"running","ts":1798020284729,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-claude","parentId":"conv-demo-main","callId":"call-demo-4"}},{"id":"call:call-demo-5","kind":"exchange","callKind":"agent","callId":"call-demo-5","parentId":"conv-demo-main","conversationId":"conv-child-kimi","agent":"kimi","title":"发给 Kimi · 审计日志","subtitle":"kimi-k2 · storefront","summary":"补充支付重试埋点与幂等冲突告警字段。","fullText":"指令：补充支付重试埋点与幂等冲突告警字段。","status":"running","ts":1798020279729,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-kimi","parentId":"conv-demo-main","callId":"call-demo-5"}},{"id":"call:call-demo-2","kind":"exchange","callKind":"agent","callId":"call-demo-2","parentId":"conv-demo-main","conversationId":"conv-child-ds","agent":"deepseek","title":"发给 DeepSeek Harness","subtitle":"deepseek-v4 · storefront","summary":"已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","fullText":"指令：请补上「仍在确认」的日语文案，保持与现有结算页语气一致。\n\n回复：已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","status":"done","ts":1798019759729,"durationMs":180000,"project":"storefront","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-ds","parentId":"conv-demo-main","callId":"call-demo-2"}},{"id":"call:call-demo-1","kind":"exchange","callKind":"agent","callId":"call-demo-1","parentId":"conv-demo-main","conversationId":"conv-child-codex","agent":"codex","title":"发给 Codex · 代码审查员","subtitle":"gpt-6.3-astra · 只读 · storefront","summary":"发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","fullText":"指令：只读审阅 checkout/pay.ts 的幂等键与超时重试改动，检查是否存在重复扣款边界。\n\n回复：发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","status":"done","ts":1798019699729,"durationMs":240000,"project":"storefront","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-codex","parentId":"conv-demo-main","callId":"call-demo-1"}},{"id":"disc:disc-demo-1","kind":"discussion","discussionId":"disc-demo-1","agent":"codex","title":"讨论 · 自我检测有什么问题，并进行修复","subtitle":"第 2/2 轮 · 2 位成员 · Antumi","summary":"同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","fullText":"[第1轮 · Codex · gpt-6.3-astra] 初步审查发现：暂存路径固定且卸载前未校验备份构建哈希。\n\n[第1轮 · Antigravity] 同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","status":"done","ts":1798019219729,"durationMs":240000,"project":"Antumi","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"discussionId":"disc-demo-1"}}]};
+  let curSummary = {"now":1798026476023,"tone":"awaiting","running":3,"awaiting":1,"error":0,"badgeCount":1,"total":7,"agents":[{"agent":"antigravity","running":0,"awaiting":1,"error":0,"total":2,"lastAt":1798026416023},{"agent":"opencode","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798026464023},{"agent":"claude","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798026461023},{"agent":"kimi","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798026456023},{"agent":"deepseek","running":0,"awaiting":0,"error":0,"total":1,"lastAt":1798025936023}],"quotas":[{"agent":"antigravity","windowKind":"session","used":44,"remaining":56,"resetAt":1798033196022},{"agent":"codex","windowKind":"weekly","used":63,"remaining":37,"resetAt":1798372076022}],"items":[{"id":"call:call-demo-3","kind":"exchange","callKind":"agent","callId":"call-demo-3","parentId":"conv-demo-main","conversationId":"conv-child-ag","agent":"antigravity","title":"发给 Antigravity · UI 架构","subtitle":"gemini-4-neon · storefront","summary":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","fullText":"指令：订单页在确认扣款时能否放一个小的加载动画并防重复点击？","status":"awaiting","ts":1798026416023,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":true,"openQuestion":{"id":"q-demo-1","text":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","options":["允许查看订单状态（推荐）","保持加载态直至超时"]},"navTarget":{"conversationId":"conv-child-ag","parentId":"conv-demo-main","callId":"call-demo-3"}},{"id":"call:call-demo-6","kind":"exchange","callKind":"agent","callId":"call-demo-6","parentId":"conv-demo-main","conversationId":"conv-child-opencode","agent":"opencode","title":"发给 OpenCode · 压测","subtitle":"gpt-5.3 · 只读 · storefront","summary":"对 /pay/retry 接口压测 200 QPS 并汇报 P99。","fullText":"指令：对 /pay/retry 接口压测 200 QPS 并汇报 P99。","status":"running","ts":1798026464023,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-opencode","parentId":"conv-demo-main","callId":"call-demo-6"}},{"id":"call:call-demo-4","kind":"exchange","callKind":"agent","callId":"call-demo-4","parentId":"conv-demo-main","conversationId":"conv-child-claude","agent":"claude","title":"发给 Claude · 测试验证专员","subtitle":"claude-opus-5.5 · storefront","summary":"在支付沙箱重跑 checkout 回归测试与并发幂等用例。","fullText":"指令：在支付沙箱重跑 checkout 回归测试与并发幂等用例。","status":"running","ts":1798026461023,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-claude","parentId":"conv-demo-main","callId":"call-demo-4"}},{"id":"call:call-demo-5","kind":"exchange","callKind":"agent","callId":"call-demo-5","parentId":"conv-demo-main","conversationId":"conv-child-kimi","agent":"kimi","title":"发给 Kimi · 审计日志","subtitle":"kimi-k2 · storefront","summary":"补充支付重试埋点与幂等冲突告警字段。","fullText":"指令：补充支付重试埋点与幂等冲突告警字段。","status":"running","ts":1798026456023,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-kimi","parentId":"conv-demo-main","callId":"call-demo-5"}},{"id":"call:call-demo-2","kind":"exchange","callKind":"agent","callId":"call-demo-2","parentId":"conv-demo-main","conversationId":"conv-child-ds","agent":"deepseek","title":"发给 DeepSeek Harness","subtitle":"deepseek-v4 · storefront","summary":"已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","fullText":"指令：请补上「仍在确认」的日语文案，保持与现有结算页语气一致。\n\n回复：已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","status":"done","ts":1798025936023,"durationMs":180000,"project":"storefront","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-ds","parentId":"conv-demo-main","callId":"call-demo-2"}},{"id":"call:call-demo-1","kind":"exchange","callKind":"agent","callId":"call-demo-1","parentId":"conv-demo-main","conversationId":"conv-child-codex","agent":"codex","title":"发给 Codex · 代码审查员","subtitle":"gpt-6.3-astra · 只读 · storefront","summary":"发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","fullText":"指令：只读审阅 checkout/pay.ts 的幂等键与超时重试改动，检查是否存在重复扣款边界。\n\n回复：发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","status":"done","ts":1798025876023,"durationMs":240000,"project":"storefront","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-codex","parentId":"conv-demo-main","callId":"call-demo-1"}},{"id":"disc:disc-demo-1","kind":"discussion","discussionId":"disc-demo-1","agent":"codex","title":"讨论 · 自我检测有什么问题，并进行修复","subtitle":"第 2/2 轮 · 2 位成员 · Antumi","summary":"同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","fullText":"[第1轮 · Codex · gpt-6.3-astra] 初步审查发现：暂存路径固定且卸载前未校验备份构建哈希。\n\n[第1轮 · Antigravity] 同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","status":"done","ts":1798025396023,"durationMs":240000,"project":"Antumi","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"discussionId":"disc-demo-1"}}]};
   const frames = [
     { id: "orbMiniFrame", expanded: false, style: "orb", orient: "orb" },
     { id: "orbEdgeFrame", expanded: false, style: "edge", orient: "vertical" },

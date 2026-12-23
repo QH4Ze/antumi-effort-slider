@@ -178,13 +178,15 @@ const html = `<!doctype html>
   .demo-chat-msg .copy-button{display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--sub);cursor:pointer}
   .demo-chat-msg .copy-button:hover{color:var(--text);background:var(--item-hover)}
   .demo-chat-msg .copy-button svg{width:14px;height:14px}
+  .demo-chat-view .chat-input-card{display:flex;align-items:center;gap:8px;min-height:48px}
+  .demo-chat-view textarea{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;padding:8px}
 </style>
 </head>
 <body>
   <div class="bar">
     <button class="pill is-on" id="themeBtn">切换主题：暗色</button>
     <button class="pill" id="hudToggleBtn">打开多 Agent 协同时间线</button>
-    <button class="pill" id="qPopupDemoBtn">触发问题选择弹窗</button>
+    <button class="pill" id="qPopupDemoBtn">体验多题快捷选择</button>
     <button class="pill is-on" data-preset="codex">GPT-5.3 Astra (5档+持续+Fast · Codex)</button>
     <button class="pill" data-preset="claude">Claude Opus 4.6 (4档+Fast · Claude)</button>
     <button class="pill" data-preset="gemini">Gemini 2.5 Pro (4档 · Codex)</button>
@@ -235,9 +237,9 @@ const html = `<!doctype html>
   </section>
 
   <section class="card" style="width:min(960px,100%)">
-    <h2><span>4. 回答底部快捷撤回按钮预览（quick-undo）</span></h2>
-    <p class="hint">仅挂载在最新一条已完成 AI 回答下方、紧邻原生复制按钮右侧；点击直接发送撤回上一步指令。</p>
-    <div class="chat-view demo-chat-view" data-antumi-quick-undo-host="true">
+    <h2><span>4. 快捷选择与撤回</span></h2>
+    <p class="hint">点击最新回答下的「快捷选择」，或先写一段草稿再提交，查看草稿保护效果。预览仅记录本地日志。</p>
+    <div class="chat-view demo-chat-view" data-conversation-id="demo-choices" data-antumi-quick-undo-host="true">
       <div class="chat-list demo-chat-list">
         <div class="chat-assistant demo-chat-msg" data-message-id="m-old">
           <div>历史回答：已初始化配置文件（旧消息不会挂载撤回按钮）。</div>
@@ -247,12 +249,16 @@ const html = `<!doctype html>
           </div>
         </div>
         <div class="chat-assistant demo-chat-msg" data-message-id="m-latest">
-          <div>最新回答：已按你的要求修改了登录校验与路由中间件。</div>
+          <div class="chat-markdown"><ol><li>先预览界面</li><li>先检查交互</li></ol><p>你想用哪一种？</p></div>
           <div class="chat-message-actions">
             <button type="button" class="copy-button" title="复制"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V4a1 1 0 0 1 1-1h7"/></svg></button>
             <span class="hint">刚刚</span>
           </div>
         </div>
+      </div>
+      <div class="chat-input-card">
+        <textarea class="chat-input" rows="1" placeholder="可在这里输入草稿" aria-label="预览草稿"></textarea>
+        <button class="chat-input-button pill" type="button">模拟发送</button>
       </div>
     </div>
   </section>
@@ -401,13 +407,16 @@ ${rendererBundleJs}
 document.getElementById("hudToggleBtn")?.addEventListener("click", () => {
   window.__antumiAgentHudOpen && window.__antumiAgentHudOpen(true);
 });
+document.querySelector(".demo-chat-view .chat-input-button").addEventListener("click", () => {
+  const field = document.querySelector(".demo-chat-view textarea");
+  if (field.value) log("模拟发送 -> " + field.value);
+  field.value = "";
+});
 document.getElementById("qPopupDemoBtn")?.addEventListener("click", () => {
   window.__antumiQuestionPopupShow && window.__antumiQuestionPopupShow({
-    question: "模块化重构后，你希望优先验证哪一项？",
-    options: [
-      "推理滑条：验证拖拽切档与双皮肤动效",
-      "协同 HUD：验证分支时间线与快捷回复",
-      "桌面悬浮球：验证贴边磁吸与配额环"
+    questions: [
+      { question: "你希望优先验证哪一项？", options: ["推理滑条", "协同 HUD", "桌面悬浮球"] },
+      { question: "用哪种主题预览？", options: ["浅色", "深色"] }
     ],
     onSend: (reply) => log("问题弹窗已发送 -> " + reply)
   });

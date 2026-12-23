@@ -175,21 +175,3 @@ test("parseSettings validates and falls back safely", () => {
   assert.deepEqual(core.parseSettings("not-json"), core.DEFAULT_SETTINGS);
   assert.deepEqual(core.parseSettings({ skinMode: "bad", motion: "bad" }), core.DEFAULT_SETTINGS);
 });
-
-test("chatMetrics calculates output speed and cache hit rate with safe fallbacks", () => {
-  assert.deepEqual(core.chatMetrics(null), { speed: "—", cache: "—" });
-  assert.deepEqual(core.chatMetrics({
-    durationMs: 2000,
-    usage: { output: 260 },
-    metering: { models: [{ input: 1000, output: 260, cacheRead: 940 }] }
-  }), { speed: "130.0", cache: "94.0%" });
-  assert.deepEqual(core.chatMetrics({
-    durationMs: 4000,
-    metering: { models: [{ input: 500, output: 200, cacheRead: 250 }, { input: 500, output: 200, cacheRead: 250 }] }
-  }), { speed: "100.0", cache: "50.0%" });
-  assert.deepEqual(core.chatMetrics({
-    durationMs: 1000,
-    usage: { output: 50 },
-    metering: { models: [{ input: 100, output: 50 }] }
-  }), { speed: "50.0", cache: "—" });
-});

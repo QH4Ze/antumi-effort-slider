@@ -1,29 +1,22 @@
-# Antumi 问题选择弹窗设计（question-popup）
+# Antumi 原生提问增强与快捷选择设计（`lib/question-popup/`）
 
 ## 目标与问题
-- **目标**：在 Antumi 桌面端新增深色卡片式“问题选择弹窗”，复刻截图布局（顶部 `? 问题` 与关闭 `×`、问题正文、带圆角数字徽章的选项列表、底部 `或自行撰写回复` 输入框 + `跳过` + `发送`）。
-- **解决的问题**：AI 在普通聊天回复中提出带选项的问题时，免去手动打字回复，直接点选即可自动填入 Antumi 输入框并发送。
-
-## 方案选择
-- **已选方案：方案 A（AI 回复结束后自动弹出）**
-  - 放弃方案 B（先弹提示条再点击展开）：多一步点击，不如自动弹出直接。
-  - 防误触策略：仅当最新一条消息为 AI 回复、已停止流式变化（防抖稳定 900ms）、且同时包含问句与 2~8 个连续编号选项时才弹出；同一条消息关闭/发送后记录签名，不再重复弹出。
+- **目标**：在不干扰 Antumi 原生结构化提问的前提下，为多题原生卡片补充进度跳转，并为普通文本回复中的选择邀请提供低打扰的「快捷选择」入口。
+- **解决的问题**：
+  1. 原生多题 `.chat-ask` 卡片缺少已答汇总与一键跳至未答题入口（含切换至「补充说明」「直接回复」Tab 场景）。
+  2. 未接入结构化提问工具的 Agent 在纯文本回复中给出选项时，自动弹窗容易误触发；改为在消息操作栏提供手动触发入口，避免打断正常阅读。
 
 ## 核心设计
-1. **解析模块（纯函数，便于单测）**
-   - `parseQuestionBlock(text)`：
-     - 支持 `1. / 1) / 1、 / (1)` 以及 `A. / A) / A、` 连续编号选项（2~8 项），允许选项前带 Markdown 加粗/列表符号。
-     - 提取选项列表前最近的问句段落作为 `question`（含 `?` / `？` 或常见中文/英文提问引导词如“请选择/你更倾向/哪一项/选哪”）。
-     - 过滤代码块（```` ``` ```` 内不解析），避免把代码行误判为选项。
-2. **DOM 监听与发送适配（`lib/question-popup.js`）**
-   - 通过 `MutationObserver` + 防抖检测最新 AI 消息节点（跳过用户消息与输入框区域）。
-   - 弹窗挂载在聊天输入框正上方（居中悬浮卡片，深色玻璃质感，不破坏原有布局）。
-   - **交互**：
-     - 单击选项高亮选中，点“发送”提交；双击选项直接发送。
-     - 支持键盘 `1`-`9` 选中对应选项，`Enter` 发送，`Esc` 关闭。
-     - 底部输入框可单独填写自定义回复，也可在选中选项后追加补充说明（合并发送）。
-     - 点击“跳过”或 `×` 关闭卡片并标记该消息已忽略。
-   - **自动发送**：定位 Antumi 聊天输入框（`textarea` 或 `contenteditable`），用原生 setter + `input` 事件写入文本，再触发发送按钮点击或 `Enter` 提交。
-3. **集成清单**
-   - 新增：`lib/question-popup.js`、`test/question-popup.test.mjs`
-   - 更新：`lib/main-loader.cjs`、`tools/patch-asar.cjs`、`tools/inject-cdp.cjs`、`scripts/install.ps1`、`scripts/install.sh`
+1. **原生提问增强（`composer-bridge.js` / `popup-view.js`）**
+   - 读取 `.chat-ask` 的 `.chat-ask-tab` 与 `.chat-ask-count`，在 `.chat-ask-head` 挂载 `已答 X/N · 跳至未答` 按钮，点击复用宿主 Tab 跳转，不接管提交逻辑。
+   - 切到「补充说明」或「直接回复」Tab 且宿主隐藏 `.chat-ask-count` 时，按 `.chat-ask-tab-alt` 位置推导题目总数；「直接回复」存在勾选标记时按整组已答计算。
+   - 等待原生提问或审批（`.chat-request[data-waiting]`）时自动隐藏插件入口与弹窗。
+2. **纯文本解析与低打扰入口（`parser.js` / `index.js`）**
+   - 仅当最新非流式 AI 回复含明确选择邀请与相邻选项组（2~8 项，支持前问、尾问、编号加粗题干、缩进续行与多题串联）时，在 `.chat-message-actions`（含回合外层 `.chat-turn-actions`）末尾挂载「快捷选择」按钮，绝不自动弹窗。
+   - 过滤代码块、自问自答/客观设问、命令清单与非选择性步骤总结。
+3. **安全发送与状态锁定（`composer-bridge.js` / `index.js` / `popup-view.js`）**
+   - 提交前校验会话/消息未变化、无草稿（直读 CodeMirror `doc` 并兼容空 `contenteditable`）、无图片/引用附件、非交接态（`.chat-handoff-send`）。
+   - 发送受阻时展示只读复制框；按钮暂不可用超时时保留输入并支持单次原内容重试；点击发送后未能确认接收（`unconfirmed`）时锁定按钮、回车与双击，防止重复提交。
+4. **模块清单**
+   - `lib/question-popup/parser.js`、`styles.js`、`composer-bridge.js`、`popup-view.js`、`index.js`
+   - `test/question-popup.test.mjs`、`lib/shared/composer-bridge.js`

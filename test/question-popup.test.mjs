@@ -114,6 +114,11 @@ test("parseQuestionBlock picks the last question block when earlier analysis lis
 
 test("unrelated lists, questions and later unanswered prompts never supply choices", () => {
   for (const text of [
+    "为什么会变慢？\n1. 网络延迟\n2. 缓存失效\n3. 磁盘读写",
+    "哪些因素会导致变慢？\n1. 网络延迟\n2. 缓存失效",
+    "有哪些常见原因？\n1. 网络延迟\n2. 缓存失效",
+    "下面哪些地方可以改进？\n1. 界面布局\n2. 交互设计",
+    "What causes this?\n1. Slow disk\n2. Network",
     "已完成以下修改：\n1. 更新图标\n2. 修复字号\n要现在重启吗？",
     "改动总结：\n1. 下载\n2. 安装\n你想选择哪种主题？",
     "为什么报错？\n原因如下：\n- 目录不存在\n- 文件缺失",
@@ -238,7 +243,10 @@ function createPopupHarness() {
       get innerHTML() { return this._html || ""; },
       setAttribute(k, v) { this.attrs[k] = String(v); },
       getAttribute(k) { return this.attrs[k] ?? null; },
-      appendChild(c) { this.children.push(c); return c; },
+      get classList() { return { contains: cls => this.className.split(/\s+/).includes(cls) }; },
+      appendChild(c) { c.parentElement = this; this.children.push(c); return c; },
+      focus() { this.focused = true; },
+      select() { this.selected = true; },
       append(...cs) { cs.forEach((c) => this.appendChild(c)); },
       addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
       click(ev = { stopPropagation() {} }) { (this.listeners.click || []).forEach((fn) => fn(ev)); },
@@ -255,7 +263,10 @@ function createPopupHarness() {
         walk(this);
         return out;
       },
-      remove() { this.isConnected = false; }
+      remove() {
+        if (this.parentElement) this.parentElement.children = this.parentElement.children.filter(c => c !== this);
+        this.isConnected = false;
+      }
     };
     return el;
   };
@@ -282,7 +293,11 @@ function createPopupHarness() {
   const sandbox = {
     window: { innerWidth: 1280, innerHeight: 800, addEventListener() {}, removeEventListener() {} },
     document: doc,
-    MutationObserver: class { observe() {} disconnect() {} },
+    MutationObserver: class {
+      constructor(callback) { sandbox.mutate = callback; }
+      observe() {}
+      disconnect() {}
+    },
     sessionStorage: { getItem: () => null, setItem() {} },
     requestAnimationFrame: (fn) => { fn(); return 1; },
     cancelAnimationFrame() {},
@@ -296,14 +311,19 @@ function createPopupHarness() {
   return { sandbox, byId, listeners };
 }
 
-test("auto popup yields to native requests, clears stale cards and rechecks the question on submit", () => {
+test("text only offers a button, rechecks stale choices, and yields to native requests", async () => {
   const { sandbox, byId } = createPopupHarness();
   const sharedBridge = sandbox.__antumiShared.composerBridge;
   const msgBridge = sandbox.__antumiQuestionPopup.composerBridge;
   const scan = sandbox.window.__antumiQuestionPopupScan;
   const sent = [];
   let waiting = false;
-  let latest = { convId: "one", msgId: "1", text: "请选择主题：\n1. 浅色\n2. 深色" };
+  const element = sandbox.document.createElement("div");
+  const actions = sandbox.document.createElement("div");
+  actions.className = "chat-message-actions";
+  element.appendChild(actions);
+  const trigger = () => actions.querySelector(".aqp-trigger");
+  const latest = { element, convId: "one", msgId: "1", text: "1. 浅色\n2. 深色\n你想用哪一种？" };
   const chat = {
     getAttribute: () => latest.convId,
     querySelector: sel => waiting && sel.includes("data-waiting") ? {} : null
@@ -311,37 +331,225 @@ test("auto popup yields to native requests, clears stale cards and rechecks the 
   Object.assign(sharedBridge, {
     findActiveChatView: () => chat,
     findComposerCard: () => null,
-    isElementVisible: () => true,
-    sendReplyToAntumi: (_, reply) => sent.push(reply)
+    isElementVisible: () => true
   });
+  msgBridge.sendChoice = (_, reply) => { sent.push(reply); return { status: "submitted" }; };
   msgBridge.getLatestAssistantInfo = () => latest;
+  sandbox.mutate([{ target: { nodeType: 1, closest: () => null }, addedNodes: [] }]);
   scan();
+  scan();
+  assert.equal(actions.querySelectorAll(".aqp-trigger").length, 1);
+  assert.equal(byId.has(qp.ROOT_ID), false);
+  trigger().click();
   const root = byId.get(qp.ROOT_ID);
+  assert.equal(root.querySelector(".aqp-question").textContent, "你想用哪一种？");
   root.querySelector(".aqp-btn-skip").click();
-  latest.convId = "two";
   scan();
+  assert.equal(root.querySelector(".aqp-card"), null);
+  trigger().click();
   assert.ok(root.querySelector(".aqp-card"));
-  latest.convId = "one";
+  latest.convId = "two";
   scan();
   assert.equal(root.innerHTML, "");
 
-  latest.convId = "two";
-  scan();
+  trigger().click();
   root.querySelector(".aqp-option").click();
   latest.text = "请选择字体：\nA. 宋体\nB. 黑体";
   root.querySelector(".aqp-btn-send").click();
   assert.deepEqual(sent, []);
+  assert.equal(root.querySelector(".aqp-card"), null);
+  trigger().click();
   assert.equal(root.querySelector(".aqp-question").textContent, "请选择字体");
   assert.equal(root.querySelector(".aqp-btn-send").disabled, true);
   waiting = true;
   scan();
   assert.equal(root.innerHTML, "");
+  assert.equal(trigger(), null);
   waiting = false;
   scan();
-  root.querySelectorAll(".aqp-option")[1].click();
+  trigger().click();
+  msgBridge.sendChoice = () => ({ status: "blocked" });
+  const second = root.querySelectorAll(".aqp-option")[1];
+  second.click();
+  second.click();
+  second.listeners.dblclick[0]();
+  await Promise.resolve();
+  assert.equal(second.getAttribute("aria-pressed"), "true");
+  assert.equal(root.querySelector(".aqp-btn-send").disabled, false);
+  assert.equal(root.querySelector(".aqp-answer").value, "B. 黑体");
+  assert.equal(root.querySelector(".aqp-unsent").hidden, false);
+  msgBridge.sendChoice = (_, reply) => { sent.push(reply); return { status: "submitted" }; };
   root.querySelector(".aqp-btn-send").click();
+  await Promise.resolve();
   assert.deepEqual(sent, ["B. 黑体"]);
   sandbox.window.__antumiQuestionPopupDestroy();
+  assert.equal(trigger(), null);
+});
+
+test("native question progress jumps via host tabs, skips notes, and never submits", () => {
+  const { sandbox, byId } = createPopupHarness();
+  const el = cls => Object.assign(sandbox.document.createElement("div"), { className: cls });
+  const card = el("chat-ask");
+  const header = el("chat-ask-head");
+  const count = el("chat-ask-count");
+  count.textContent = "3/3";
+  const tabs = [0, 1, 2, 3, 4].map(() => el("chat-ask-tab"));
+  tabs[3].className += " chat-ask-tab-alt";
+  let clicked = -1;
+  const done = new Set([0]);
+  tabs.forEach((tab, i) => {
+    tab.querySelector = sel => sel === "svg" && done.has(i);
+    tab.addEventListener("click", () => { clicked = i; });
+  });
+  tabs[2].setAttribute("aria-selected", "true");
+  header.append(...tabs, count);
+  card.appendChild(header);
+  const bridge = sandbox.__antumiShared.composerBridge;
+  bridge.findActiveChatView = () => ({ querySelector: () => card });
+  const scan = sandbox.window.__antumiQuestionPopupScan;
+  scan();
+  scan();
+  assert.equal(byId.has(qp.ROOT_ID), false);
+  assert.equal(header.querySelectorAll(".aqp-progress").length, 1);
+  const button = header.querySelector(".aqp-progress");
+  assert.match(button.textContent, /已答 1\/3/);
+  button.click();
+  assert.equal(clicked, 1);
+  done.add(3);
+  scan();
+  assert.match(button.textContent, /已答 1\/3/);
+  done.add(4);
+  scan();
+  assert.equal(button.textContent, "已答 3/3");
+  assert.equal(button.disabled, true);
+  done.delete(4);
+  scan();
+  assert.match(button.textContent, /已答 1\/3/);
+  assert.equal(button.disabled, false);
+  done.add(1);
+  done.add(2);
+  scan();
+  assert.equal(button.textContent, "已答 3/3");
+  assert.equal(button.disabled, true);
+  count.remove();
+  scan();
+  assert.equal(header.querySelector(".aqp-progress"), null);
+});
+
+test("sendChoice reads CodeMirror's document instead of treating placeholder text as a draft", async () => {
+  const { sandbox } = createPopupHarness();
+  const composer = sandbox.__antumiShared.composerBridge;
+  const send = sandbox.__antumiQuestionPopup.composerBridge.sendChoice;
+  const chat = {};
+  const sent = [];
+  const view = {
+    state: { doc: "" },
+    dispatch({ changes }) { this.state.doc = changes.insert; },
+    focus() {}
+  };
+  const field = { innerText: "给智能体发消息，按 Enter 发送\n", cmTile: { root: { view } } };
+  const card = {
+    querySelector(sel) {
+      if (sel.startsWith("button.chat-input-button")) return { click() { sent.push(view.state.doc); view.state.doc = ""; } };
+      if (sel === ".cm-content.chat-input" || sel === ".cm-content" || sel.startsWith(".chat-input[")) return field;
+      return null;
+    }
+  };
+  Object.assign(composer, {
+    findComposerCard: () => card, findActiveChatView: () => chat, isChatBusy: () => false
+  });
+  assert.equal((await send(chat, "3. 跟随系统", () => true)).status, "submitted");
+  assert.deepEqual(sent, ["3. 跟随系统"]);
+  view.state.doc = "尚未发送的草稿";
+  assert.equal((await send(chat, "1. 浅色模式", () => true)).status, "blocked");
+  assert.equal(view.state.doc, "尚未发送的草稿");
+  assert.equal(sent.length, 1);
+  delete field.cmTile;
+  field.cmView = { view };
+  assert.equal(composer.findCodeMirrorView(card), view);
+});
+
+test("sendChoice protects drafts, attachments, and changes before deferred send", async () => {
+  const { sandbox } = createPopupHarness();
+  const send = sandbox.__antumiQuestionPopup.composerBridge.sendChoice;
+  let draft = "草稿", extras = false, clicked = 0, submit;
+  sandbox.requestAnimationFrame = fn => { submit = fn; };
+  const chat = {};
+  const card = { querySelector: sel => sel.includes("chat-images") ? extras : { click() { clicked++; draft = ""; } } };
+  Object.assign(sandbox.__antumiShared.composerBridge, {
+    findComposerCard: () => card, findActiveChatView: () => chat, isChatBusy: () => false,
+    findCodeMirrorView: () => ({ state: { doc: draft } }),
+    writeComposerText: (_, text) => { draft = text; return { ok: true }; }
+  });
+  assert.equal((await send(chat, "A", () => true)).status, "blocked");
+  assert.equal(draft, "草稿");
+  draft = "";
+  extras = true;
+  assert.equal((await send(chat, "A", () => true)).status, "blocked");
+  extras = false;
+  let pending = send(chat, "A", () => false);
+  submit();
+  assert.equal((await pending).status, "changed");
+  draft = "";
+  pending = send(chat, "A", () => true);
+  draft += "修改";
+  submit();
+  assert.equal((await pending).status, "changed");
+  assert.equal(clicked, 0);
+  draft = "";
+  pending = send(chat, "A", () => true);
+  submit();
+  assert.equal((await pending).status, "submitted");
+  assert.equal(clicked, 1);
+});
+
+test("timeout allows one explicit retry of the unchanged answer, never an unrelated draft", async () => {
+  const { sandbox } = createPopupHarness();
+  sandbox.setTimeout = fn => { fn(); return 1; };
+  const send = sandbox.__antumiQuestionPopup.composerBridge.sendChoice;
+  const chat = {};
+  let draft = "", clicks = 0, writes = 0;
+  const button = { disabled: true, click() { clicks++; draft = ""; } };
+  const card = { querySelector: sel => sel.startsWith("button") ? button : null };
+  Object.assign(sandbox.__antumiShared.composerBridge, {
+    findComposerCard: () => card, findActiveChatView: () => chat, isChatBusy: () => false,
+    findCodeMirrorView: () => ({ state: { doc: draft } }),
+    writeComposerText: (_, text) => { writes++; draft = text; return { ok: true }; }
+  });
+  const first = await send(chat, "A", () => true);
+  assert.equal(first.status, "timeout");
+  assert.equal(clicks, 0);
+  assert.equal(draft, "A");
+  button.disabled = false;
+  assert.equal((await send(chat, "A", () => true)).status, "blocked");
+  assert.equal((await send(chat, "B", () => true, first.retry)).status, "blocked");
+  assert.equal((await send(chat, "A", () => true, first.retry)).status, "submitted");
+  assert.equal(writes, 1);
+  assert.equal(clicks, 1);
+  button.click = () => { clicks++; };
+  assert.equal((await send(chat, "B", () => true)).status, "unconfirmed");
+  assert.equal(clicks, 2);
+});
+
+test("popup shortcuts only handle keys inside the focused card", () => {
+  const { sandbox, byId, listeners } = createPopupHarness();
+  const sent = [];
+  sandbox.window.__antumiQuestionPopupShow({ title: "主题？", options: ["浅色", "深色"], onSend: r => sent.push(r) });
+  const root = byId.get(qp.ROOT_ID);
+  assert.equal(root.querySelector(".aqp-card").focused, true);
+  const key = (value, inside) => {
+    let prevented = false;
+    const target = { closest: sel => inside && sel.includes(".aqp-card") };
+    listeners.get("keydown")[0]({ key: value, target, preventDefault() { prevented = true; } });
+    return prevented;
+  };
+  assert.equal(key("1", false), false);
+  assert.equal(key("2", true), true);
+  assert.equal(key("Enter", false), false);
+  assert.equal(key("Escape", false), false);
+  assert.deepEqual(sent, []);
+  assert.equal(key("Enter", true), true);
+  assert.deepEqual(sent, ["2. 深色"]);
 });
 
 test("question-popup supports minimize and expand toggle while preserving selection and ignoring shortcuts when minimized", () => {
@@ -386,4 +594,227 @@ test("question-popup supports minimize and expand toggle while preserving select
   assert.equal(root.innerHTML, "");
 
   sandbox.window.__antumiQuestionPopupDestroy();
+});
+
+test("choice intent distinguishes questions from self-answered explanations", () => {
+  const options = "1. 网络延迟\n2. 缓存失效";
+  for (const question of ["哪一种情况会让它变慢？", "为什么会变慢？主要取决于哪一种因素？"]) {
+    assert.deepEqual(qp.parseQuestionnaire(question + "\n" + options), []);
+  }
+  assert.deepEqual(qp.parseQuestionnaire("你会选哪一项？\n" + options + "\n答案是两者都会。"), []);
+  const themes = "1. 浅色\n2. 深色";
+  assert.equal(qp.parseQuestionnaire(themes + "\n你想用哪种主题？").length, 1);
+  assert.equal(qp.parseQuestionnaire("你想使用什么主题？\n" + themes).length, 1);
+  assert.deepEqual(qp.parseQuestionnaire("修改步骤如下：\n" + themes + "\n你想用哪种主题？"), []);
+});
+
+test("consecutive trailing questions retain both lists and do not cross unrelated text", () => {
+  const parse = qp.parseQuestionnaire;
+  const themes = "1. 浅色\n2. 深色\n你想用哪一种？";
+  const langs = "1. 中文\n2. 英文\n你想用哪一种？";
+  const groups = parse(themes + "\n" + langs);
+  assert.deepEqual(groups.map(q => q.options.map(o => o.title)), [["浅色","深色"], ["中文","英文"]]);
+  assert.equal(parse(themes + "\n正文段落\n" + langs).length, 1);
+  assert.equal(parse(themes + "\nA. 中文\nB. 英文\n你想用哪种语言？").length, 2);
+  assert.equal(parse(themes + "\n请选择语言：\n- 中文\n- 英文").length, 2);
+  assert.equal(parse(themes + "\n1. 中文\n你想用哪一种？").length, 0);
+});
+
+test("questionnaire joins adjacent questions without stealing unrelated or incomplete lists", () => {
+  const first = "选择主题？\n1. 浅色\n2. 深色";
+  const second = "请选择字体：\n选项：\n- 宋体\n- 黑体";
+  const parse = qp.parseQuestionnaire;
+  assert.deepEqual(parse(first + "\n" + second).map(q => q.question), ["选择主题？", "请选择字体"]);
+  assert.deepEqual(parse(first + "\n这是另一段正文。\n" + second).map(q => q.question), ["请选择字体"]);
+  assert.deepEqual(parse(first + "\n请选择字体：\n1. 宋体"), []);
+  assert.equal(parse("1. 用什么语言？\nA. C++\nB. Java\n2. 用什么系统？\nA. Windows\nB. Linux").length, 2);
+  assert.equal(parse(first + "\n你选哪一个？").length, 1);
+});
+
+test("questionnaire pages keep independent answers and submit only once", () => {
+  const { sandbox, byId } = createPopupHarness();
+  const sent = [];
+  sandbox.window.__antumiQuestionPopupShow({
+    questions: [
+      { title: "语言？", options: ["C++", "Python"] },
+      { question: "需求？", options: ["调试", "重构"] }
+    ],
+    onSend: reply => sent.push(reply)
+  });
+  const find = name => byId.get(qp.ROOT_ID).querySelector(".aqp-" + name);
+  assert.equal(find("count").textContent, "1/2");
+  assert.equal(find("send-label").textContent, "继续");
+  assert.equal(find("prev").disabled, true);
+  find("option").click();
+  find("btn-send").click();
+  assert.equal(find("count").textContent, "2/2");
+  assert.equal(find("btn-send").disabled, true);
+  assert.equal(find("send-label").textContent, "提交");
+  const input = find("custom-input");
+  input.value = "请解释代码";
+  input.listeners.input[0]();
+  find("prev").click();
+  assert.equal(find("option").getAttribute("aria-pressed"), "true");
+  assert.equal(find("custom-input").value, "");
+  find("next").click();
+  assert.equal(find("custom-input").value, "请解释代码");
+  assert.deepEqual(sent, []);
+  find("btn-send").click();
+  assert.deepEqual(sent, ["语言？\n1. C++\n\n需求？\n请解释代码"]);
+  assert.equal(find("card"), null);
+});
+
+test("skipping the last question returns to review and does not send", () => {
+  const { sandbox, byId } = createPopupHarness();
+  const sent = [];
+  sandbox.window.__antumiQuestionPopupShow({
+    questions: [{ title: "主题？", options: ["浅色", "深色"] }, { title: "其他要求？" }],
+    onSend: reply => sent.push(reply)
+  });
+  const find = name => byId.get(qp.ROOT_ID).querySelector(".aqp-" + name);
+  find("option").click();
+  find("btn-send").click();
+  find("btn-skip").click();
+  assert.deepEqual(sent, []);
+  assert.equal(find("count").textContent, "1/2");
+  assert.equal(find("send-label").textContent, "提交");
+  find("next").click();
+  assert.equal(find("btn-skip").textContent, "已跳过");
+  assert.equal(find("btn-skip").disabled, true);
+  assert.match(find("custom-input").placeholder, /已跳过/);
+  find("prev").click();
+  find("btn-send").click();
+  assert.deepEqual(sent, ["主题？\n1. 浅色"]);
+});
+
+test("unconfirmed send locks Enter and double-click to prevent duplicate submission", async () => {
+  const { sandbox, byId, listeners } = createPopupHarness();
+  const shared = sandbox.__antumiShared.composerBridge;
+  const msgBridge = sandbox.__antumiQuestionPopup.composerBridge;
+  let calls = 0;
+  const chat = { getAttribute: () => "c1", querySelector: () => null };
+  Object.assign(shared, { findActiveChatView: () => chat, findComposerCard: () => null, isElementVisible: () => true });
+  msgBridge.sendChoice = async () => { calls++; return { status: "unconfirmed" }; };
+  sandbox.window.__antumiQuestionPopupShow({ title: "主题？", options: ["浅色", "深色"] });
+  const root = byId.get(qp.ROOT_ID);
+  const opt = root.querySelector(".aqp-option");
+  opt.click();
+  root.querySelector(".aqp-btn-send").click();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(calls, 1);
+  assert.equal(root.querySelector(".aqp-btn-send").disabled, true);
+  listeners.get("keydown")[0]({ key: "Enter", target: { closest: sel => sel.includes(".aqp-card") }, preventDefault() {} });
+  opt.listeners.dblclick[0]();
+  await Promise.resolve();
+  assert.equal(calls, 1);
+});
+
+test("native progress stays active on note and direct-reply tabs when host hides count", () => {
+  const { sandbox } = createPopupHarness();
+  const el = cls => Object.assign(sandbox.document.createElement("div"), { className: cls });
+  const card = el("chat-ask");
+  const header = el("chat-ask-head");
+  const tabs = [0, 1, 2, 3].map(() => el("chat-ask-tab"));
+  tabs[2].className += " chat-ask-tab-alt";
+  const done = new Set([1]);
+  let clicked = -1;
+  tabs.forEach((tab, i) => {
+    tab.querySelector = sel => sel === "svg" && done.has(i);
+    tab.addEventListener("click", () => { clicked = i; });
+  });
+  tabs[2].setAttribute("aria-selected", "true");
+  header.append(...tabs);
+  card.appendChild(header);
+  sandbox.__antumiShared.composerBridge.findActiveChatView = () => ({ querySelector: () => card });
+  const scan = sandbox.window.__antumiQuestionPopupScan;
+  scan();
+  const btn = header.querySelector(".aqp-progress");
+  assert.ok(btn);
+  assert.equal(btn.textContent, "已答 1/2 · 跳至未答");
+  btn.click();
+  assert.equal(clicked, 0);
+  tabs[2].setAttribute("aria-selected", "false");
+  tabs[3].setAttribute("aria-selected", "true");
+  done.add(3);
+  scan();
+  assert.equal(btn.textContent, "已答 2/2");
+  assert.equal(btn.disabled, true);
+});
+
+test("sendChoice handles empty contenteditable newline, handoff state, and waiting empty attr", async () => {
+  const { sandbox } = createPopupHarness();
+  const composer = sandbox.__antumiShared.composerBridge;
+  const send = sandbox.__antumiQuestionPopup.composerBridge.sendChoice;
+  const chat = { querySelector: sel => sel.includes("data-waiting") ? {} : null };
+  assert.equal(composer.isChatBusy(chat, null), true);
+
+  const plainChat = { querySelector: () => null };
+  let ceText = "\n", handoff = true, sent = [];
+  const ce = { get innerText() { return ceText; }, set innerText(v) { ceText = v; } };
+  const btn = { disabled: false, click() { sent.push(ceText); ceText = "\n"; } };
+  const card = {
+    querySelector(sel) {
+      if (sel.includes("chat-handoff-send")) return handoff ? {} : null;
+      if (sel.includes("contenteditable")) return ce;
+      if (sel.startsWith("button.chat-input-button")) return btn;
+      return null;
+    }
+  };
+  Object.assign(composer, {
+    findComposerCard: () => card,
+    findActiveChatView: () => plainChat,
+    isChatBusy: () => false,
+    findCodeMirrorView: () => null,
+    writeComposerText: (_, text) => { ceText = `${text}\n`; return { ok: true }; }
+  });
+  assert.equal((await send(plainChat, "1. 浅色", () => true)).status, "blocked");
+  handoff = false;
+  assert.equal((await send(plainChat, "1. 浅色", () => true)).status, "submitted");
+  assert.deepEqual(sent, ["1. 浅色\n"]);
+});
+
+test("trigger mounts into sibling chat-turn-actions when assistant has no internal actions", () => {
+  const { sandbox } = createPopupHarness();
+  const shared = sandbox.__antumiShared.composerBridge;
+  const msgBridge = sandbox.__antumiQuestionPopup.composerBridge;
+  const entry1 = sandbox.document.createElement("div");
+  entry1.className = "chat-entry";
+  const assistant = sandbox.document.createElement("div");
+  assistant.className = "chat-assistant";
+  assistant.closest = sel => sel === ".chat-entry" ? entry1 : null;
+  entry1.appendChild(assistant);
+  const entry2 = sandbox.document.createElement("div");
+  entry2.className = "chat-entry";
+  const turnActions = sandbox.document.createElement("div");
+  turnActions.className = "chat-message-actions chat-turn-actions";
+  entry2.appendChild(turnActions);
+  entry1.nextElementSibling = entry2;
+  const chat = { getAttribute: () => "conv-turn", querySelector: () => null };
+  Object.assign(shared, { findActiveChatView: () => chat, findComposerCard: () => null, isElementVisible: () => true });
+  msgBridge.getLatestAssistantInfo = () => ({ element: assistant, convId: "conv-turn", msgId: "m1", text: "1. 浅色\n2. 深色\n你想用哪一种？" });
+  sandbox.window.__antumiQuestionPopupScan();
+  assert.ok(turnActions.querySelector(".aqp-trigger"));
+});
+
+test("parser handles scheme A/B, or-clauses, tech terms, bold numbered headings, continuation lines, and objective trailing questions", () => {
+  for (const [text, expectedCount] of [
+    ["A. 本地部署：数据保存在本机\nB. 云端同步：支持多设备\n你更倾向方案 A 还是方案 B？", 1],
+    ["1. 立即安装到本机\n2. 先预览界面效果\n你想先做哪一项，还是全部一起做？", 1],
+    ["Which database or storage engine do you prefer?\n1. SQLite\n2. PostgreSQL", 1],
+    ["支持 A/B 测试的框架你想用哪一个？\n1. Optimizely\n2. LaunchDarkly", 1],
+    ["C/C++ 项目构建工具你选哪一个？\n1. CMake\n2. Meson", 1],
+    ["1. **你想要哪种风格？**\n- 极简\n- 精致", 1],
+    ["1. 用什么语言？\n可选项：\nA. C++\nB. Java", 1],
+    ["可选项包括：\n1. 浅色\n2. 深色\n你想用哪一种？", 1],
+    ["Which option should we use?\n1. SQLite\n2. PostgreSQL", 1],
+    ["选哪种方案？\n1. 方案 A\n  适合快速上线\n2. 方案 B\n  适合长期维护\n选哪种主题？\n1. 浅色\n2. 深色", 2],
+    ["1. 浅色\n2. 深色\n你想用哪一种？\n可选方案：\n1. 中文\n2. 英文\n你想用哪种语言？", 2],
+    ["1. 网络延迟\n2. 缓存失效\n以上哪种情况最常见呢？", 0]
+  ]) {
+    const list = qp.parseQuestionnaire(text);
+    assert.equal(list.length, expectedCount, text);
+    if (expectedCount >= 1) assert.ok(qp.parseQuestionBlock(text), text);
+    else assert.equal(qp.parseQuestionBlock(text), null, text);
+  }
 });
