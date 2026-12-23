@@ -4,7 +4,7 @@
 
 集成了 **推理等级物理滑条**、**多 Agent 协同 HUD 分支时间线**、**桌面常驻置顶悬浮球**、**原生提问增强与快捷选择** 与 **回答底部快捷撤回按钮**。
 
-[下载 v2.0.1 安装包](https://github.com/QH4Ze/antumi-effort-slider/releases/download/v2.0.1/antumi-effort-slider-v2.0.1.zip) · [更新日志](CHANGELOG.md) · [快速安装](#快速安装) · [模块说明](#核心功能) · [常见问题](#常见问题)
+[下载 v2.0.2 安装包](https://github.com/QH4Ze/antumi-effort-slider/releases/download/v2.0.2/antumi-effort-slider-v2.0.2.zip) · [更新日志](CHANGELOG.md) · [快速安装](#快速安装) · [模块说明](#核心功能) · [常见问题](#常见问题)
 
 | Codex · 深色星尘轨道 | Claude · 浅色点阵轨道 |
 | :---: | :---: |
@@ -138,4 +138,4 @@ npm run dry-run          # 检查本机 app.asar 兼容性
 - **更新 Antumi 后插件消失？** 客户端升级会覆盖 `app.asar`，退出 Antumi 后重新运行安装脚本即可恢复。
 - **安装时提示 `app.asar` 被占用？** Windows 下安装器会先更新外置模块并生成待替换文件，在后台等待 Antumi 完全退出后自动原子替换，再次启动即可生效。
 - **如何关闭桌面悬浮球？** 可在应用内多 Agent 协同 HUD 胶囊上切换桌面悬浮球开关，或在卸载插件后自动清除。
-- **从旧版 v1.x 升级需要手动删旧文件吗？** 不需要，v2.0.1 安装器会自动清理 `~/.antumi/effort-slider/` 下的旧版单文件残留并同步部署全部模块化文件。
+- **从旧版 v1.x 升级需要手动删旧文件吗？** 不需要，v2.0.2 安装器会自动清理 `~/.antumi/effort-slider/` 下的旧版单文件残留并同步部署全部模块化文件。
