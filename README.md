@@ -4,7 +4,7 @@
 
 集成了 **推理等级物理滑条**、**多 Agent 协同 HUD 分支时间线**、**桌面常驻置顶悬浮球**、**原生提问增强与快捷选择**、**回答底部快捷撤回按钮** 与 **思考链转译与润色**。
 
-[下载 v2.0.2 安装包](https://github.com/QH4Ze/antumi-effort-slider/releases/download/v2.0.2/antumi-effort-slider-v2.0.2.zip) · [更新日志](CHANGELOG.md) · [快速安装](#快速安装) · [模块说明](#核心功能) · [常见问题](#常见问题)
+[下载 v2.1.0 安装包](https://github.com/QH4Ze/antumi-effort-slider/releases/download/v2.1.0/antumi-effort-slider-v2.1.0.zip) · [更新日志](CHANGELOG.md) · [快速安装](#快速安装) · [模块说明](#核心功能) · [常见问题](#常见问题)
 
 | Codex · 深色星尘轨道 | Claude · 浅色点阵轨道 |
 | :---: | :---: |
@@ -74,7 +74,7 @@
 │   ├── install.ps1           # Windows PowerShell 一行在线安装脚本
 │   └── install.sh            # macOS / Linux 一行在线安装脚本
 ├── preview/                  # 离线交互预览生成器与生成的 preview/index.html
-├── test/                     # node:test 单元测试套件（67 项测试）
+├── test/                     # node:test 单元测试套件（74 项测试）
 ├── docs/                     # 设计文档（docs/specs/）与界面截图（docs/screenshots/）
 ├── install.cmd               # Windows 离线双击安装入口
 ├── uninstall.cmd             # Windows 离线双击还原入口
@@ -134,7 +134,7 @@ npm run eject            # 卸载本次运行期注入
 ## 开发与验证
 
 ```bash
-npm test                 # 运行全部 67 项单元测试
+npm test                 # 运行全部 74 项单元测试
 npm run preview          # 基于当前源码重新生成离线预览 preview/index.html
 npm run dry-run          # 检查本机 app.asar 兼容性
 ```
@@ -144,4 +144,4 @@ npm run dry-run          # 检查本机 app.asar 兼容性
 - **更新 Antumi 后插件消失？** 客户端升级会覆盖 `app.asar`，退出 Antumi 后重新运行安装脚本即可恢复。
 - **安装时提示 `app.asar` 被占用？** Windows 下安装器会先更新外置模块并生成待替换文件，在后台等待 Antumi 完全退出后自动原子替换，再次启动即可生效。
 - **如何关闭桌面悬浮球？** 可在应用内多 Agent 协同 HUD 胶囊上切换桌面悬浮球开关，或在卸载插件后自动清除。
-- **从旧版 v1.x 升级需要手动删旧文件吗？** 不需要，v2.0.2 安装器会自动清理 `~/.antumi/effort-slider/` 下的旧版单文件残留并同步部署全部模块化文件。
+- **从旧版 v1.x 升级需要手动删旧文件吗？** 不需要，v2.1.0 安装器会自动清理 `~/.antumi/effort-slider/` 下的旧版单文件残留并同步部署全部模块化文件。
