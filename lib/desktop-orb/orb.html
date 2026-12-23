@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Antumi Agent Orb</title>
+<link rel="stylesheet" href="./orb.css" />
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="orb-wrap is-orb" id="orb" data-tone="idle" title="Antumi 多 Agent 协同（点击或悬停展开控制 · 拖动贴边 · 右键菜单）">
+    <div class="orb-halo"></div>
+    <div class="orb-core">
+      <div class="orb-ring"></div>
+      <div class="orb-dots" id="orbDots"></div>
+      <div class="orb-label" id="orbLabel">协同</div>
+    </div>
+    <span class="orb-badge" id="orbBadge"></span>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="panel-card" id="panelCard">
+      <div class="p-head">
+        <div class="p-title-wrap">
+          <span class="p-live" id="panelLive"></span>
+          <span class="p-title">Antumi 协同 HUD</span>
+        </div>
+        <div class="p-btns">
+          <button type="button" class="p-btn" id="btnStyle" title="切换悬浮球 / 边缘条形态">◎</button>
+          <button type="button" class="p-btn" id="btnRefresh" title="立即刷新">↻</button>
+          <button type="button" class="p-btn" id="btnCollapse" title="收起">✕</button>
+        </div>
+      </div>
+      <div class="p-stats">
+        <div class="p-stats-row">
+          <span id="panelStat">正在读取…</span>
+          <span class="p-agents" id="panelAgents"></span>
+        </div>
+        <div class="p-quotas" id="panelQuotas"></div>
+      </div>
+      <div class="p-filters" id="panelFilters"></div>
+      <div class="p-list" id="panelList"></div>
+      <div class="p-toast" id="panelToast"></div>
+      <div class="p-foot">
+        <button type="button" class="p-open" id="btnOpenMain">在 Antumi 打开分支时间线 ↗</button>
+      </div>
+    </div>
+  </div>
+  <div class="q-tip" id="qTip"></div>
+</div>
+<script src="../shared/agent-meta.js"></script>
+<script src="../shared/model-icons.js"></script>
+<script src="../shared/collab-status.js"></script>
+<script src="./orb-renderer.js"></script>
+</body>
+</html>

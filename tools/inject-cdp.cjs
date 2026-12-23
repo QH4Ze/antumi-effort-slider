@@ -1,11 +1,11 @@
 "use strict";
 
-const fs = require("node:fs");
 const path = require("node:path");
+const { collectCollabSnapshot } = require("../lib/collectors/collab-collector.cjs");
+const { getOrderedRendererFeatures } = require("../lib/manifest.cjs");
+const { buildSharedBundle, buildOrderedFeatureBundles, buildDestroyScript } = require("../lib/runtime/bundle-loader.cjs");
 
-const CLIENT_SRC = path.resolve(__dirname, "..", "lib", "client.js");
-const BOARD_SRC = path.resolve(__dirname, "..", "lib", "token-board.js");
-const { collectUsageSnapshot } = require("../lib/usage-collector.cjs");
+const LIB_DIR = path.resolve(__dirname, "..", "lib");
 
 function parseArgs(argv) {
   let port = Number(process.env.ANTUMI_CDP_PORT || 9222);
@@ -15,6 +15,21 @@ function parseArgs(argv) {
     else if (argv[i] === "--port" && argv[i + 1]) port = Number(argv[++i]);
   }
   return { port, uninstall };
+}
+
+function buildUninstallCode(features = getOrderedRendererFeatures()) {
+  return `${buildDestroyScript(features)}'uninstalled';`;
+}
+
+function buildInjectCode(libDir = LIB_DIR, initialCollabData = collectCollabSnapshot(), features = getOrderedRendererFeatures()) {
+  const ordered = buildOrderedFeatureBundles(libDir, features);
+  return [
+    `window.__antumiAgentHudInitialData=${JSON.stringify(initialCollabData)};`,
+    buildSharedBundle(libDir),
+    ...ordered.map((f) => f.code),
+    `window.__antumiAgentHudPush&&window.__antumiAgentHudPush(window.__antumiAgentHudInitialData);`,
+    `"injected";`
+  ].filter(Boolean).join("\n;\n");
 }
 
 function evalViaCdp(wsUrl, expression) {
@@ -30,11 +45,8 @@ function evalViaCdp(wsUrl, expression) {
       if (msg.id !== id) return;
       clearTimeout(timer);
       ws.close();
-      if (msg.error || msg.result?.exceptionDetails) {
-        reject(new Error(JSON.stringify(msg.error || msg.result.exceptionDetails)));
-      } else {
-        resolve(msg.result?.result?.value);
-      }
+      if (msg.error || msg.result?.exceptionDetails) reject(new Error(JSON.stringify(msg.error || msg.result.exceptionDetails)));
+      else resolve(msg.result?.result?.value);
     });
     ws.addEventListener("error", (err) => {
       clearTimeout(timer);
@@ -52,20 +64,21 @@ async function main() {
     t.type === "page" && t.webSocketDebuggerUrl &&
     (String(t.title || "").includes("Antumi") || String(t.url || "").startsWith("file://") || /^https?:\/\/(127\.0\.0\.1|localhost)/i.test(String(t.url || "")))
   );
-  if (pages.length === 0) {
-    throw new Error(`端口 ${port} 未找到 Antumi 窗口，请用 --remote-debugging-port=${port} 启动 Antumi。`);
-  }
-  const snapJson = uninstall ? null : JSON.stringify(collectUsageSnapshot());
-  const code = uninstall
-    ? "typeof window.__antumiEffortSliderDestroy==='function'&&window.__antumiEffortSliderDestroy();typeof window.__antumiTokenBoardDestroy==='function'&&window.__antumiTokenBoardDestroy();'uninstalled';"
-    : `${fs.readFileSync(CLIENT_SRC, "utf8")}\nwindow.__antumiTokenBoardInitialData=${snapJson};\n${fs.readFileSync(BOARD_SRC, "utf8")}\nwindow.__antumiTokenBoardPush&&window.__antumiTokenBoardPush(window.__antumiTokenBoardInitialData);\n"injected";`;
+  if (pages.length === 0) throw new Error(`端口 ${port} 未找到 Antumi 窗口，请用 --remote-debugging-port=${port} 启动 Antumi。`);
+
+  const code = uninstall ? buildUninstallCode() : buildInjectCode(LIB_DIR);
+
   for (const p of pages) {
     const out = await evalViaCdp(p.webSocketDebuggerUrl, code);
     console.log(`[CDP] ${p.title || p.url} -> ${out}`);
   }
 }
 
-main().catch((err) => {
-  console.error(`[Antumi Effort Slider CDP] ${err.message}`);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(`[Antumi Effort Slider CDP] ${err.message}`);
+    process.exit(1);
+  });
+}
+
+module.exports = { parseArgs, buildUninstallCode, buildInjectCode };

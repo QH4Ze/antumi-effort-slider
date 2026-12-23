@@ -1,8 +1,8 @@
 {
   "name": "antumi-effort-slider",
-  "version": "1.0.0",
-  "description": "Codex & Claude Code 风格推理等级物理滑条插件（适配 Antumi 桌面端）",
-  "main": "./lib/client.js",
+  "version": "2.0.0",
+  "description": "Antumi 桌面端全功能模块化增强插件：推理等级物理滑条、聊天输出速度与缓存命中率指标、多 Agent 协同 HUD 分支时间线、桌面置顶悬浮球、AI 问题快捷选择弹窗与一键撤回按钮（零外部依赖）",
+  "main": "./lib/manifest.cjs",
   "engines": {
     "node": ">=20.0.0"
   },

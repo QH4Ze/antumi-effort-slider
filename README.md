@@ -1,49 +1,138 @@
 # Antumi Effort Slider
 
-为 **Antumi 桌面端**提供 Codex 风格星尘物理滑条与 Claude Code 风格像素点阵胶囊滑条的第三方推理等级增强插件。
+为 **Antumi 桌面端**打造的模块化全功能第三方增强套件，零第三方依赖（纯 Node.js 20+ 原生 API 与原生 JS/CSS/SVG）。
 
-## 功能亮点
-- **拖拽即时切档**：跨档位边界即触发切换，带 1/3 格迟滞防抖，拖拽过程不关闭菜单。
-- **双风格自动切换**：Claude 系列自动切换为凹槽胶囊 + 6×60 Canvas 像素点阵波纹；Gemini / Codex / GPT / DeepSeek 等自动采用发光圆纽 + 22 颗星尘轨道与高档星云流光。
-- **全场景接管**：同时升级路由弹窗推理条、输入框独立推理弹窗、`ChatModelPicker` 底部，并可选在模型下拉菜单底部附带滑条。
-- **动态外置架构**：仅向 `app.asar` 主进程末尾追加约 25 行加载器并自动备份 `app.asar.bak`，主体存放于 `~/.antumi/effort-slider/client.js`，零第三方依赖。
-- **右键偏好设置**：右键滑条随时切换皮肤（自动/Codex/Claude）、动画强度（完整/快速/简洁）、刻度点与模型菜单挂载，配置自动持久化。
+集成了 **推理等级物理滑条**、**实时聊天指标（`tok/s` 与缓存命中率）**、**多 Agent 协同 HUD 分支时间线**、**桌面常驻置顶悬浮球**、**AI 问题快捷选择弹窗** 与 **回答底部快捷撤回按钮**。
+
+[下载 v2.0.0 安装包](https://github.com/QH4Ze/antumi-effort-slider/releases/download/v2.0.0/antumi-effort-slider-v2.0.0.zip) · [更新日志](CHANGELOG.md) · [快速安装](#快速安装) · [模块说明](#核心功能) · [常见问题](#常见问题)
+
+| Codex · 深色星尘轨道 | Claude · 浅色点阵轨道 |
+| :---: | :---: |
+| ![Codex 皮肤：Max 档，Fast 已开启，右侧为持续模式按钮](docs/screenshots/codex.png) | ![Claude 皮肤：High 档，点阵轨道和胶囊滑块](docs/screenshots/claude.png) |
+
+> **想先免安装体验界面？** 克隆或解压后直接用浏览器打开 [preview/index.html](preview/index.html) 即可体验推理滑条、多 Agent 协同 HUD、问题选择弹窗与快捷撤回交互。
+
+---
+
+## 核心功能
+
+### 1. 推理等级物理滑条与聊天指标（`lib/effort-slider/`）
+- **物理阻尼切档**：点击轨道或拖拽滑块即时切换推理档位，带 1/3 格迟滞防抖与无过冲平滑吸附，拖动时不误关菜单。
+- **双专属视觉皮肤**：自动识别模型切换 **Codex 星尘流光轨道** 与 **Claude Code 像素点阵波纹轨道**，支持右键滑条打开设置面板自定义皮肤、动效强度、刻度点与模型菜单底部挂载。
+- **Fast 与持续模式整合**：自动收纳 Fast 加速（⚡）与持续模式（∞）快捷开关，并在模型按钮旁显示当前推理档位徽章。
+- **实时聊天指标**：在聊天输入框模型选择器右侧显示最近一轮 **输出速度（`tok/s`）** 与 **缓存命中率（`缓存 xx.x%`）**（缺失数据时显示 `—`）。
+
+<img src="docs/screenshots/settings.png" width="252" alt="推理滑条设置：皮肤风格、动画强度、轨道刻度、档位文字与模型菜单挂载">
+
+### 2. 多 Agent 协同 HUD 与分支时间线（`lib/agent-hud/`）
+- **常驻悬浮胶囊**：可拖拽停靠并自动吸附边缘，依据运行 / 等待回复 / 出错态呈现动态呼吸光晕与 Agent 简标计数，悬停速览最近协同消息。
+- **SVG 多轨道分支时间线抽屉**：直读 `~/.antumi/antumi.db` 与 Antumi RPC 事件，实时绘制委派、圆桌讨论、团队与任务协作的分叉/汇回轨迹，支持耗时气泡、并行超过 3 轨 `+N` 折叠、作用域切换（当前会话 / 全局协同）及筛选（全部 / 互发 / 讨论 / 出错）。
+- **查看、跳转与快捷控制**：展开完整委派指令与回复原文、一键跳转对应会话/讨论、内联回复等待中的子 Agent 提问及二次确认取消运行中任务。
+
+### 3. 桌面常驻置顶悬浮球（`lib/desktop-orb/`）
+- **跨窗口全局可见**：独立透明无边框 Electron 置顶窗口，Antumi 最小化或处于后台时仍悬浮于桌面最上层；主窗全部关闭或应用退出时自动销毁。
+- **双折叠形态与自动磁吸**：支持圆形悬浮球与简约边缘条两种形态，拖拽至屏幕边缘自动磁吸，新提问或出错时触发光晕闪光提醒，内置配额进度微条。
+- **桌面内联操作**：展开面板即可筛选协同动态、直接回复子 Agent 提问、取消委派任务或一键唤起 Antumi 主窗口并定位到时间线。
+
+### 4. AI 问题快捷选择弹窗（`lib/question-popup/`）
+- AI 回复结束并稳定后，自动识别带编号（`1. / 1) / 1、 / (1)` 或 `A. / A) / A、`）的提问（自动忽略代码块，避免误弹）。
+- 在聊天输入框正上方弹出深色卡片：单击选中、双击直接发送、键盘 `1`–`9` 选定、`Enter` 提交、`Esc` 关闭，也支持直接输入或附加自定义回复。
+
+### 5. 回答底部快捷撤回按钮（`lib/quick-undo/`）
+- 仅挂载在当前可见会话最新一条已完成（非流式）AI 回答底部的原生「复制」按钮右侧；会话生成中或出现新消息时自动清理旧按钮。
+- 单击直接向当前会话发送撤回指令（默认：`请撤回你上一步的所有改动，恢复到修改前的状态。`，可通过 `localStorage` 自定义），带防连点冷却与勾选反馈。
+
+---
+
+## 目录结构
+
+```text
+├── lib/
+│   ├── manifest.cjs          # 全模块部署与渲染器加载顺序统一清单
+│   ├── shared/               # 公共基础层（路径、只读 SQLite、主题、Agent 元信息、25 个模型 SVG 图标、编辑器桥接）
+│   ├── collectors/           # SQLite 只读采集层（usage-collector.cjs / collab-collector.cjs）
+│   ├── effort-slider/        # 推理等级物理滑条 + 聊天速度/缓存指标
+│   ├── agent-hud/            # 多 Agent 协同 HUD 胶囊与 SVG 分支时间线抽屉
+│   ├── desktop-orb/          # Electron 桌面常驻置顶悬浮球
+│   ├── question-popup/       # AI 问题快捷选择弹窗
+│   ├── quick-undo/           # 回答底部快捷撤回按钮
+│   └── runtime/              # 主进程运行期脚本组装、数据轮询与统一注入
+├── tools/
+│   ├── asar-util.cjs         # 纯 Node 的 ASAR 解析、增量重建与 SHA-256 校验
+│   ├── patch-asar.cjs        # 安装 / 卸载 / 状态检查 / 进程退出自动替换
+│   └── inject-cdp.cjs        # 开发调试用 CDP 运行期热注入与卸载
+├── scripts/
+│   ├── install.ps1           # Windows PowerShell 一行在线安装脚本
+│   └── install.sh            # macOS / Linux 一行在线安装脚本
+├── preview/                  # 离线交互预览生成器与生成的 preview/index.html
+├── test/                     # node:test 单元测试套件（52 项测试）
+├── docs/                     # 设计文档（docs/specs/）与界面截图（docs/screenshots/）
+├── install.cmd               # Windows 离线双击安装入口
+├── uninstall.cmd             # Windows 离线双击还原入口
+└── CHANGELOG.md              # 完整版本更新日志
+```
+
+---
 
 ## 快速安装
 
-### 方式一：本地 / 离线包双击安装（Windows）
-1. 下载或克隆本仓库；
-2. 双击 `install.cmd`（或执行 `npm run install:patch`）；
-3. 重启 Antumi 即可生效；如需还原原版，双击 `uninstall.cmd`（或 `npm run uninstall:patch`）。
+> 本项目为第三方增强插件，与 Antumi 官方无关。安装仅在 `app.asar` 主进程入口末尾追加轻量加载钩子（首次安装自动备份 `app.asar.bak`），并将插件模块部署到 `~/.antumi/effort-slider/`。运行环境需 **Node.js 20+**（完整运行 SQLite 采集与单测建议 **Node.js 22+**）。
+
+### 方式一：Windows 离线包双击安装（推荐）
+1. 完全退出 Antumi（包含系统托盘后台进程）。
+2. 下载最新 [Release ZIP](https://github.com/QH4Ze/antumi-effort-slider/releases/latest) 并解压。
+3. 双击 `install.cmd` 安装，重启 Antumi 生效；卸载时退出 Antumi 并双击 `uninstall.cmd` 无损还原。
 
 ### 方式二：GitHub 一行在线安装
 
 ```powershell
-# Windows PowerShell
+# Windows PowerShell（卸载请追加 -Uninstall）
 $env:ANTUMI_SLIDER_REPO="QH4Ze/antumi-effort-slider"
 irm "https://raw.githubusercontent.com/QH4Ze/antumi-effort-slider/main/scripts/install.ps1" | iex
 ```
 
 ```bash
-# macOS / Linux
+# macOS / Linux（卸载请追加 -s -- --uninstall）
 ANTUMI_SLIDER_REPO="QH4Ze/antumi-effort-slider" \
   curl -fsSL "https://raw.githubusercontent.com/QH4Ze/antumi-effort-slider/main/scripts/install.sh" | sh
 ```
 
-### 方式三：零落盘 CDP 热注入调试
-用 `--remote-debugging-port=9222` 启动 Antumi 后运行：
+### 方式三：命令行安装与调试
+
 ```bash
-npm run inject   # 热注入
-npm run eject    # 卸载运行期注入
+npm run dry-run          # 校验本机 Antumi app.asar 适配状态（不改动磁盘）
+npm run install:patch    # 安装 / 升级插件模块
+npm run status           # 查看补丁状态与外置模块路径
+npm run uninstall:patch  # 还原 app.asar 并移除外置模块
 ```
 
-## 离线预览与测试
-```bash
-npm run preview  # 生成 preview/index.html，浏览器直接打开即可体验
-npm test         # 运行核心算法与 ASAR 补丁单元测试
-npm run dry-run  # 不改动磁盘，校验本机 Antumi app.asar 适配状态
+若未自动检测到 Antumi 路径，可用 `--asar` 手动指定：
+
+```powershell
+npm run install:patch -- --asar "D:\Antumi\resources\app.asar"
 ```
 
-## 说明与边界
-- 本插件为第三方桌面增强补丁，与 Antumi 官方无关。
-- Antumi 本体版本更新后会覆盖 `app.asar`，更新后重新运行一次 `install.cmd` 或安装命令即可恢复；`localStorage` 中的个人偏好不受影响。
+### CDP 热注入调试（无需修改 `app.asar`）
+以 `--remote-debugging-port=9222` 启动 Antumi 后执行：
+
+```bash
+npm run inject           # 热注入全部渲染层模块
+npm run eject            # 卸载本次运行期注入
+```
+
+---
+
+## 开发与验证
+
+```bash
+npm test                 # 运行全部 52 项单元测试
+npm run preview          # 基于当前源码重新生成离线预览 preview/index.html
+npm run dry-run          # 检查本机 app.asar 兼容性
+```
+
+## 常见问题
+
+- **更新 Antumi 后插件消失？** 客户端升级会覆盖 `app.asar`，退出 Antumi 后重新运行安装脚本即可恢复。
+- **安装时提示 `app.asar` 被占用？** Windows 下安装器会先更新外置模块并生成待替换文件，在后台等待 Antumi 完全退出后自动原子替换，再次启动即可生效。
+- **如何关闭桌面悬浮球？** 可在应用内多 Agent 协同 HUD 胶囊上切换桌面悬浮球开关，或在卸载插件后自动清除。
+- **从旧版 v1.x 升级需要手动删旧文件吗？** 不需要，v2.0.0 安装器会自动清理 `~/.antumi/effort-slider/` 下的旧版单文件残留并同步部署全部模块化文件。

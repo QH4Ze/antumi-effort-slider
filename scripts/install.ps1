@@ -11,17 +11,24 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 }
 
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("antumi-effort-slider-" + [System.Guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path (Join-Path $tmp "lib"), (Join-Path $tmp "tools") -Force | Out-Null
-
 $rawBase = "https://raw.githubusercontent.com/$Repo/$Branch"
 if ($Mirror) { $rawBase = ($Mirror.TrimEnd("/") + "/" + $rawBase) }
 
-$files = @("package.json", "lib/client.js", "lib/token-board.js", "lib/usage-collector.cjs", "tools/asar-util.cjs", "tools/patch-asar.cjs")
+function Fetch-RepoFile([string]$rel) {
+  $dst = Join-Path $tmp $rel
+  $dir = Split-Path -Parent $dst
+  if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+  Invoke-WebRequest -Uri "$rawBase/$rel" -OutFile $dst -UseBasicParsing
+}
+
 try {
-  foreach ($f in $files) {
-    $url = "$rawBase/$f"
-    $dst = Join-Path $tmp $f
-    Invoke-WebRequest -Uri $url -OutFile $dst -UseBasicParsing
+  foreach ($f in @("package.json", "lib/manifest.cjs", "tools/asar-util.cjs", "tools/patch-asar.cjs")) {
+    Fetch-RepoFile $f
+  }
+  $manifestPath = Join-Path $tmp "lib\manifest.cjs"
+  $deployFiles = & node -e "console.log(require(process.argv[1]).ALL_DEPLOY_FILES.join('\n'))" $manifestPath
+  foreach ($rel in $deployFiles) {
+    if ($rel -and $rel -ne "manifest.cjs") { Fetch-RepoFile "lib/$rel" }
   }
   $action = if ($Uninstall) { "uninstall" } else { "install" }
   & node (Join-Path $tmp "tools\patch-asar.cjs") $action

@@ -14,15 +14,26 @@ fi
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
-mkdir -p "$TMP_DIR/lib" "$TMP_DIR/tools"
 
 RAW_BASE="https://raw.githubusercontent.com/$REPO/$BRANCH"
 if [ -n "$MIRROR" ]; then
   RAW_BASE="${MIRROR%/}/$RAW_BASE"
 fi
 
-for f in package.json lib/client.js lib/token-board.js lib/usage-collector.cjs tools/asar-util.cjs tools/patch-asar.cjs; do
-  curl -fsSL "$RAW_BASE/$f" -o "$TMP_DIR/$f"
+fetch_file() {
+  rel="$1"
+  dst="$TMP_DIR/$rel"
+  mkdir -p "$(dirname "$dst")"
+  curl -fsSL "$RAW_BASE/$rel" -o "$dst"
+}
+
+for f in package.json lib/manifest.cjs tools/asar-util.cjs tools/patch-asar.cjs; do
+  fetch_file "$f"
+done
+
+for rel in $(node -e "console.log(require(process.argv[1]).ALL_DEPLOY_FILES.join('\n'))" "$TMP_DIR/lib/manifest.cjs"); do
+  [ "$rel" = "manifest.cjs" ] && continue
+  fetch_file "lib/$rel"
 done
 
 node "$TMP_DIR/tools/patch-asar.cjs" "$ACTION"

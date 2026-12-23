@@ -78,13 +78,17 @@ function readFileFromAsar(asarPath, relPath) {
   }
 }
 
-function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
-  const targetNorm = relPath.replace(/\\/g, "/").replace(/^\/+/, "");
+function patchFilesInAsar(asarPath, outPath, replacementsMap) {
+  const entries = new Map();
+  for (const [rawPath, buf] of Object.entries(replacementsMap || {})) {
+    const norm = rawPath.replace(/\\/g, "/").replace(/^\/+/, "");
+    entries.set(norm, Buffer.isBuffer(buf) ? buf : Buffer.from(String(buf), "utf8"));
+  }
   const { header: origHeader, baseOffset: origBase } = readAsarHeader(asarPath);
   const nextHeader = JSON.parse(JSON.stringify(origHeader));
   const plan = [];
   let cursor = 0;
-  let replaced = false;
+  const matched = new Set();
 
   function walk(node, prefix) {
     if (!node.files) return;
@@ -96,8 +100,9 @@ function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
         continue;
       }
       if (child.unpacked || child.link) continue;
-      if (curPath === targetNorm) {
-        replaced = true;
+      if (entries.has(curPath)) {
+        const nextBuf = entries.get(curPath);
+        matched.add(curPath);
         child.size = nextBuf.length;
         child.offset = String(cursor);
         child.integrity = computeIntegrity(nextBuf);
@@ -114,7 +119,9 @@ function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
   }
 
   walk(nextHeader, "");
-  if (!replaced) throw new Error(`Target file not found in ASAR: ${relPath}`);
+  for (const key of entries.keys()) {
+    if (!matched.has(key)) throw new Error(`Target file not found in ASAR: ${key}`);
+  }
 
   const headerBuf = encodeHeader(nextHeader);
   const inFd = fs.openSync(asarPath, "r");
@@ -142,6 +149,10 @@ function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
     fs.closeSync(inFd);
     fs.closeSync(outFd);
   }
+}
+
+function patchSingleFileInAsar(asarPath, outPath, relPath, nextBuf) {
+  return patchFilesInAsar(asarPath, outPath, { [relPath]: nextBuf });
 }
 
 function createAsarFromFiles(outPath, filesMap) {
@@ -185,6 +196,7 @@ module.exports = {
   readAsarHeader,
   findEntry,
   readFileFromAsar,
+  patchFilesInAsar,
   patchSingleFileInAsar,
   createAsarFromFiles
 };

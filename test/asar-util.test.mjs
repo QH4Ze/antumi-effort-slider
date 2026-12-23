@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const asarUtil = require("../tools/asar-util.cjs");
 const patcher = require("../tools/patch-asar.cjs");
+const manifest = require("../lib/manifest.cjs");
 
 function withTempWorkspace(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "antumi-slider-test-"));
@@ -57,11 +58,18 @@ test("patch-asar supports install, idempotent reinstall, backup restore, and str
       "out/main/index.js": origMain
     });
 
+    const extDir = patcher.getExternalDir();
+    fs.mkdirSync(extDir, { recursive: true });
+    fs.writeFileSync(path.join(extDir, "client.js"), "// legacy", "utf8");
+
     const r1 = patcher.installPatch({ asarPath, waitLock: false });
     assert.equal(r1.replaced, true);
     assert.equal(fs.existsSync(`${asarPath}.bak`), true);
-    assert.equal(fs.existsSync(r1.clientPath), true);
+    assert.equal(fs.existsSync(r1.mainLoaderPath), true);
+    assert.equal(fs.existsSync(path.join(extDir, "client.js")), false);
+    assert.equal(r1.deployedFiles.length, manifest.ALL_DEPLOY_FILES.length);
     assert.equal(patcher.getStatus({ asarPath }).patched, true);
+    assert.equal(patcher.getStatus({ asarPath }).externalMainLoaderExists, true);
 
     const patchedMain1 = asarUtil.readFileFromAsar(asarPath, patcher.MAIN_ENTRY).toString("utf8");
     assert.equal(patchedMain1.split(patcher.START_MARKER).length - 1, 1);
@@ -85,5 +93,28 @@ test("patch-asar supports install, idempotent reinstall, backup restore, and str
     assert.equal(u2.method, "strip");
     assert.equal(patcher.getStatus({ asarPath }).patched, false);
     assert.equal(asarUtil.readFileFromAsar(asarPath, patcher.MAIN_ENTRY).toString("utf8").trim(), origMain.trim());
+  });
+});
+
+test("patch-asar strips legacy preload slider hook to prevent dual-mount style conflict", () => {
+  withTempWorkspace((dir) => {
+    const asarPath = path.join(dir, "app.asar");
+    const origMain = '"use strict";\nconst electron = require("electron");\n';
+    const cleanPreload = '"use strict";\nconst electron = require("electron");\n';
+    const legacyPreload = `${cleanPreload}\n${patcher.LEGACY_PRELOAD_START}\nconsole.log("legacy");\n${patcher.LEGACY_PRELOAD_END}\n`;
+    asarUtil.createAsarFromFiles(asarPath, {
+      "package.json": '{"name":"@antumi/desktop"}',
+      "out/main/index.js": origMain,
+      "out/preload/index.js": legacyPreload
+    });
+
+    assert.equal(patcher.getStatus({ asarPath }).legacyPreloadPatched, true);
+    const res = patcher.installPatch({ asarPath, waitLock: false });
+    assert.equal(res.replaced, true);
+    assert.equal(res.cleanedLegacyPreload, true);
+    assert.equal(patcher.getStatus({ asarPath }).legacyPreloadPatched, false);
+    const nextPreload = asarUtil.readFileFromAsar(asarPath, patcher.PRELOAD_ENTRY).toString("utf8");
+    assert.equal(nextPreload.includes(patcher.LEGACY_PRELOAD_START), false);
+    assert.equal(nextPreload.trim(), cleanPreload.trim());
   });
 });
