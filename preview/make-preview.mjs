@@ -263,6 +263,34 @@ const html = `<!doctype html>
     </div>
   </section>
 
+  <section class="card" style="width:min(960px,100%)">
+    <h2><span>5. 思考链转译与润色（thinking-translate）</span></h2>
+    <p class="hint">可在下方模拟「设置 → 会话」中切换关闭 / 机器翻译 / AI 翻译润色、双语对照、一键诊断、工具摘要与会话标题翻译，上方示例实时联动。</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+      <div class="demo-chat-msg">
+        <div style="font-size:11.5px;color:var(--sub);margin-bottom:6px">思考过程块（.chat-reasoning）</div>
+        <div class="chat-reasoning" data-reasoning-id="demo-thought-1">
+          <button type="button" class="chat-fold-header pill" aria-expanded="true" id="demoThoughtToggle">已思考 4 秒</button>
+          <div class="chat-reasoning-body" id="demoThoughtBody" style="margin-top:8px;padding-left:10px;border-left:2px solid var(--border)">
+            <div class="chat-reasoning-text" style="font-size:12px;color:var(--sub);white-space:pre-wrap">First, inspect the local proxy configuration and verify whether the upstream endpoint supports SSE streaming.
+
+Next, cache the translated reasoning paragraphs in SQLite so reopening the conversation stays instant without extra API calls.</div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-chat-msg" style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11.5px;color:var(--sub)">工具摘要与会话标题示例</div>
+        <div class="chat-tool-line">
+          <span class="chat-tool-description" title="Search thinking translation hooks in lib/runtime/main-loader.cjs">Search thinking translation hooks in lib/runtime/main-loader.cjs</span>
+        </div>
+        <div class="conversation-row" data-conversation-id="demo-conv-en" style="padding:6px 8px;border:1px solid var(--border);border-radius:8px">
+          <span class="task-row-title">Refactor streaming translation bridge for Electron main process</span>
+        </div>
+      </div>
+    </div>
+    <div data-att-settings-host="true"></div>
+  </section>
+
   <div class="log" id="logBox">事件日志：等待交互…（提示：点击右侧 ∞ 进入持续模式，点击左上 ⚡ 开启 Fast 粒子加速，右键滑条打开设置）</div>
 
   <script>
@@ -403,7 +431,102 @@ window.__antumiAgentHudMockRpc = {
   }
 };
 window.__antumiQuickUndoMockSend = function (text) { log("快捷撤回已发送 -> " + text); };
+window.__antumiThinkingTranslateMockBridge = (function () {
+  const st = {
+    settings: {
+      mode: "machine",
+      aiSource: "custom",
+      trigger: "on-finish",
+      layout: "bilingual",
+      translateToolSummary: true,
+      translateSessionTitle: true,
+      style: "concise",
+      hasCustomPrompt: false,
+      customPromptMask: null,
+      activeChannelId: "default",
+      channels: [{ id: "default", name: "OpenAI 兼容主力渠道", baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", hasKey: true, keyMask: "sk-••••Demo" }]
+    },
+    cacheCount: 2
+  };
+  const snap = () => JSON.parse(JSON.stringify(st));
+  const DEMO_REASONING = "首先检查本地代理配置，确认上游接口是否支持 SSE 流式输出。\\n\\n接着将转译后的思考段落缓存到 SQLite，重新打开会话时可秒级展示，无需重复请求接口。";
+  return {
+    async request(method, pathname, body) {
+      log("转译桥接 -> " + method + " " + pathname);
+      if (pathname === "/api/state") return snap();
+      if (pathname === "/api/settings") {
+        Object.assign(st.settings, body || {});
+        if (body && body.customPrompt !== undefined) {
+          st.settings.hasCustomPrompt = Boolean(body.customPrompt);
+          st.settings.customPromptMask = body.customPrompt ? "已保存预览提示词" : null;
+        }
+        return snap();
+      }
+      if (pathname === "/api/channel/save") {
+        const ch = { id: body.id || ("ch-" + Date.now().toString(36)), name: body.name, baseUrl: body.baseUrl || "", model: body.model || "", hasKey: Boolean(body.apiKey || body.id), keyMask: body.apiKey ? "sk-••••New1" : "sk-••••Demo" };
+        const idx = st.settings.channels.findIndex((c) => c.id === ch.id);
+        if (idx >= 0) st.settings.channels[idx] = ch; else st.settings.channels.push(ch);
+        st.settings.activeChannelId = ch.id;
+        return snap();
+      }
+      if (pathname === "/api/channel/delete") {
+        st.settings.channels = st.settings.channels.filter((c) => c.id !== body.id);
+        st.settings.activeChannelId = st.settings.channels[0]?.id || null;
+        return snap();
+      }
+      if (pathname === "/api/channel/clear-key") {
+        const c = st.settings.channels.find((x) => x.id === body.id);
+        if (c) { c.hasKey = false; c.keyMask = null; }
+        return snap();
+      }
+      if (pathname === "/api/channel/models") return { ok: true, models: ["gpt-4o-mini", "deepseek-chat", "claude-haiku-4-5"], message: null };
+      if (pathname === "/api/channel/test") return { ok: true, latencyMs: 142, reply: "连接检测通过。", message: null };
+      if (pathname === "/api/cache/clear") { st.cacheCount = 0; return { cacheCount: 0, state: snap() }; }
+      if (pathname === "/api/diagnose") return {
+        conversationHasReasoning: "has-text",
+        proxy: { effectiveProxy: "http://127.0.0.1:7890", source: "system", ok: true, message: "已跟随系统代理：http://127.0.0.1:7890" },
+        engine: { mode: st.settings.mode, aiSource: st.settings.aiSource, label: st.settings.mode === "machine" ? "免费机器翻译" : "AI 润色预览", ok: true, latencyMs: 128, message: "连通正常（模拟预览环境）" }
+      };
+      if (pathname === "/api/translate") {
+        st.cacheCount++;
+        return { text: DEMO_REASONING, cached: false, engine: "machine", model: null, cacheCount: st.cacheCount };
+      }
+      if (pathname === "/api/translate-batch") {
+        const results = {};
+        for (const it of (body.items || [])) {
+          results[it.key] = it.text.includes("main-loader.cjs")
+            ? "在 lib/runtime/main-loader.cjs 中搜索思考转译钩子"
+            : "重构 Electron 主进程的流式转译桥接";
+        }
+        st.cacheCount += Object.keys(results).length;
+        return { results, cacheCount: st.cacheCount };
+      }
+      return snap();
+    },
+    async translateStream(_body, onChunk) {
+      const parts = DEMO_REASONING.split(/(?<=。)/);
+      let acc = "";
+      for (const p of parts) {
+        acc += p;
+        onChunk && onChunk(p, acc);
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      st.cacheCount++;
+      return { text: DEMO_REASONING, cached: false, engine: "custom", model: st.settings.channels[0]?.model || "gpt-4o-mini", cacheCount: st.cacheCount };
+    },
+    async translateSmallModel() {
+      st.cacheCount++;
+      return { text: DEMO_REASONING, cached: false, engine: "small-model", model: "antumi-small", cacheCount: st.cacheCount };
+    }
+  };
+})();
 ${rendererBundleJs}
+document.getElementById("demoThoughtToggle")?.addEventListener("click", (e) => {
+  const body = document.getElementById("demoThoughtBody");
+  const open = body.style.display !== "none";
+  body.style.display = open ? "none" : "";
+  e.currentTarget.setAttribute("aria-expanded", String(!open));
+});
 document.getElementById("hudToggleBtn")?.addEventListener("click", () => {
   window.__antumiAgentHudOpen && window.__antumiAgentHudOpen(true);
 });

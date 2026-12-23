@@ -127,6 +127,34 @@
     </div>
   </section>
 
+  <section class="card" style="width:min(960px,100%)">
+    <h2><span>5. 思考链转译与润色（thinking-translate）</span></h2>
+    <p class="hint">可在下方模拟「设置 → 会话」中切换关闭 / 机器翻译 / AI 翻译润色、双语对照、一键诊断、工具摘要与会话标题翻译，上方示例实时联动。</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+      <div class="demo-chat-msg">
+        <div style="font-size:11.5px;color:var(--sub);margin-bottom:6px">思考过程块（.chat-reasoning）</div>
+        <div class="chat-reasoning" data-reasoning-id="demo-thought-1">
+          <button type="button" class="chat-fold-header pill" aria-expanded="true" id="demoThoughtToggle">已思考 4 秒</button>
+          <div class="chat-reasoning-body" id="demoThoughtBody" style="margin-top:8px;padding-left:10px;border-left:2px solid var(--border)">
+            <div class="chat-reasoning-text" style="font-size:12px;color:var(--sub);white-space:pre-wrap">First, inspect the local proxy configuration and verify whether the upstream endpoint supports SSE streaming.
+
+Next, cache the translated reasoning paragraphs in SQLite so reopening the conversation stays instant without extra API calls.</div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-chat-msg" style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11.5px;color:var(--sub)">工具摘要与会话标题示例</div>
+        <div class="chat-tool-line">
+          <span class="chat-tool-description" title="Search thinking translation hooks in lib/runtime/main-loader.cjs">Search thinking translation hooks in lib/runtime/main-loader.cjs</span>
+        </div>
+        <div class="conversation-row" data-conversation-id="demo-conv-en" style="padding:6px 8px;border:1px solid var(--border);border-radius:8px">
+          <span class="task-row-title">Refactor streaming translation bridge for Electron main process</span>
+        </div>
+      </div>
+    </div>
+    <div data-att-settings-host="true"></div>
+  </section>
+
   <div class="log" id="logBox">事件日志：等待交互…（提示：点击右侧 ∞ 进入持续模式，点击左上 ⚡ 开启 Fast 粒子加速，右键滑条打开设置）</div>
 
   <script>
@@ -243,7 +271,7 @@
   renderMockDom();
   </script>
   <script>
-window.__antumiAgentHudInitialData = {"version":1,"generatedAt":1798028407733,"dbExists":true,"error":null,"conversations":{"conv-demo-main":{"id":"conv-demo-main","title":"结账时重试失败的付款 · 多 Agent 协同","agent":"claude","project":"storefront","updatedAt":1798028407733},"conv-child-codex":{"id":"conv-child-codex","title":"审一遍重试的改动","agent":"codex","project":"storefront","parentId":"conv-demo-main","updatedAt":1798028167733},"conv-child-ds":{"id":"conv-child-ds","title":"补上日语确认文案","agent":"deepseek","project":"storefront","parentId":"conv-demo-main","updatedAt":1798028287733},"conv-child-ag":{"id":"conv-child-ag","title":"订单页加载动画方案","agent":"antigravity","project":"storefront","parentId":"conv-demo-main","updatedAt":1798028347733}},"agentCalls":[{"id":"call-demo-1","parentId":"conv-demo-main","conversationId":"conv-child-codex","ref":"review-retry","agent":"codex","profileName":"Codex · 代码审查员","model":"gpt-6.3-astra","effort":"high","instruction":"只读审阅 checkout/pay.ts 的幂等键与超时重试改动，检查是否存在重复扣款边界。","result":"发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","error":"","state":"completed","readOnly":true,"workspace":"shared","scope":null,"waiting":null,"attempt":1,"questions":[],"createdAt":1798027567733,"updatedAt":1798027807733,"endedAt":1798027807733,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-2","parentId":"conv-demo-main","conversationId":"conv-child-ds","ref":"i18n-ja","agent":"deepseek","profileName":"DeepSeek Harness","model":"deepseek-v4","effort":"medium","instruction":"请补上「仍在确认」的日语文案，保持与现有结算页语气一致。","result":"已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","error":"","state":"completed","readOnly":false,"workspace":"worktree","scope":["locales/ja-JP.json"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798027687733,"updatedAt":1798027867733,"endedAt":1798027867733,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-3","parentId":"conv-demo-main","conversationId":"conv-child-ag","ref":"ui-spinner","agent":"antigravity","profileName":"Antigravity · UI 架构","model":"gemini-4-neon","effort":"high","instruction":"订单页在确认扣款时能否放一个小的加载动画并防重复点击？","result":"","error":"","state":"awaiting","readOnly":false,"workspace":"shared","scope":["src/checkout/"],"waiting":{"kind":"question"},"attempt":1,"questions":[{"id":"q-demo-1","text":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","options":["允许查看订单状态（推荐）","保持加载态直至超时"],"askedAt":1798028287733,"attempt":1,"answer":null,"answeredAt":null,"open":true}],"createdAt":1798027987733,"updatedAt":1798028347733,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-4","parentId":"conv-demo-main","conversationId":"conv-child-claude","ref":"test-sandbox","agent":"claude","profileName":"Claude · 测试验证专员","model":"claude-opus-5.5","effort":"high","instruction":"在支付沙箱重跑 checkout 回归测试与并发幂等用例。","result":"","error":"","state":"running","readOnly":false,"workspace":"worktree","scope":["test/checkout/"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798027987733,"updatedAt":1798028392733,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-5","parentId":"conv-demo-main","conversationId":"conv-child-kimi","ref":"audit-log","agent":"kimi","profileName":"Kimi · 审计日志","model":"kimi-k2","effort":"medium","instruction":"补充支付重试埋点与幂等冲突告警字段。","result":"","error":"","state":"running","readOnly":false,"workspace":"worktree","scope":["src/telemetry/"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798027987733,"updatedAt":1798028387733,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-6","parentId":"conv-demo-main","conversationId":"conv-child-opencode","ref":"perf-bench","agent":"opencode","profileName":"OpenCode · 压测","model":"gpt-5.3","effort":"medium","instruction":"对 /pay/retry 接口压测 200 QPS 并汇报 P99。","result":"","error":"","state":"running","readOnly":true,"workspace":"shared","scope":null,"waiting":null,"attempt":1,"questions":[],"createdAt":1798027987733,"updatedAt":1798028395733,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"}],"discussions":[{"id":"disc-demo-1","title":"自我检测有什么问题，并进行修复","topic":"排查并发写入与备份恢复竞态","format":"roundtable","state":"done","round":2,"maxRounds":2,"chairId":"m-codex","project":"Antumi","createdAt":1798027087733,"updatedAt":1798027327733,"members":[{"id":"m-codex","position":0,"conversationId":"c-d-1","agent":"codex","model":"gpt-6.3-astra","name":"Codex · gpt-6.3-astra","role":"主持"},{"id":"m-ag","position":1,"conversationId":"c-d-2","agent":"antigravity","model":"gemini-4-neon","name":"Antigravity","role":"评审"}],"posts":[{"id":"p-1","sequence":1,"round":1,"memberId":"m-codex","kind":"opening","state":"done","mentions":[],"replyTo":null,"verdict":null,"text":"初步审查发现：暂存路径固定且卸载前未校验备份构建哈希。","error":"","createdAt":1798027087733,"updatedAt":1798027147733},{"id":"p-2","sequence":2,"round":1,"memberId":"m-ag","kind":"rebuttal","state":"done","mentions":["m-codex"],"replyTo":"p-1","verdict":"agree","text":"同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","error":"","createdAt":1798027207733,"updatedAt":1798027267733}]}],"squadCalls":[],"taskCalls":[],"deliveries":[],"messagesByConv":{"conv-demo-main":[{"sequence":1,"role":"user","agent":"claude","text":"银行卡付款第一次失败就被丢掉了，请加上重试，但绝不能扣两次款。","complete":true,"createdAt":1798027507733},{"sequence":2,"role":"assistant","agent":"claude","text":"重试已经加上，每个订单现在带一个幂等键，同时已并行委派审查、文案与测试。","complete":true,"createdAt":1798027927733}]}};
+window.__antumiAgentHudInitialData = {"version":1,"generatedAt":1798031890630,"dbExists":true,"error":null,"conversations":{"conv-demo-main":{"id":"conv-demo-main","title":"结账时重试失败的付款 · 多 Agent 协同","agent":"claude","project":"storefront","updatedAt":1798031890630},"conv-child-codex":{"id":"conv-child-codex","title":"审一遍重试的改动","agent":"codex","project":"storefront","parentId":"conv-demo-main","updatedAt":1798031650630},"conv-child-ds":{"id":"conv-child-ds","title":"补上日语确认文案","agent":"deepseek","project":"storefront","parentId":"conv-demo-main","updatedAt":1798031770630},"conv-child-ag":{"id":"conv-child-ag","title":"订单页加载动画方案","agent":"antigravity","project":"storefront","parentId":"conv-demo-main","updatedAt":1798031830630}},"agentCalls":[{"id":"call-demo-1","parentId":"conv-demo-main","conversationId":"conv-child-codex","ref":"review-retry","agent":"codex","profileName":"Codex · 代码审查员","model":"gpt-6.3-astra","effort":"high","instruction":"只读审阅 checkout/pay.ts 的幂等键与超时重试改动，检查是否存在重复扣款边界。","result":"发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","error":"","state":"completed","readOnly":true,"workspace":"shared","scope":null,"waiting":null,"attempt":1,"questions":[],"createdAt":1798031050630,"updatedAt":1798031290630,"endedAt":1798031290630,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-2","parentId":"conv-demo-main","conversationId":"conv-child-ds","ref":"i18n-ja","agent":"deepseek","profileName":"DeepSeek Harness","model":"deepseek-v4","effort":"medium","instruction":"请补上「仍在确认」的日语文案，保持与现有结算页语气一致。","result":"已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","error":"","state":"completed","readOnly":false,"workspace":"worktree","scope":["locales/ja-JP.json"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798031170630,"updatedAt":1798031350630,"endedAt":1798031350630,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-3","parentId":"conv-demo-main","conversationId":"conv-child-ag","ref":"ui-spinner","agent":"antigravity","profileName":"Antigravity · UI 架构","model":"gemini-4-neon","effort":"high","instruction":"订单页在确认扣款时能否放一个小的加载动画并防重复点击？","result":"","error":"","state":"awaiting","readOnly":false,"workspace":"shared","scope":["src/checkout/"],"waiting":{"kind":"question"},"attempt":1,"questions":[{"id":"q-demo-1","text":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","options":["允许查看订单状态（推荐）","保持加载态直至超时"],"askedAt":1798031770630,"attempt":1,"answer":null,"answeredAt":null,"open":true}],"createdAt":1798031470630,"updatedAt":1798031830630,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-4","parentId":"conv-demo-main","conversationId":"conv-child-claude","ref":"test-sandbox","agent":"claude","profileName":"Claude · 测试验证专员","model":"claude-opus-5.5","effort":"high","instruction":"在支付沙箱重跑 checkout 回归测试与并发幂等用例。","result":"","error":"","state":"running","readOnly":false,"workspace":"worktree","scope":["test/checkout/"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798031470630,"updatedAt":1798031875630,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-5","parentId":"conv-demo-main","conversationId":"conv-child-kimi","ref":"audit-log","agent":"kimi","profileName":"Kimi · 审计日志","model":"kimi-k2","effort":"medium","instruction":"补充支付重试埋点与幂等冲突告警字段。","result":"","error":"","state":"running","readOnly":false,"workspace":"worktree","scope":["src/telemetry/"],"waiting":null,"attempt":1,"questions":[],"createdAt":1798031470630,"updatedAt":1798031870630,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"},{"id":"call-demo-6","parentId":"conv-demo-main","conversationId":"conv-child-opencode","ref":"perf-bench","agent":"opencode","profileName":"OpenCode · 压测","model":"gpt-5.3","effort":"medium","instruction":"对 /pay/retry 接口压测 200 QPS 并汇报 P99。","result":"","error":"","state":"running","readOnly":true,"workspace":"shared","scope":null,"waiting":null,"attempt":1,"questions":[],"createdAt":1798031470630,"updatedAt":1798031878630,"endedAt":null,"project":"storefront","parentTitle":"结账时重试失败的付款 · 多 Agent 协同","parentAgent":"claude"}],"discussions":[{"id":"disc-demo-1","title":"自我检测有什么问题，并进行修复","topic":"排查并发写入与备份恢复竞态","format":"roundtable","state":"done","round":2,"maxRounds":2,"chairId":"m-codex","project":"Antumi","createdAt":1798030570630,"updatedAt":1798030810630,"members":[{"id":"m-codex","position":0,"conversationId":"c-d-1","agent":"codex","model":"gpt-6.3-astra","name":"Codex · gpt-6.3-astra","role":"主持"},{"id":"m-ag","position":1,"conversationId":"c-d-2","agent":"antigravity","model":"gemini-4-neon","name":"Antigravity","role":"评审"}],"posts":[{"id":"p-1","sequence":1,"round":1,"memberId":"m-codex","kind":"opening","state":"done","mentions":[],"replyTo":null,"verdict":null,"text":"初步审查发现：暂存路径固定且卸载前未校验备份构建哈希。","error":"","createdAt":1798030570630,"updatedAt":1798030630630},{"id":"p-2","sequence":2,"round":1,"memberId":"m-ag","kind":"rebuttal","state":"done","mentions":["m-codex"],"replyTo":"p-1","verdict":"agree","text":"同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","error":"","createdAt":1798030690630,"updatedAt":1798030750630}]}],"squadCalls":[],"taskCalls":[],"deliveries":[],"messagesByConv":{"conv-demo-main":[{"sequence":1,"role":"user","agent":"claude","text":"银行卡付款第一次失败就被丢掉了，请加上重试，但绝不能扣两次款。","complete":true,"createdAt":1798030990630},{"sequence":2,"role":"assistant","agent":"claude","text":"重试已经加上，每个订单现在带一个幂等键，同时已并行委派审查、文案与测试。","complete":true,"createdAt":1798031410630}]}};
 window.__antumiAgentHudMockNavigate = function (target) { log("HUD 跳转目标 -> " + JSON.stringify(target)); };
 window.__antumiAgentHudMockRpc = {
   on: function () { return function () {}; },
@@ -267,6 +295,95 @@ window.__antumiAgentHudMockRpc = {
   }
 };
 window.__antumiQuickUndoMockSend = function (text) { log("快捷撤回已发送 -> " + text); };
+window.__antumiThinkingTranslateMockBridge = (function () {
+  const st = {
+    settings: {
+      mode: "machine",
+      aiSource: "custom",
+      trigger: "on-finish",
+      layout: "bilingual",
+      translateToolSummary: true,
+      translateSessionTitle: true,
+      style: "concise",
+      hasCustomPrompt: false,
+      customPromptMask: null,
+      activeChannelId: "default",
+      channels: [{ id: "default", name: "OpenAI 兼容主力渠道", baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", hasKey: true, keyMask: "sk-••••Demo" }]
+    },
+    cacheCount: 2
+  };
+  const snap = () => JSON.parse(JSON.stringify(st));
+  const DEMO_REASONING = "首先检查本地代理配置，确认上游接口是否支持 SSE 流式输出。\n\n接着将转译后的思考段落缓存到 SQLite，重新打开会话时可秒级展示，无需重复请求接口。";
+  return {
+    async request(method, pathname, body) {
+      log("转译桥接 -> " + method + " " + pathname);
+      if (pathname === "/api/state") return snap();
+      if (pathname === "/api/settings") {
+        Object.assign(st.settings, body || {});
+        if (body && body.customPrompt !== undefined) {
+          st.settings.hasCustomPrompt = Boolean(body.customPrompt);
+          st.settings.customPromptMask = body.customPrompt ? "已保存预览提示词" : null;
+        }
+        return snap();
+      }
+      if (pathname === "/api/channel/save") {
+        const ch = { id: body.id || ("ch-" + Date.now().toString(36)), name: body.name, baseUrl: body.baseUrl || "", model: body.model || "", hasKey: Boolean(body.apiKey || body.id), keyMask: body.apiKey ? "sk-••••New1" : "sk-••••Demo" };
+        const idx = st.settings.channels.findIndex((c) => c.id === ch.id);
+        if (idx >= 0) st.settings.channels[idx] = ch; else st.settings.channels.push(ch);
+        st.settings.activeChannelId = ch.id;
+        return snap();
+      }
+      if (pathname === "/api/channel/delete") {
+        st.settings.channels = st.settings.channels.filter((c) => c.id !== body.id);
+        st.settings.activeChannelId = st.settings.channels[0]?.id || null;
+        return snap();
+      }
+      if (pathname === "/api/channel/clear-key") {
+        const c = st.settings.channels.find((x) => x.id === body.id);
+        if (c) { c.hasKey = false; c.keyMask = null; }
+        return snap();
+      }
+      if (pathname === "/api/channel/models") return { ok: true, models: ["gpt-4o-mini", "deepseek-chat", "claude-haiku-4-5"], message: null };
+      if (pathname === "/api/channel/test") return { ok: true, latencyMs: 142, reply: "连接检测通过。", message: null };
+      if (pathname === "/api/cache/clear") { st.cacheCount = 0; return { cacheCount: 0, state: snap() }; }
+      if (pathname === "/api/diagnose") return {
+        conversationHasReasoning: "has-text",
+        proxy: { effectiveProxy: "http://127.0.0.1:7890", source: "system", ok: true, message: "已跟随系统代理：http://127.0.0.1:7890" },
+        engine: { mode: st.settings.mode, aiSource: st.settings.aiSource, label: st.settings.mode === "machine" ? "免费机器翻译" : "AI 润色预览", ok: true, latencyMs: 128, message: "连通正常（模拟预览环境）" }
+      };
+      if (pathname === "/api/translate") {
+        st.cacheCount++;
+        return { text: DEMO_REASONING, cached: false, engine: "machine", model: null, cacheCount: st.cacheCount };
+      }
+      if (pathname === "/api/translate-batch") {
+        const results = {};
+        for (const it of (body.items || [])) {
+          results[it.key] = it.text.includes("main-loader.cjs")
+            ? "在 lib/runtime/main-loader.cjs 中搜索思考转译钩子"
+            : "重构 Electron 主进程的流式转译桥接";
+        }
+        st.cacheCount += Object.keys(results).length;
+        return { results, cacheCount: st.cacheCount };
+      }
+      return snap();
+    },
+    async translateStream(_body, onChunk) {
+      const parts = DEMO_REASONING.split(/(?<=。)/);
+      let acc = "";
+      for (const p of parts) {
+        acc += p;
+        onChunk && onChunk(p, acc);
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      st.cacheCount++;
+      return { text: DEMO_REASONING, cached: false, engine: "custom", model: st.settings.channels[0]?.model || "gpt-4o-mini", cacheCount: st.cacheCount };
+    },
+    async translateSmallModel() {
+      st.cacheCount++;
+      return { text: DEMO_REASONING, cached: false, engine: "small-model", model: "antumi-small", cacheCount: st.cacheCount };
+    }
+  };
+})();
 (function (root) {
   "use strict";
 
@@ -5946,6 +6063,2616 @@ button[${BTN_ATTR}="true"]:disabled{opacity:.55;cursor:default}
   scheduleScan(120);
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
+;
+(function (root) {
+  "use strict";
+
+  const DEFAULT_CHANNEL_ID = "default";
+  const DEFAULT_CHANNEL = {
+    id: DEFAULT_CHANNEL_ID,
+    name: "OpenAI 兼容主力渠道",
+    baseUrl: "",
+    model: ""
+  };
+  const VALID_MODES = ["off", "machine", "ai"];
+  const VALID_AI_SOURCES = ["small-model", "custom"];
+  const VALID_TRIGGERS = ["on-finish", "on-expand"];
+  const VALID_LAYOUTS = ["immersive", "bilingual"];
+  const VALID_STYLES = ["engineering", "concise", "custom"];
+  const VALID_LANGUAGES = ["zh-CN", "zh-TW", "en", "ja", "ko"];
+  const LANGUAGE_NAMES = {
+    "zh-CN": "简体中文",
+    "zh-TW": "繁体中文",
+    en: "English",
+    ja: "日本語",
+    ko: "한국어"
+  };
+
+  const PLACEHOLDER_PREFIX = "⟪T";
+  const PLACEHOLDER_SUFFIX = "⟫";
+  const PROTECT_PATTERNS = [
+    /`[^`\n]+`/g,
+    /https?:\/\/[^\s)>,;]+/g,
+    /\b(?:exit(?:\s+code)?|status)\s*[:=]?\s*-?\d+\b/gi,
+    /[A-Za-z]:\\(?:[^\\/:*?"<>|\s]+\\)*[^\\/:*?"<>|\s]+(?::\d+(?:-\d+)?)?/g,
+    /(?<![\w./-])(?:~|\.{1,2})?\/(?:[\w.@-]+\/)*[\w.@-]+(?:#L\d+(?:-L?\d+)?|:\d+(?:-\d+)?)?/g,
+    /\b(?:[\w.-]+\/)+[\w.-]+(?:#L\d+(?:-L?\d+)?|:\d+(?:-\d+)?)?\b/g,
+    /\b[\w.-]+\.(?:ts|tsx|js|jsx|mjs|cjs|json|md|css|scss|html|yml|yaml|toml|py|rs|go|java|kt|c|cpp|h|hpp|sh|bash|zsh|ps1|sql|txt|lock|xml|svg|png|jpg|jpeg|webp|vue|svelte|env)\b(?:#L\d+(?:-L?\d+)?|:\d+(?:-\d+)?)?/gi,
+    /\blines?\s+\d+(?:\s*[-–]\s*\d+)?\b/gi,
+    /\bL\d+(?:-L?\d+)?\b/g,
+    /(?:^|(?<=\s))--?[a-zA-Z][a-zA-Z0-9_-]*(?:=[^\s]+)?/g,
+    /\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?Z?)?\b/g,
+    /\b\d{2}:\d{2}:\d{2}\b/g
+  ];
+  const PURE_TIMESTAMP_RE = /^[\s[\]()·:-]*(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}(?:[T\s]\d{1,2}:\d{2}(?::\d{2})?)?|\d{1,2}:\d{2}(?::\d{2})?)[\s[\]()·:-]*$/;
+  const PURE_PATH_RE = /^(?:[A-Za-z]:\\|~?\/|\.{1,2}\/)[^\s]+$/;
+  const PURE_FILE_RE = /^[\w.-]+\.[a-zA-Z0-9]{1,8}$/;
+
+  function normalizeLanguage(to) {
+    return VALID_LANGUAGES.includes(to) ? to : "zh-CN";
+  }
+
+  function readAntumiTranslateTo() {
+    try {
+      const raw = typeof localStorage !== "undefined" ? localStorage.getItem("antumi.preferences") : null;
+      if (!raw) return "zh-CN";
+      const parsed = JSON.parse(raw);
+      return normalizeLanguage(parsed && parsed.translateTo);
+    } catch {
+      return "zh-CN";
+    }
+  }
+
+  function countScripts(text) {
+    const prose = String(text || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`[^`]*`/g, " ")
+      .replace(/⟪T\d+⟫/g, " ")
+      .replace(/https?:\/\/\S+/g, " ")
+      .replace(/[A-Za-z]:\\[\w.\\/-]+/g, " ")
+      .replace(/(?:~|\.{1,2})?\/[\w./-]+/g, " ");
+    return {
+      han: (prose.match(/\p{Script=Han}/gu) || []).length,
+      kana: (prose.match(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length,
+      hangul: (prose.match(/\p{Script=Hangul}/gu) || []).length,
+      latin: (prose.match(/[A-Za-z]{2,}/g) || []).length
+    };
+  }
+
+  function needsThinkingTranslation(text, to, minUnits = 4) {
+    const lang = normalizeLanguage(to);
+    const { han, kana, hangul, latin } = countScripts(text);
+    const total = han + kana + hangul + latin;
+    if (total < minUnits) return false;
+    switch (lang) {
+      case "zh-CN":
+      case "zh-TW":
+        return (han - kana) / total < 0.5 || kana / total > 0.1;
+      case "ja":
+        return kana / total < 0.05;
+      case "ko":
+        return hangul / total < 0.3;
+      case "en":
+        return latin / total < 0.6;
+      default:
+        return false;
+    }
+  }
+
+  function protectToolSummary(text) {
+    const tokens = [];
+    let masked = String(text || "");
+    for (const pattern of PROTECT_PATTERNS) {
+      masked = masked.replace(pattern, (match) => {
+        if (match.includes(PLACEHOLDER_PREFIX)) return match;
+        const id = tokens.length;
+        tokens.push(match);
+        return `${PLACEHOLDER_PREFIX}${id}${PLACEHOLDER_SUFFIX}`;
+      });
+    }
+    const residual = masked.replace(/⟪T\d+⟫/g, " ").trim();
+    const words = residual.match(/[A-Za-z]{2,}/g) || [];
+    return { masked, tokens, translatable: words.length >= 2 };
+  }
+
+  function restoreProtected(translated, tokens, original) {
+    const src = String(original || "");
+    const dst = String(translated || "");
+    if (!tokens || tokens.length === 0) return dst.trim() || src;
+    for (let i = 0; i < tokens.length; i++) {
+      if (!dst.includes(`${PLACEHOLDER_PREFIX}${i}${PLACEHOLDER_SUFFIX}`)) return src;
+    }
+    let output = dst;
+    for (let i = 0; i < tokens.length; i++) {
+      output = output.split(`${PLACEHOLDER_PREFIX}${i}${PLACEHOLDER_SUFFIX}`).join(tokens[i] || "");
+    }
+    if (/⟪T\d+⟫/.test(output)) return src;
+    return output.trim() || src;
+  }
+
+  function shouldSkipSessionTitle(title, to) {
+    const trimmed = String(title || "").trim();
+    if (!trimmed) return true;
+    if (PURE_TIMESTAMP_RE.test(trimmed) || PURE_PATH_RE.test(trimmed) || PURE_FILE_RE.test(trimmed)) return true;
+    const protectedTitle = protectToolSummary(trimmed);
+    const residual = protectedTitle.masked.replace(/⟪T\d+⟫/g, " ").trim();
+    if (!residual) return true;
+    return !needsThinkingTranslation(residual, to, 2);
+  }
+
+  function alignBilingualParagraphs(source, translated) {
+    const src = String(source || "").split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean);
+    const dst = String(translated || "").split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean);
+    if (src.length === 0 || dst.length === 0) {
+      return [{ source: String(source || "").trim(), translated: String(translated || "").trim() }];
+    }
+    if (src.length === dst.length) {
+      return src.map((part, idx) => ({ source: part, translated: dst[idx] || "" }));
+    }
+    return [{ source: String(source || "").trim(), translated: String(translated || "").trim() }];
+  }
+
+  function maskSecretKey(raw) {
+    const key = String(raw || "").trim();
+    if (key.length <= 8) return "••••";
+    const prefixMatch = /^[a-zA-Z0-9]{1,4}-/.exec(key);
+    const prefix = prefixMatch ? prefixMatch[0] : key.slice(0, 3);
+    return `${prefix}••••${key.slice(-4)}`;
+  }
+
+  function maskCustomPrompt(raw) {
+    const compact = String(raw || "").replace(/\s+/g, " ").trim();
+    const chars = [...compact];
+    if (chars.length <= 12) return `${chars.length} 字`;
+    return `${chars.slice(0, 6).join("")}••••${chars.slice(-4).join("")}`;
+  }
+
+  function hashText(str) {
+    const s = String(str || "");
+    let h1 = 0x811c9dc5;
+    let h2 = 0x1000193;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+    }
+    return `${h1.toString(36)}_${h2.toString(36)}_${s.length}`;
+  }
+
+  function thinkingSettingsSignature(settings, to) {
+    const lang = normalizeLanguage(to);
+    if (!settings) return `none|${lang}`;
+    const channels = Array.isArray(settings.channels) ? settings.channels : [];
+    const ch = channels.find((item) => item.id === settings.activeChannelId) || channels[0];
+    return [
+      settings.mode || "off",
+      settings.aiSource || "small-model",
+      settings.style || "concise",
+      settings.customPromptMask || "",
+      ch ? ch.id : "",
+      ch ? ch.baseUrl : "",
+      ch ? ch.model : "",
+      lang
+    ].join("|");
+  }
+
+  function shouldAutoTranslateReasoning(params) {
+    if (!params || params.mode === "off" || params.streaming || params.hasEntry || !params.needsTranslate) return false;
+    if (params.open) return true;
+    if (params.trigger === "on-finish" && (params.wasStreaming || params.isLatest)) return true;
+    return false;
+  }
+
+  function sanitizeProxyErrorMessage(text) {
+    return String(text || "").replace(/([a-z][a-z0-9+.-]*:\/\/)([^\s/]*@)/gi, "$1***@");
+  }
+
+  function trimTrailingSlashes(url) {
+    return String(url || "").trim().replace(/\/+$/, "");
+  }
+
+  const api = {
+    DEFAULT_CHANNEL_ID,
+    DEFAULT_CHANNEL,
+    VALID_MODES,
+    VALID_AI_SOURCES,
+    VALID_TRIGGERS,
+    VALID_LAYOUTS,
+    VALID_STYLES,
+    VALID_LANGUAGES,
+    LANGUAGE_NAMES,
+    normalizeLanguage,
+    readAntumiTranslateTo,
+    needsThinkingTranslation,
+    protectToolSummary,
+    restoreProtected,
+    shouldSkipSessionTitle,
+    alignBilingualParagraphs,
+    maskSecretKey,
+    maskCustomPrompt,
+    hashText,
+    thinkingSettingsSignature,
+    shouldAutoTranslateReasoning,
+    sanitizeProxyErrorMessage,
+    trimTrailingSlashes
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) {
+    root.__antumiThinkingTranslate = root.__antumiThinkingTranslate || {};
+    root.__antumiThinkingTranslate.core = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+;
+(function (root) {
+  "use strict";
+
+  const STYLE_ID = "antumi-thinking-translate-style";
+
+  const CSS_TEXT = `
+[data-att-hidden="true"] {
+  display: none !important;
+}
+
+.att-reasoning-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--text-3, var(--sub, #94a3b8));
+}
+
+.att-reasoning-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.att-reasoning-action {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--text-muted, var(--sub, #94a3b8));
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.att-reasoning-action:hover {
+  color: var(--text, #eef2f7);
+  text-decoration: underline;
+}
+
+.att-reasoning-error {
+  color: var(--danger, #f87171);
+}
+
+.att-reasoning-view {
+  max-height: 240px;
+  overflow: auto;
+  color: var(--text-muted, var(--text, #cbd5e1));
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.att-reasoning-bilingual {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.att-reasoning-bilingual-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.att-reasoning-bilingual-pair + .att-reasoning-bilingual-pair {
+  padding-top: 8px;
+  border-top: 1px dashed var(--border, rgba(148, 163, 184, 0.25));
+}
+
+.att-reasoning-bilingual-source {
+  color: var(--text-3, var(--sub, #94a3b8));
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.att-reasoning-bilingual-target {
+  color: var(--text-muted, var(--text, #e2e8f0));
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.att-settings-section {
+  margin-top: 28px;
+}
+
+.att-settings-section .settings-subsection-title {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted, var(--sub, #94a3b8));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.att-settings-badge {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fill, rgba(148, 163, 184, 0.12));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  color: var(--text-3, var(--sub, #94a3b8));
+}
+
+.att-settings-card {
+  padding: 4px 24px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg, #101218) 55%, var(--surface, var(--panel, #181b23)));
+}
+
+.att-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.14));
+}
+
+.att-settings-row:last-child {
+  border-bottom: 0;
+}
+
+.att-settings-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.att-settings-row-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text, #eef2f7);
+}
+
+.att-settings-row-desc {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted, var(--sub, #94a3b8));
+}
+
+.att-settings-row-ctrl {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.att-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-2, var(--border, rgba(148, 163, 184, 0.22)));
+  background: var(--fill, rgba(148, 163, 184, 0.08));
+  gap: 2px;
+}
+
+.att-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, var(--sub, #94a3b8));
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: calc(var(--radius-sm, 8px) - 2px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.att-seg button:hover {
+  color: var(--text, #eef2f7);
+}
+
+.att-seg button[aria-checked="true"] {
+  background: var(--surface, var(--panel, #1e2430));
+  color: var(--text, #eef2f7);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.att-route-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  font-size: 11px;
+  color: var(--text-muted, var(--sub, #94a3b8));
+}
+
+.att-route-badge[data-missing="true"] {
+  color: var(--warning, #f59e0b);
+  border-color: color-mix(in srgb, var(--warning, #f59e0b) 40%, var(--border, rgba(148, 163, 184, 0.2)));
+}
+
+.att-info-box {
+  margin: 12px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  border-radius: var(--radius, 10px);
+  background: var(--fill, rgba(148, 163, 184, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.att-info-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted, var(--sub, #94a3b8));
+}
+
+.att-info-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.att-warning-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--warning, #f59e0b);
+}
+
+.att-diagnose-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+  font-size: 12px;
+}
+
+.att-diagnose-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-muted, var(--sub, #94a3b8));
+}
+
+.att-diagnose-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--status-done, #22c55e);
+}
+
+.att-diagnose-dot[data-ok="false"] {
+  background: var(--danger, #f87171);
+}
+
+.att-status-toggle {
+  min-width: 74px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-2, var(--border, rgba(148, 163, 184, 0.22)));
+  background: var(--fill, rgba(148, 163, 184, 0.08));
+  color: var(--text-muted, var(--sub, #94a3b8));
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.att-status-toggle:hover {
+  background: var(--fill-2, rgba(148, 163, 184, 0.14));
+  color: var(--text, #eef2f7);
+}
+
+.att-status-toggle[data-active="true"] {
+  border-color: color-mix(in srgb, var(--accent, #6366f1) 55%, var(--border, rgba(148, 163, 184, 0.22)));
+  background: var(--accent-bg, rgba(99, 102, 241, 0.16));
+  color: var(--accent, #818cf8);
+  font-weight: 500;
+}
+
+.att-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-2, var(--border, rgba(148, 163, 184, 0.22)));
+  background: var(--fill, rgba(148, 163, 184, 0.08));
+  color: var(--text, #eef2f7);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.att-btn:hover:not(:disabled) {
+  background: var(--fill-2, rgba(148, 163, 184, 0.16));
+}
+
+.att-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.att-btn.is-primary {
+  border-color: color-mix(in srgb, var(--accent, #6366f1) 65%, transparent);
+  background: var(--accent, #6366f1);
+  color: #ffffff;
+}
+
+.att-btn.is-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.att-btn.is-sm {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.att-prompt-editor {
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.att-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted, var(--sub, #94a3b8));
+}
+
+.att-prompt-textarea {
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-2, var(--border, rgba(148, 163, 184, 0.24)));
+  background: var(--surface, var(--panel, #181b23));
+  color: var(--text, #eef2f7);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.att-channel-section {
+  padding: 14px 0;
+  border-top: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.att-channel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.att-channel-title {
+  font-weight: 500;
+  color: var(--text, #eef2f7);
+}
+
+.att-channel-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.att-channel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-2, var(--border, rgba(148, 163, 184, 0.22)));
+  background: var(--fill, rgba(148, 163, 184, 0.08));
+  color: var(--text-muted, var(--sub, #94a3b8));
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.att-channel-pill:hover {
+  background: var(--fill-2, rgba(148, 163, 184, 0.16));
+  color: var(--text, #eef2f7);
+}
+
+.att-channel-pill[data-active="true"] {
+  border-color: color-mix(in srgb, var(--info, #38bdf8) 60%, var(--border, rgba(148, 163, 184, 0.22)));
+  background: color-mix(in srgb, var(--info, #38bdf8) 14%, transparent);
+  color: var(--text, #eef2f7);
+  font-weight: 500;
+}
+
+.att-channel-pill-select {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.att-channel-pill-remove {
+  border: 0;
+  background: transparent;
+  color: var(--text-3, var(--sub, #94a3b8));
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.att-channel-pill-remove:hover {
+  color: var(--danger, #f87171);
+}
+
+.att-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+@media (max-width: 720px) {
+  .att-channel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.att-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.att-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+}
+
+.att-field-label {
+  font-size: 12px;
+  color: var(--text-muted, var(--sub, #94a3b8));
+}
+
+.att-key-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-3, var(--sub, #94a3b8));
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
+
+.att-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-2, var(--border, rgba(148, 163, 184, 0.24)));
+  background: var(--surface, var(--panel, #181b23));
+  color: var(--text, #eef2f7);
+  font: inherit;
+  font-size: 12.5px;
+  min-width: 0;
+}
+
+.att-input.is-mono {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
+
+.att-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.att-inline-row .att-input {
+  flex: 1;
+}
+
+.att-model-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 104px;
+  overflow: auto;
+  padding-top: 2px;
+}
+
+.att-model-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2, var(--border, rgba(148, 163, 184, 0.22)));
+  background: var(--fill, rgba(148, 163, 184, 0.08));
+  color: var(--text-muted, var(--sub, #94a3b8));
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.att-model-chip:hover,
+.att-model-chip[data-active="true"] {
+  border-color: color-mix(in srgb, var(--accent, #6366f1) 55%, var(--border, rgba(148, 163, 184, 0.22)));
+  color: var(--text, #eef2f7);
+  background: var(--accent-bg, rgba(99, 102, 241, 0.16));
+}
+
+.att-channel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.att-cache-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--fill, rgba(148, 163, 184, 0.08));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  font-size: 12px;
+  color: var(--text-muted, var(--sub, #94a3b8));
+  font-variant-numeric: tabular-nums;
+}
+
+.att-feedback {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--status-done, #22c55e);
+}
+
+.att-feedback[data-error="true"] {
+  color: var(--danger, #f87171);
+}
+
+.att-privacy-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3, var(--sub, #94a3b8));
+}
+`;
+
+  function ensureStyle() {
+    if (typeof document === "undefined") return;
+    let el = document.getElementById(STYLE_ID);
+    if (!el) {
+      el = document.createElement("style");
+      el.id = STYLE_ID;
+      el.textContent = CSS_TEXT;
+      (document.head || document.documentElement).appendChild(el);
+    }
+  }
+
+  function removeStyle() {
+    if (typeof document === "undefined") return;
+    document.getElementById(STYLE_ID)?.remove();
+  }
+
+  const api = { STYLE_ID, CSS_TEXT, ensureStyle, removeStyle };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) {
+    root.__antumiThinkingTranslate = root.__antumiThinkingTranslate || {};
+    root.__antumiThinkingTranslate.styles = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+;
+(function (root) {
+  "use strict";
+
+  const isNode = typeof module !== "undefined" && !!module.exports && typeof require === "function";
+  const core = isNode ? require("./core.js") : root.__antumiThinkingTranslate.core;
+  const TOKEN_HEADER = "X-Antumi-Translate-Token";
+
+  const ACTION_HTTP = {
+    getState: ["GET", "/api/state"],
+    updateSettings: ["POST", "/api/settings"],
+    saveChannel: ["POST", "/api/channel/save"],
+    deleteChannel: ["POST", "/api/channel/delete"],
+    clearChannelKey: ["POST", "/api/channel/clear-key"],
+    fetchModels: ["POST", "/api/channel/models"],
+    testChannel: ["POST", "/api/channel/test"],
+    clearCache: ["POST", "/api/cache/clear"],
+    cacheLookup: ["POST", "/api/cache/lookup"],
+    cacheStore: ["POST", "/api/cache/store"],
+    translate: ["POST", "/api/translate"],
+    translateBatch: ["POST", "/api/translate-batch"],
+    diagnose: ["POST", "/api/diagnose"]
+  };
+
+  function isRpcClient(v) {
+    return !!(v && typeof v === "object" && typeof v.call === "function" && typeof v.on === "function");
+  }
+
+  function findAntumiRpc() {
+    if (root.__antumiAgentHud?.rpcBridge && typeof root.__antumiAgentHud.rpcBridge.findAntumiRpc === "function") {
+      const shared = root.__antumiAgentHud.rpcBridge.findAntumiRpc();
+      if (shared && shared !== root.__antumiAgentHudMockRpc) return shared;
+    }
+    if (typeof document === "undefined") return null;
+    const rootEl = document.getElementById("root") || document.body;
+    if (!rootEl) return null;
+    let startFiber = null;
+    for (const k of Object.keys(rootEl)) {
+      if (k.startsWith("__reactContainer$") || k.startsWith("__reactFiber$")) { startFiber = rootEl[k]; break; }
+    }
+    if (!startFiber && rootEl.firstElementChild) {
+      for (const k of Object.keys(rootEl.firstElementChild)) {
+        if (k.startsWith("__reactFiber$")) { startFiber = rootEl.firstElementChild[k]; break; }
+      }
+    }
+    if (!startFiber) return null;
+    const stack = [startFiber];
+    let visited = 0;
+    while (stack.length && visited < 2500) {
+      const f = stack.pop();
+      if (!f) continue;
+      visited++;
+      if (f.memoizedProps && typeof f.memoizedProps === "object") {
+        if (isRpcClient(f.memoizedProps.rpc)) return f.memoizedProps.rpc;
+        if (isRpcClient(f.memoizedProps.value)) return f.memoizedProps.value;
+      }
+      let h = f.memoizedState;
+      let hc = 0;
+      while (h && hc < 30) {
+        hc++;
+        const ms = h.memoizedState;
+        if (isRpcClient(ms)) return ms;
+        if (ms && typeof ms === "object") {
+          if (isRpcClient(ms.value)) return ms.value;
+          if (isRpcClient(ms.rpc)) return ms.rpc;
+          if (isRpcClient(ms.current)) return ms.current;
+        }
+        h = h.next;
+      }
+      if (f.sibling) stack.push(f.sibling);
+      if (f.child) stack.push(f.child);
+    }
+    return null;
+  }
+
+  function hasNativeThinkingTranslate() {
+    if (root.__antumiThinkingTranslateMockBridge) return false;
+    const rpc = findAntumiRpc();
+    if (rpc && Array.isArray(rpc.features) && rpc.features.includes("thinking-translate")) return true;
+    if (typeof document !== "undefined" && document.querySelector(".thinking-info-box")) return true;
+    return false;
+  }
+
+  function findActiveConversationId() {
+    if (typeof document === "undefined") return null;
+    const view = document.querySelector(".chat-view[data-conversation-id]");
+    if (view) return view.getAttribute("data-conversation-id");
+    const current = document.querySelector('.conversation-row[data-conversation-id][aria-current="true"]');
+    if (current) return current.getAttribute("data-conversation-id");
+    const anyRow = document.querySelector(".conversation-row[data-conversation-id]");
+    return anyRow ? anyRow.getAttribute("data-conversation-id") : null;
+  }
+
+  function getReactFiber(el) {
+    if (!el) return null;
+    for (const k of Object.keys(el)) {
+      if (k.startsWith("__reactFiber$") || k.startsWith("__reactInternalInstance$")) return el[k];
+    }
+    return null;
+  }
+
+  function extractReasoningInfo(reasoningEl) {
+    let fiber = getReactFiber(reasoningEl);
+    for (let i = 0; i < 8 && fiber; i++, fiber = fiber.return) {
+      const p = fiber.memoizedProps;
+      if (p && p.item && p.item.kind === "reasoning" && typeof p.item.text === "string") {
+        return {
+          text: p.item.text,
+          streaming: Boolean(p.item.streaming),
+          conversationId: typeof p.conversationId === "string" ? p.conversationId : null,
+          itemId: p.item.id || p.item.key || null
+        };
+      }
+    }
+    const body = reasoningEl?.querySelector(".chat-reasoning-body");
+    const textEl = reasoningEl?.querySelector(".chat-reasoning-text");
+    const header = reasoningEl?.querySelector(".chat-fold-header");
+    const text = reasoningEl?.dataset?.attSourceText || textEl?.textContent || "";
+    const streaming = Boolean(body?.hasAttribute("data-streaming") || header?.querySelector(".chat-sheen"));
+    return {
+      text,
+      streaming,
+      conversationId: reasoningEl?.closest?.(".chat-view[data-conversation-id]")?.getAttribute("data-conversation-id") || null,
+      itemId: reasoningEl?.getAttribute("data-reasoning-id") || null
+    };
+  }
+
+  function detectConversationReasoningState() {
+    if (typeof document === "undefined") return "no-conversation";
+    const view = document.querySelector(".chat-view[data-conversation-id]");
+    if (!view) return "no-conversation";
+    const nodes = view.querySelectorAll(".chat-reasoning");
+    for (const node of nodes) {
+      const info = extractReasoningInfo(node);
+      if (info.text && info.text.trim().length > 0) return "has-text";
+    }
+    return "no-text";
+  }
+
+  function detectSmallModelStatus() {
+    if (root.__antumiThinkingTranslateMockBridge) {
+      return { ok: true, label: "Antumi 小模型（模拟）", message: "预览环境模拟小模型就绪" };
+    }
+    const rpc = findAntumiRpc();
+    if (!rpc) return { ok: false, label: "Antumi 小模型", message: "未连接到 Antumi RPC" };
+    const features = Array.isArray(rpc.features) ? rpc.features : [];
+    if (features.length > 0 && !features.includes("translate")) {
+      return { ok: false, label: "Antumi 小模型", message: "当前 Antumi Core 版本不支持内置翻译 RPC" };
+    }
+    const convId = findActiveConversationId();
+    if (!convId) {
+      return { ok: true, label: "Antumi 小模型（自动跟随当前会话）", message: "内置翻译 RPC 就绪（打开任意会话后即可调用其小模型）" };
+    }
+    return { ok: true, label: "Antumi 小模型（自动跟随当前会话）", message: "内置翻译 RPC 就绪，将复用当前会话 Agent 小模型" };
+  }
+
+  function normalizeBridgeCfg(cfg) {
+    if (!cfg || typeof cfg !== "object") return null;
+    const baseUrl = cfg.baseUrl ? String(cfg.baseUrl).replace(/\/+$/, "") : "";
+    const wsUrl = cfg.wsUrl
+      ? String(cfg.wsUrl).replace(/\/+$/, "")
+      : (baseUrl ? baseUrl.replace(/^http/i, "ws") : "");
+    if (!wsUrl && !baseUrl) return null;
+    return { baseUrl, wsUrl, token: String(cfg.token || "") };
+  }
+
+  function createClient() {
+    let bridgeConfig = normalizeBridgeCfg(root.__antumiThinkingTranslateBridge);
+    let ws = null;
+    let wsKey = "";
+    let wsConnectPromise = null;
+    let reqSeq = 0;
+    const pendingWs = new Map();
+
+    function closeWs(reason) {
+      if (ws) {
+        try { ws.close(); } catch {}
+        ws = null;
+      }
+      wsConnectPromise = null;
+      for (const [id, entry] of pendingWs.entries()) {
+        pendingWs.delete(id);
+        entry.reject(new Error(reason || "本地转译桥接连接已断开"));
+      }
+    }
+
+    function setBridgeConfig(cfg) {
+      const next = normalizeBridgeCfg(cfg);
+      const nextKey = next ? `${next.wsUrl}|${next.token}` : "";
+      if (nextKey !== wsKey) closeWs("桥接地址已更新");
+      bridgeConfig = next;
+    }
+
+    function currentCfg() {
+      return bridgeConfig || normalizeBridgeCfg(root.__antumiThinkingTranslateBridge);
+    }
+
+    function getMock() {
+      return root.__antumiThinkingTranslateMockBridge || null;
+    }
+
+    function ensureWs(cfg) {
+      if (typeof WebSocket !== "function" || !cfg?.wsUrl) return Promise.resolve(null);
+      const key = `${cfg.wsUrl}|${cfg.token}`;
+      if (ws && wsKey === key && ws.readyState === WebSocket.OPEN) return Promise.resolve(ws);
+      if (wsConnectPromise && wsKey === key) return wsConnectPromise;
+      closeWs("重新连接桥接服务");
+      wsKey = key;
+      wsConnectPromise = new Promise((resolve, reject) => {
+        let settled = false;
+        const url = `${cfg.wsUrl}/?token=${encodeURIComponent(cfg.token || "")}`;
+        let socket;
+        try {
+          socket = new WebSocket(url);
+        } catch (err) {
+          wsConnectPromise = null;
+          return reject(err);
+        }
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          try { socket.close(); } catch {}
+          wsConnectPromise = null;
+          reject(new Error("连接本地转译服务超时"));
+        }, 5000);
+
+        socket.addEventListener("open", () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          ws = socket;
+          wsConnectPromise = null;
+          resolve(socket);
+        });
+        socket.addEventListener("message", (ev) => {
+          let msg;
+          try { msg = JSON.parse(String(ev.data)); } catch { return; }
+          const entry = msg && msg.id ? pendingWs.get(String(msg.id)) : null;
+          if (!entry) return;
+          if (msg.event === "chunk") {
+            if (typeof entry.onChunk === "function") entry.onChunk(msg.delta || "", msg.text || "");
+            return;
+          }
+          pendingWs.delete(String(msg.id));
+          if (msg.ok) entry.resolve(msg.result);
+          else entry.reject(new Error(msg.error || "本地转译请求失败"));
+        });
+        socket.addEventListener("error", () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            wsConnectPromise = null;
+            reject(new Error("无法连接本地转译 WebSocket 服务"));
+          }
+        });
+        socket.addEventListener("close", () => {
+          if (ws === socket) ws = null;
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            wsConnectPromise = null;
+            reject(new Error("本地转译 WebSocket 服务已关闭"));
+          }
+          for (const [id, entry] of pendingWs.entries()) {
+            pendingWs.delete(id);
+            entry.reject(new Error("本地转译桥接连接已关闭"));
+          }
+        });
+      });
+      return wsConnectPromise;
+    }
+
+    async function callWs(action, params, onChunk) {
+      const cfg = currentCfg();
+      if (!cfg || !cfg.wsUrl) throw new Error("插件主进程转译服务未启动（请通过安装补丁重启 Antumi）");
+      const socket = await ensureWs(cfg);
+      if (!socket) throw new Error("当前环境不支持 WebSocket");
+      const id = `att-${++reqSeq}`;
+      return new Promise((resolve, reject) => {
+        pendingWs.set(id, { resolve, reject, onChunk });
+        try {
+          socket.send(JSON.stringify({ id, action, params: params || {} }));
+        } catch (err) {
+          pendingWs.delete(id);
+          reject(err);
+        }
+      });
+    }
+
+    async function callAction(action, body, onChunk) {
+      const mock = getMock();
+      if (mock) {
+        if (action === "translate" && body?.stream && typeof mock.translateStream === "function") {
+          return mock.translateStream(body, onChunk);
+        }
+        const [method, pathname] = ACTION_HTTP[action] || ["POST", `/api/${action}`];
+        if (typeof mock.request === "function") return mock.request(method, pathname, body);
+      }
+      const cfg = currentCfg();
+      if (!cfg) throw new Error("插件主进程转译服务未启动（请通过安装补丁重启 Antumi）");
+      if (typeof WebSocket === "function" && cfg.wsUrl) {
+        return callWs(action, body, onChunk);
+      }
+      const [method, pathname] = ACTION_HTTP[action] || ["POST", `/api/${action}`];
+      const headers = { [TOKEN_HEADER]: cfg.token || "" };
+      if (body !== undefined && method !== "GET") headers["Content-Type"] = "application/json";
+      const res = await fetch(`${cfg.baseUrl}${pathname}`, {
+        method,
+        headers,
+        ...(body !== undefined && method !== "GET" ? { body: JSON.stringify(body) } : {})
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      return json;
+    }
+
+    async function translateViaSmallModel(kind, text, to, conversationId) {
+      const mock = getMock();
+      if (mock && typeof mock.translateSmallModel === "function") {
+        return mock.translateSmallModel({ kind, text, to, conversationId });
+      }
+      const rpc = findAntumiRpc();
+      if (!rpc) throw new Error("未连接到 Antumi RPC，无法调用 Antumi 小模型");
+      const targetConvId = conversationId || findActiveConversationId();
+      if (!targetConvId) throw new Error("请先打开任一会话，以便复用其小模型");
+
+      const protectedInfo = kind === "reasoning" ? null : core.protectToolSummary(text);
+      const payloadText = protectedInfo ? protectedInfo.masked : text;
+      const cacheReq = { kind, engineSignature: "small-model", styleSignature: "", to, text };
+      try {
+        const hit = await callAction("cacheLookup", cacheReq);
+        if (hit && hit.hit && hit.text) {
+          return { text: hit.text, cached: true, engine: "small-model", model: hit.model || null, cacheCount: hit.cacheCount || 0 };
+        }
+      } catch {}
+
+      const res = await rpc.call("conversations.translate", { id: targetConvId, text: payloadText, to });
+      const rawOut = typeof res?.text === "string" ? res.text.trim() : "";
+      if (!rawOut) throw new Error("Antumi 小模型返回了空译文");
+      const restored = protectedInfo ? core.restoreProtected(rawOut, protectedInfo.tokens, text) : rawOut;
+      let cacheCount = 0;
+      try {
+        const stored = await callAction("cacheStore", { ...cacheReq, translated: restored, model: res.model || null });
+        cacheCount = stored?.cacheCount || 0;
+      } catch {}
+      return { text: restored, cached: false, engine: "small-model", model: res.model || null, cacheCount };
+    }
+
+    async function translateBatchViaSmallModel(kind, items, to, conversationId) {
+      const results = {};
+      let cacheCount = 0;
+      for (const item of items) {
+        try {
+          if (kind === "session-title" && core.shouldSkipSessionTitle(item.text, to)) {
+            results[item.key] = item.text;
+            continue;
+          }
+          const info = core.protectToolSummary(item.text);
+          if (kind === "tool-summary" && (!info.translatable || !core.needsThinkingTranslation(info.masked, to, 2))) {
+            results[item.key] = item.text;
+            continue;
+          }
+          const r = await translateViaSmallModel(kind, item.text, to, item.conversationId || conversationId);
+          results[item.key] = r.text;
+          if (r.cacheCount) cacheCount = r.cacheCount;
+        } catch {
+          results[item.key] = item.text;
+        }
+      }
+      return { results, cacheCount };
+    }
+
+    return {
+      setBridgeConfig,
+      close: () => closeWs("客户端已销毁"),
+      isAvailable: () => Boolean(getMock() || currentCfg()),
+      getState: () => callAction("getState"),
+      updateSettings: (patch) => callAction("updateSettings", patch),
+      saveChannel: (input) => callAction("saveChannel", input),
+      deleteChannel: (id) => callAction("deleteChannel", { id }),
+      clearChannelKey: (id) => callAction("clearChannelKey", { id }),
+      fetchModels: (params) => callAction("fetchModels", params),
+      testChannel: (params) => callAction("testChannel", params),
+      clearCache: () => callAction("clearCache", {}),
+      diagnose: (to) => callAction("diagnose", {
+        to,
+        conversationHasReasoning: detectConversationReasoningState(),
+        smallModelStatus: detectSmallModelStatus()
+      }),
+      translateReasoning: async (params, settings, onChunk) => {
+        if (settings && settings.mode === "ai" && settings.aiSource === "small-model") {
+          return translateViaSmallModel("reasoning", params.text, params.to, params.conversationId);
+        }
+        if (settings && settings.mode === "ai" && settings.aiSource === "custom") {
+          return callAction("translate", { kind: "reasoning", text: params.text, to: params.to, stream: true }, onChunk);
+        }
+        return callAction("translate", { kind: "reasoning", text: params.text, to: params.to, stream: false });
+      },
+      translateBatch: async (params, settings) => {
+        if (settings && settings.mode === "ai" && settings.aiSource === "small-model") {
+          return translateBatchViaSmallModel(params.kind, params.items, params.to, params.conversationId);
+        }
+        return callAction("translateBatch", params);
+      }
+    };
+  }
+
+  const api = {
+    TOKEN_HEADER,
+    findAntumiRpc,
+    hasNativeThinkingTranslate,
+    findActiveConversationId,
+    extractReasoningInfo,
+    detectConversationReasoningState,
+    detectSmallModelStatus,
+    createClient
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) {
+    root.__antumiThinkingTranslate = root.__antumiThinkingTranslate || {};
+    root.__antumiThinkingTranslate.bridge = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+;
+(function (root) {
+  "use strict";
+
+  const isNode = typeof module !== "undefined" && !!module.exports && typeof require === "function";
+  const core = isNode ? require("./core.js") : root.__antumiThinkingTranslate.core;
+
+  const OWN_ATTR = "data-att-own";
+  const SECTION_ATTR = "data-att-settings-section";
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined || v === null || v === false) continue;
+        if (k === "className") node.className = v;
+        else if (k === "textContent") node.textContent = String(v);
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (v === true) node.setAttribute(k, "");
+        else node.setAttribute(k, String(v));
+      }
+    }
+    if (children !== undefined) {
+      const list = Array.isArray(children) ? children : [children];
+      for (const child of list) {
+        if (child === null || child === undefined || child === false) continue;
+        node.append(typeof child === "string" ? document.createTextNode(child) : child);
+      }
+    }
+    return node;
+  }
+
+  function findSettingsHost() {
+    if (typeof document === "undefined") return null;
+    const explicit = document.querySelector("[data-att-settings-host='true']");
+    if (explicit) return explicit;
+    const convSection = document.querySelector('section[aria-labelledby="settings-conversation"]');
+    if (convSection) return convSection;
+    for (const sec of document.querySelectorAll(".settings-inner section, main section")) {
+      const h2 = sec.querySelector("header.settings-section-header h2");
+      if (h2 && /^(会话|Conversations)$/i.test(h2.textContent.trim())) return sec;
+    }
+    return null;
+  }
+
+  function hasNativeSettingsSection(host) {
+    if (!host) return false;
+    if (host.querySelector(`.thinking-info-box:not([${OWN_ATTR}])`)) return true;
+    for (const h3 of host.querySelectorAll("h3.settings-subsection-title")) {
+      if (h3.closest(`[${SECTION_ATTR}]`)) continue;
+      if (/思考链转译与润色|Thinking Chain Translation/i.test(h3.textContent || "")) return true;
+    }
+    return false;
+  }
+
+  function createSettingsView(deps) {
+    const draft = {
+      selectedChannelId: null,
+      creatingChannel: false,
+      name: "",
+      baseUrl: "",
+      apiKey: "",
+      model: "",
+      fetchedModels: [],
+      customPrompt: "",
+      busyAction: null,
+      feedback: null,
+      promptFeedback: null,
+      diagnosis: null,
+      hydratedChannelKey: ""
+    };
+
+    let mountedSection = null;
+
+    function getState() {
+      return deps.getState();
+    }
+
+    function syncChannelDraft(settings) {
+      if (!settings || draft.creatingChannel) return;
+      const channels = Array.isArray(settings.channels) ? settings.channels : [];
+      const id = draft.selectedChannelId || settings.activeChannelId;
+      const active = channels.find((c) => c.id === id) || channels[0] || null;
+      if (!active) return;
+      const key = `${active.id}|${active.name}|${active.baseUrl}|${active.model}`;
+      if (draft.hydratedChannelKey !== key) {
+        draft.hydratedChannelKey = key;
+        draft.selectedChannelId = active.id;
+        draft.name = active.name || "";
+        draft.baseUrl = active.baseUrl || "";
+        draft.model = active.model || "";
+        draft.apiKey = "";
+        draft.fetchedModels = [];
+      }
+    }
+
+    function activeChannelOf(settings) {
+      if (!settings || draft.creatingChannel) return null;
+      const channels = Array.isArray(settings.channels) ? settings.channels : [];
+      const id = draft.selectedChannelId || settings.activeChannelId;
+      return channels.find((c) => c.id === id) || channels[0] || null;
+    }
+
+    async function runPatch(patch) {
+      try {
+        await deps.updateSettings(patch);
+      } catch (err) {
+        draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+        render();
+      }
+    }
+
+    function makeRow(label, desc, control) {
+      return el("div", { className: "att-settings-row" }, [
+        el("div", { className: "att-settings-row-text" }, [
+          el("div", { className: "att-settings-row-label", textContent: label }),
+          desc ? (typeof desc === "string" ? el("p", { className: "att-settings-row-desc", textContent: desc }) : desc) : null
+        ]),
+        el("div", { className: "att-settings-row-ctrl" }, control)
+      ]);
+    }
+
+    function makeSeg(value, options, onChange) {
+      return el("div", { className: "att-seg", role: "radiogroup" }, options.map((opt) =>
+        el("button", {
+          type: "button",
+          role: "radio",
+          "aria-checked": String(opt.value === value),
+          textContent: opt.label,
+          onClick: () => { if (opt.value !== value) onChange(opt.value); }
+        })
+      ));
+    }
+
+    function buildContent() {
+      const state = getState();
+      const settings = state?.settings || null;
+      syncChannelDraft(settings);
+      const mode = settings?.mode || "off";
+      const aiSource = settings?.aiSource || "small-model";
+      const trigger = settings?.trigger || "on-finish";
+      const layout = settings?.layout || "immersive";
+      const style = settings?.style || "concise";
+      const translateToolSummary = Boolean(settings?.translateToolSummary);
+      const translateSessionTitle = Boolean(settings?.translateSessionTitle);
+      const cacheCount = Number(state?.cacheCount || 0);
+      const activeChannel = activeChannelOf(settings);
+      const channels = Array.isArray(settings?.channels) ? settings.channels : [];
+      const bridgeReady = deps.isBridgeAvailable();
+
+      const card = el("div", { className: "att-settings-card" });
+      if (!bridgeReady) {
+        card.append(el("p", {
+          className: "att-warning-note",
+          style: "padding: 12px 0;",
+          textContent: "插件主进程转译服务未连接：请通过安装脚本部署并重启 Antumi 以启用本地安全桥接。"
+        }));
+        return card;
+      }
+
+      card.append(makeRow(
+        "思考过程转译模式",
+        "支持免配置机器翻译，或接入 Antumi 小模型 / OpenAI 兼容接口流式翻译润色。",
+        makeSeg(mode, [
+          { value: "off", label: "关闭" },
+          { value: "machine", label: "机器翻译" },
+          { value: "ai", label: "AI 翻译润色" }
+        ], (next) => { void runPatch({ mode: next }); })
+      ));
+
+      if (mode === "ai") {
+        card.append(makeRow(
+          "AI 翻译来源",
+          "直接使用 Antumi 已有小模型免填密钥，或自行配置多个 OpenAI 兼容渠道预设。",
+          makeSeg(aiSource, [
+            { value: "small-model", label: "Antumi 小模型" },
+            { value: "custom", label: "自定义 OpenAI 兼容渠道" }
+          ], (next) => { void runPatch({ aiSource: next }); })
+        ));
+
+        if (aiSource === "small-model") {
+          const sm = deps.detectSmallModelStatus();
+          const desc = el("div", { className: "att-settings-row-desc" }, [
+            el("span", { textContent: "复用当前会话的 Antumi 原生翻译小模型免填 API Key（不支持自定义润色文风提示词）。" }),
+            el("div", null, el("span", {
+              className: "att-route-badge",
+              "data-missing": sm.ok ? undefined : "true",
+              textContent: sm.message
+            }))
+          ]);
+          card.append(makeRow("小模型路由", desc, el("span", { className: "att-cache-badge", textContent: "自动跟随会话" })));
+        }
+      }
+
+      card.append(makeRow(
+        "自动转译触发时机",
+        "「完结预译」在最新思考块输出结束后后台静默预热缓存；「点开按需」仅在展开思考折叠块时请求。",
+        makeSeg(trigger, [
+          { value: "on-finish", label: "完结预译" },
+          { value: "on-expand", label: "点开按需" }
+        ], (next) => { void runPatch({ trigger: next }); })
+      ));
+
+      card.append(makeRow(
+        "译文排版视图",
+        "在「沉浸纯译文」与「中英段落上下双语对照」之间切换。",
+        makeSeg(layout, [
+          { value: "immersive", label: "沉浸纯译文" },
+          { value: "bilingual", label: "双语上下对照" }
+        ], (next) => { void runPatch({ layout: next }); })
+      ));
+
+      const localReasoningState = deps.detectConversationReasoningState();
+      const reasoningStatus = draft.diagnosis?.conversationHasReasoning || localReasoningState;
+      const infoBox = el("div", { className: "att-info-box" }, [
+        el("p", {
+          className: "att-info-text",
+          textContent: "开启后点击展开英文思考块可见译文；本身已是目标语言的思考块自动保留原文；免费机翻在代理环境下会自动跟随系统与 Antumi 代理。"
+        }),
+        el("div", { className: "att-info-actions" }, [
+          el("button", {
+            type: "button",
+            className: "att-btn",
+            disabled: draft.busyAction === "diagnose",
+            textContent: draft.busyAction === "diagnose" ? "诊断中…" : "一键诊断",
+            onClick: async () => {
+              draft.busyAction = "diagnose";
+              draft.feedback = null;
+              render();
+              try {
+                draft.diagnosis = await deps.diagnose();
+              } catch (err) {
+                draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+              } finally {
+                draft.busyAction = null;
+                render();
+              }
+            }
+          }),
+          el("button", {
+            type: "button",
+            className: "att-btn",
+            disabled: draft.busyAction === "clearCache",
+            textContent: "清空缓存",
+            onClick: async () => {
+              draft.busyAction = "clearCache";
+              draft.feedback = null;
+              render();
+              try {
+                await deps.clearCache();
+                draft.feedback = { ok: true, text: "译文缓存已清空。" };
+              } catch (err) {
+                draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+              } finally {
+                draft.busyAction = null;
+                render();
+              }
+            }
+          }),
+          el("span", { className: "att-cache-badge", textContent: `缓存 ${cacheCount} 条` })
+        ])
+      ]);
+
+      if (reasoningStatus === "no-text") {
+        infoBox.append(el("p", {
+          className: "att-warning-note",
+          textContent: "当前会话或所选模型未向界面输出可展开的思考正文（仅显示状态耗时），因此无思考正文可译；工具步骤摘要与会话标题翻译仍正常工作。"
+        }));
+      }
+      if (draft.diagnosis) {
+        infoBox.append(el("div", { className: "att-diagnose-list" }, [
+          el("div", { className: "att-diagnose-item" }, [
+            el("span", { className: "att-diagnose-dot", "data-ok": String(Boolean(draft.diagnosis.proxy?.ok)) }),
+            el("span", { textContent: draft.diagnosis.proxy?.message || "" })
+          ]),
+          el("div", { className: "att-diagnose-item" }, [
+            el("span", { className: "att-diagnose-dot", "data-ok": String(Boolean(draft.diagnosis.engine?.ok)) }),
+            el("span", { textContent: `${draft.diagnosis.engine?.label || "引擎"}: ${draft.diagnosis.engine?.message || ""}` })
+          ])
+        ]));
+      }
+      card.append(infoBox);
+
+      card.append(makeRow(
+        "「正在探索」工具摘要翻译",
+        "仅批量翻译探索/工具列表中的自然语言短句（默认关闭），自动保护文件名、路径、行号与退出码，关闭后立即无损还原原文。",
+        el("button", {
+          type: "button",
+          className: "att-status-toggle",
+          "data-active": String(translateToolSummary),
+          "aria-pressed": String(translateToolSummary),
+          textContent: translateToolSummary ? "已开启" : "已关闭",
+          onClick: () => { void runPatch({ translateToolSummary: !translateToolSummary }); }
+        })
+      ));
+
+      card.append(makeRow(
+        "会话标题自动翻译",
+        "仅在渲染层翻译英文会话标题（默认关闭），不修改底层会话数据，自动跳过时间戳/文件名/路径，关闭后立即无损还原原文。",
+        el("button", {
+          type: "button",
+          className: "att-status-toggle",
+          "data-active": String(translateSessionTitle),
+          "aria-pressed": String(translateSessionTitle),
+          textContent: translateSessionTitle ? "已开启" : "已关闭",
+          onClick: () => { void runPatch({ translateSessionTitle: !translateSessionTitle }); }
+        })
+      ));
+
+      if (mode === "ai" && aiSource === "custom") {
+        card.append(makeRow(
+          "润色文风预设",
+          "选择 AI 润色思考正文时的表达风格。",
+          makeSeg(style, [
+            { value: "engineering", label: "专业工程手稿" },
+            { value: "concise", label: "精炼核心要点" },
+            { value: "custom", label: "自定义提示词" }
+          ], (next) => { void runPatch({ style: next }); })
+        ));
+
+        if (style === "custom") {
+          const promptArea = el("textarea", {
+            className: "att-prompt-textarea",
+            placeholder: settings?.hasCustomPrompt ? "已保存在本机（留空保持不变）" : "输入你偏好的翻译润色风格与约束…"
+          });
+          promptArea.value = draft.customPrompt;
+          promptArea.addEventListener("input", () => { draft.customPrompt = promptArea.value; });
+
+          const promptEditor = el("div", { className: "att-prompt-editor" }, [
+            el("div", { className: "att-prompt-head" }, [
+              el("span", {
+                textContent: settings?.hasCustomPrompt
+                  ? `已保存自定义提示词（${settings.customPromptMask || ""}）`
+                  : "尚未保存自定义提示词"
+              }),
+              el("div", { className: "att-channel-actions" }, [
+                el("button", {
+                  type: "button",
+                  className: "att-btn is-primary is-sm",
+                  disabled: draft.busyAction === "prompt",
+                  textContent: "保存提示词",
+                  onClick: async () => {
+                    if (!draft.customPrompt.trim()) {
+                      draft.promptFeedback = { ok: false, text: "请先输入自定义提示词内容。" };
+                      render();
+                      return;
+                    }
+                    draft.busyAction = "prompt";
+                    draft.promptFeedback = null;
+                    render();
+                    try {
+                      await deps.updateSettings({ customPrompt: draft.customPrompt.trim() });
+                      draft.customPrompt = "";
+                      draft.promptFeedback = { ok: true, text: "自定义提示词已保存。" };
+                    } catch (err) {
+                      draft.promptFeedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+                    } finally {
+                      draft.busyAction = null;
+                      render();
+                    }
+                  }
+                }),
+                settings?.hasCustomPrompt
+                  ? el("button", {
+                      type: "button",
+                      className: "att-btn is-sm",
+                      disabled: draft.busyAction === "prompt",
+                      textContent: "清除提示词",
+                      onClick: async () => {
+                        draft.busyAction = "prompt";
+                        draft.promptFeedback = null;
+                        render();
+                        try {
+                          await deps.updateSettings({ customPrompt: null });
+                          draft.customPrompt = "";
+                          draft.promptFeedback = { ok: true, text: "自定义提示词已清除。" };
+                        } catch (err) {
+                          draft.promptFeedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+                        } finally {
+                          draft.busyAction = null;
+                          render();
+                        }
+                      }
+                    })
+                  : null
+              ])
+            ]),
+            promptArea,
+            draft.promptFeedback ? el("p", {
+              className: "att-feedback",
+              "data-error": String(!draft.promptFeedback.ok),
+              textContent: draft.promptFeedback.text
+            }) : null
+          ]);
+          card.append(promptEditor);
+        }
+
+        const pills = el("div", { className: "att-channel-pills" }, [
+          ...channels.map((ch) => {
+            const isActive = !draft.creatingChannel && activeChannel?.id === ch.id;
+            return el("span", { className: "att-channel-pill", "data-active": String(isActive) }, [
+              el("button", {
+                type: "button",
+                className: "att-channel-pill-select",
+                textContent: ch.name,
+                onClick: () => {
+                  draft.creatingChannel = false;
+                  draft.selectedChannelId = ch.id;
+                  draft.hydratedChannelKey = "";
+                  draft.feedback = null;
+                  if (settings?.activeChannelId !== ch.id) void runPatch({ activeChannelId: ch.id });
+                  else render();
+                }
+              }),
+              channels.length > 1
+                ? el("button", {
+                    type: "button",
+                    className: "att-channel-pill-remove",
+                    "aria-label": "删除渠道",
+                    textContent: "×",
+                    onClick: async (e) => {
+                      e.stopPropagation();
+                      draft.busyAction = "delete";
+                      draft.feedback = null;
+                      render();
+                      try {
+                        const next = await deps.deleteChannel(ch.id);
+                        draft.creatingChannel = false;
+                        draft.selectedChannelId = next?.settings?.activeChannelId || null;
+                        draft.hydratedChannelKey = "";
+                        draft.feedback = { ok: true, text: "渠道已删除。" };
+                      } catch (err) {
+                        draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+                      } finally {
+                        draft.busyAction = null;
+                        render();
+                      }
+                    }
+                  })
+                : null
+            ]);
+          }),
+          el("button", {
+            type: "button",
+            className: "att-channel-pill",
+            "data-active": String(draft.creatingChannel),
+            textContent: "+ 新增渠道",
+            onClick: () => {
+              draft.creatingChannel = true;
+              draft.selectedChannelId = null;
+              draft.hydratedChannelKey = "";
+              draft.name = "";
+              draft.baseUrl = "";
+              draft.apiKey = "";
+              draft.model = "";
+              draft.fetchedModels = [];
+              draft.feedback = null;
+              render();
+            }
+          })
+        ]);
+
+        const nameInput = el("input", { type: "text", className: "att-input", placeholder: "OpenAI 兼容主力渠道" });
+        nameInput.value = draft.name;
+        nameInput.addEventListener("input", () => { draft.name = nameInput.value; });
+
+        const urlInput = el("input", { type: "url", className: "att-input is-mono", placeholder: "https://api.openai.com/v1" });
+        urlInput.value = draft.baseUrl;
+        urlInput.addEventListener("input", () => { draft.baseUrl = urlInput.value; });
+
+        const keyInput = el("input", {
+          type: "password",
+          className: "att-input is-mono",
+          autocomplete: "off",
+          placeholder: !draft.creatingChannel && activeChannel?.hasKey
+            ? `已保存 ${activeChannel.keyMask || ""}（留空保持不变）`
+            : "sk-..."
+        });
+        keyInput.value = draft.apiKey;
+        keyInput.addEventListener("input", () => { draft.apiKey = keyInput.value; });
+
+        const modelInput = el("input", { type: "text", className: "att-input is-mono", placeholder: "deepseek-chat / gpt-4o-mini" });
+        modelInput.value = draft.model;
+        modelInput.addEventListener("input", () => { draft.model = modelInput.value; });
+
+        const modelField = el("div", { className: "att-field" }, [
+          el("div", { className: "att-field-head" }, el("span", { className: "att-field-label", textContent: "模型 ID (Model)" })),
+          el("div", { className: "att-inline-row" }, [
+            modelInput,
+            el("button", {
+              type: "button",
+              className: "att-btn",
+              disabled: draft.busyAction === "models",
+              textContent: draft.busyAction === "models" ? "拉取中…" : "拉取模型列表",
+              onClick: async () => {
+                draft.busyAction = "models";
+                draft.feedback = null;
+                render();
+                try {
+                  const res = await deps.fetchModels({
+                    channelId: draft.creatingChannel ? null : (activeChannel?.id || null),
+                    baseUrl: draft.baseUrl.trim(),
+                    apiKey: draft.apiKey.trim() || undefined
+                  });
+                  if (res.ok) {
+                    draft.fetchedModels = Array.isArray(res.models) ? res.models : [];
+                    draft.feedback = {
+                      ok: true,
+                      text: draft.fetchedModels.length ? `已拉取 ${draft.fetchedModels.length} 个模型。` : (res.message || "接口连接成功，但未返回模型列表。")
+                    };
+                  } else {
+                    draft.feedback = { ok: false, text: res.message || "拉取模型列表失败。" };
+                  }
+                } catch (err) {
+                  draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+                } finally {
+                  draft.busyAction = null;
+                  render();
+                }
+              }
+            })
+          ])
+        ]);
+
+        if (draft.fetchedModels.length > 0) {
+          modelField.append(el("div", { className: "att-model-picks" }, draft.fetchedModels.slice(0, 60).map((m) =>
+            el("button", {
+              type: "button",
+              className: "att-model-chip",
+              "data-active": String(draft.model === m),
+              textContent: m,
+              onClick: () => { draft.model = m; render(); }
+            })
+          )));
+        }
+
+        const channelSection = el("div", { className: "att-channel-section" }, [
+          el("div", { className: "att-channel-header" }, [
+            el("span", { className: "att-channel-title", textContent: "OpenAI 兼容渠道预设" }),
+            pills
+          ]),
+          el("div", { className: "att-channel-grid" }, [
+            el("label", { className: "att-field" }, [
+              el("div", { className: "att-field-head" }, el("span", { className: "att-field-label", textContent: "渠道名称" })),
+              nameInput
+            ]),
+            el("label", { className: "att-field" }, [
+              el("div", { className: "att-field-head" }, el("span", { className: "att-field-label", textContent: "接口地址 (Base URL)" })),
+              urlInput
+            ]),
+            el("div", { className: "att-field" }, [
+              el("div", { className: "att-field-head" }, [
+                el("span", { className: "att-field-label", textContent: "接口密钥 (API Key)" }),
+                !draft.creatingChannel && activeChannel?.hasKey
+                  ? el("span", { className: "att-key-meta" }, [
+                      el("span", { textContent: `✓ ${activeChannel.keyMask || ""}` }),
+                      el("button", {
+                        type: "button",
+                        className: "att-btn is-sm",
+                        disabled: draft.busyAction === "clearKey",
+                        textContent: "清除密钥",
+                        onClick: async () => {
+                          draft.busyAction = "clearKey";
+                          draft.feedback = null;
+                          render();
+                          try {
+                            await deps.clearChannelKey(activeChannel.id);
+                            draft.apiKey = "";
+                            draft.feedback = { ok: true, text: "密钥已清除。" };
+                          } catch (err) {
+                            draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+                          } finally {
+                            draft.busyAction = null;
+                            render();
+                          }
+                        }
+                      })
+                    ])
+                  : null
+              ]),
+              keyInput
+            ]),
+            modelField
+          ]),
+          el("div", { className: "att-channel-actions" }, [
+            el("button", {
+              type: "button",
+              className: "att-btn is-primary",
+              disabled: draft.busyAction === "save",
+              textContent: draft.busyAction === "save" ? "保存中…" : "保存渠道配置",
+              onClick: async () => {
+                if (!draft.name.trim()) {
+                  draft.feedback = { ok: false, text: "请填写渠道名称。" };
+                  render();
+                  return;
+                }
+                draft.busyAction = "save";
+                draft.feedback = null;
+                render();
+                try {
+                  const next = await deps.saveChannel({
+                    id: draft.creatingChannel ? null : (activeChannel?.id || null),
+                    name: draft.name.trim(),
+                    baseUrl: draft.baseUrl.trim(),
+                    model: draft.model.trim(),
+                    apiKey: draft.apiKey.trim() || undefined,
+                    activate: true
+                  });
+                  draft.creatingChannel = false;
+                  draft.selectedChannelId = next?.settings?.activeChannelId || null;
+                  draft.hydratedChannelKey = "";
+                  draft.apiKey = "";
+                  draft.feedback = { ok: true, text: "渠道配置已保存。" };
+                } catch (err) {
+                  draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+                } finally {
+                  draft.busyAction = null;
+                  render();
+                }
+              }
+            }),
+            el("button", {
+              type: "button",
+              className: "att-btn",
+              disabled: draft.busyAction === "test",
+              textContent: draft.busyAction === "test" ? "测试中…" : "发送测试消息",
+              onClick: async () => {
+                draft.busyAction = "test";
+                draft.feedback = null;
+                render();
+                try {
+                  const res = await deps.testChannel({
+                    channelId: draft.creatingChannel ? null : (activeChannel?.id || null),
+                    baseUrl: draft.baseUrl.trim(),
+                    apiKey: draft.apiKey.trim() || undefined,
+                    model: draft.model.trim()
+                  });
+                  draft.feedback = res.ok
+                    ? { ok: true, text: `测试通过（${res.latencyMs}ms）：${res.reply || ""}` }
+                    : { ok: false, text: res.message || "测试失败。" };
+                } catch (err) {
+                  draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+                } finally {
+                  draft.busyAction = null;
+                  render();
+                }
+              }
+            }),
+            el("button", {
+              type: "button",
+              className: "att-btn",
+              disabled: draft.busyAction === "clearCache",
+              textContent: "清空缓存",
+              onClick: async () => {
+                draft.busyAction = "clearCache";
+                draft.feedback = null;
+                render();
+                try {
+                  await deps.clearCache();
+                  draft.feedback = { ok: true, text: "译文缓存已清空。" };
+                } catch (err) {
+                  draft.feedback = { ok: false, text: err instanceof Error ? err.message : String(err) };
+                } finally {
+                  draft.busyAction = null;
+                  render();
+                }
+              }
+            }),
+            el("span", { className: "att-cache-badge", textContent: `缓存 ${cacheCount} 条` })
+          ]),
+          draft.feedback ? el("p", {
+            className: "att-feedback",
+            "data-error": String(!draft.feedback.ok),
+            textContent: draft.feedback.text
+          }) : null,
+          el("p", {
+            className: "att-privacy-hint",
+            textContent: "密钥与自定义提示词仅以受限权限保存在本机插件目录，脱敏展示，不会对外上传。"
+          })
+        ]);
+        card.append(channelSection);
+      } else if (draft.feedback) {
+        card.append(el("p", {
+          className: "att-feedback",
+          style: "padding: 0 0 12px;",
+          "data-error": String(!draft.feedback.ok),
+          textContent: draft.feedback.text
+        }));
+      }
+
+      return card;
+    }
+
+    function isEditingInside() {
+      const ae = typeof document !== "undefined" ? document.activeElement : null;
+      return Boolean(mountedSection && ae && mountedSection.contains(ae) && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA"));
+    }
+
+    function updateCacheBadges(count) {
+      if (!mountedSection) return;
+      for (const badge of mountedSection.querySelectorAll(".att-cache-badge")) {
+        if (/^缓存\s+\d+\s+条$/.test(badge.textContent || "")) {
+          badge.textContent = `缓存 ${count} 条`;
+        }
+      }
+    }
+
+    function render(force = true) {
+      const host = findSettingsHost();
+      if (!host || hasNativeSettingsSection(host)) {
+        if (mountedSection && mountedSection.isConnected) mountedSection.remove();
+        mountedSection = null;
+        return;
+      }
+      const newlyMounted = !mountedSection || !mountedSection.isConnected || mountedSection.parentElement !== host;
+      if (newlyMounted) {
+        if (mountedSection && mountedSection.isConnected) mountedSection.remove();
+        mountedSection = el("section", {
+          className: "settings-subsection att-settings-section",
+          [OWN_ATTR]: "true",
+          [SECTION_ATTR]: "true"
+        });
+        host.appendChild(mountedSection);
+      } else if (!force || isEditingInside()) {
+        updateCacheBadges(Number(getState()?.cacheCount || 0));
+        return;
+      }
+      mountedSection.innerHTML = "";
+      mountedSection.append(
+        el("h3", { className: "settings-subsection-title" }, [
+          el("span", { textContent: "思考链转译与润色" }),
+          el("span", { className: "att-settings-badge", textContent: "插件" })
+        ]),
+        buildContent()
+      );
+    }
+
+    function sync() {
+      render(false);
+    }
+
+    function destroy() {
+      if (mountedSection && mountedSection.isConnected) mountedSection.remove();
+      mountedSection = null;
+    }
+
+    return { render, sync, updateCacheBadges, destroy, isMounted: () => Boolean(mountedSection && mountedSection.isConnected) };
+  }
+
+  const api = { OWN_ATTR, SECTION_ATTR, findSettingsHost, hasNativeSettingsSection, createSettingsView };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) {
+    root.__antumiThinkingTranslate = root.__antumiThinkingTranslate || {};
+    root.__antumiThinkingTranslate.settingsView = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+;
+(function (root) {
+  "use strict";
+
+  const isNode = typeof module !== "undefined" && !!module.exports && typeof require === "function";
+  const core = isNode ? require("./core.js") : root.__antumiThinkingTranslate.core;
+
+  if (isNode) {
+    module.exports = core;
+    return;
+  }
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  if (typeof window.__antumiThinkingTranslateDestroy === "function") {
+    try { window.__antumiThinkingTranslateDestroy(); } catch {}
+  }
+
+  const styles = root.__antumiThinkingTranslate.styles;
+  const bridgeMod = root.__antumiThinkingTranslate.bridge;
+  const settingsViewMod = root.__antumiThinkingTranslate.settingsView;
+  const OWN_ATTR = "data-att-own";
+  const HIDDEN_ATTR = "data-att-hidden";
+  const BATCH_DEBOUNCE_MS = 150;
+  const BATCH_MAX = 20;
+  const SCAN_DEBOUNCE_MS = 90;
+
+  styles.ensureStyle();
+  const client = bridgeMod.createClient();
+
+  let state = null;
+  let lastSig = "";
+  let translateTo = core.readAntumiTranslateTo();
+  let scanTimer = null;
+  let stateLoading = false;
+  let destroyed = false;
+
+  const reasoningEntries = new Map();
+  const summaryCache = new Map();
+  const titleCache = new Map();
+  const wasStreamingMap = new WeakMap();
+  const batchQueues = { "tool-summary": new Map(), "session-title": new Map() };
+  const batchTimers = { "tool-summary": null, "session-title": null };
+  const batchInFlight = new Set();
+
+  function getSettings() {
+    return state?.settings || null;
+  }
+
+  function currentSignature() {
+    return core.thinkingSettingsSignature(getSettings(), translateTo);
+  }
+
+  function clearAllInlineOverlays() {
+    for (const el of document.querySelectorAll(`[${OWN_ATTR}="true"]:not([${settingsViewMod.SECTION_ATTR}])`)) {
+      el.remove();
+    }
+    for (const el of document.querySelectorAll(`[${HIDDEN_ATTR}="true"]`)) {
+      el.removeAttribute(HIDDEN_ATTR);
+    }
+  }
+
+  function applyState(nextState) {
+    const prev = state;
+    state = nextState || null;
+    const nextSig = currentSignature();
+    const cacheCleared = Boolean(prev && prev.cacheCount > 0 && state && state.cacheCount === 0);
+    if (nextSig !== lastSig || cacheCleared) {
+      lastSig = nextSig;
+      reasoningEntries.clear();
+      summaryCache.clear();
+      titleCache.clear();
+      clearAllInlineOverlays();
+    }
+    settingsView.render();
+    scheduleScan(0);
+  }
+
+  async function refreshState() {
+    if (destroyed || stateLoading || !client.isAvailable()) return;
+    if (bridgeMod.hasNativeThinkingTranslate()) return;
+    stateLoading = true;
+    try {
+      const next = await client.getState();
+      if (!destroyed) applyState(next);
+    } catch {} finally {
+      stateLoading = false;
+    }
+  }
+
+  const settingsView = settingsViewMod.createSettingsView({
+    getState: () => state,
+    isBridgeAvailable: () => client.isAvailable(),
+    detectConversationReasoningState: () => bridgeMod.detectConversationReasoningState(),
+    detectSmallModelStatus: () => bridgeMod.detectSmallModelStatus(),
+    updateSettings: async (patch) => {
+      const next = await client.updateSettings(patch);
+      applyState(next);
+      return next;
+    },
+    saveChannel: async (input) => {
+      const next = await client.saveChannel(input);
+      applyState(next);
+      return next;
+    },
+    deleteChannel: async (id) => {
+      const next = await client.deleteChannel(id);
+      applyState(next);
+      return next;
+    },
+    clearChannelKey: async (id) => {
+      const next = await client.clearChannelKey(id);
+      applyState(next);
+      return next;
+    },
+    fetchModels: (params) => client.fetchModels(params),
+    testChannel: (params) => client.testChannel(params),
+    clearCache: async () => {
+      const res = await client.clearCache();
+      if (res && res.state) applyState(res.state);
+      else if (state) applyState({ ...state, cacheCount: 0 });
+      return res;
+    },
+    diagnose: () => client.diagnose(translateTo)
+  });
+
+  function updateCacheCount(count) {
+    if (state && typeof count === "number" && Number.isFinite(count) && state.cacheCount !== count) {
+      state = { ...state, cacheCount: count };
+      if (settingsView.isMounted()) settingsView.updateCacheBadges(count);
+    }
+  }
+
+  async function requestReasoning(entryKey, convId, text, force = false) {
+    const settings = getSettings();
+    if (!settings || settings.mode === "off") return;
+    if (!core.needsThinkingTranslation(text, translateTo, 4)) return;
+    const existing = reasoningEntries.get(entryKey);
+    if (!force && existing && (existing.status === "pending" || existing.status === "streaming" || existing.status === "done")) return;
+
+    const reqSig = currentSignature();
+    reasoningEntries.set(entryKey, {
+      status: "pending",
+      text: existing?.text || "",
+      showOriginal: Boolean(existing?.showOriginal)
+    });
+    renderReasoningNodes();
+
+    try {
+      const res = await client.translateReasoning(
+        { text, to: translateTo, conversationId: convId },
+        settings,
+        (_delta, accumulated) => {
+          if (destroyed || currentSignature() !== reqSig) return;
+          const prev = reasoningEntries.get(entryKey);
+          reasoningEntries.set(entryKey, {
+            ...prev,
+            status: "streaming",
+            text: accumulated
+          });
+          renderReasoningNodes();
+        }
+      );
+      if (destroyed || currentSignature() !== reqSig) return;
+      const prev = reasoningEntries.get(entryKey);
+      reasoningEntries.set(entryKey, {
+        ...prev,
+        status: "done",
+        text: res.text,
+        engine: res.engine,
+        model: res.model || null,
+        error: undefined
+      });
+      if (typeof res.cacheCount === "number") updateCacheCount(res.cacheCount);
+      renderReasoningNodes();
+    } catch (err) {
+      if (destroyed || currentSignature() !== reqSig) return;
+      const prev = reasoningEntries.get(entryKey);
+      reasoningEntries.set(entryKey, {
+        ...prev,
+        status: "failed",
+        text: prev?.text || "",
+        error: err instanceof Error ? err.message : String(err)
+      });
+      renderReasoningNodes();
+    }
+  }
+
+  function renderReasoningBar(bodyEl, entryKey, entry, convId, sourceText) {
+    let bar = bodyEl.querySelector(`:scope > .att-reasoning-bar[${OWN_ATTR}="true"]`);
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "att-reasoning-bar";
+      bar.setAttribute(OWN_ATTR, "true");
+      bodyEl.prepend(bar);
+    }
+    const statusText = (entry?.status === "pending" || entry?.status === "streaming")
+      ? "正在转译思考过程…"
+      : entry?.status === "failed"
+        ? `转译失败：${entry.error || "未知错误"}`
+        : entry?.status === "done"
+          ? (entry.showOriginal ? "思考原文" : `已转译 · ${entry.model || (entry.engine === "machine" ? "机器翻译" : "AI 润色")}`)
+          : "";
+
+    const renderKey = `${entry?.status || ""}|${entry?.showOriginal ? 1 : 0}|${statusText}`;
+    if (bar.dataset.attRenderKey === renderKey) return;
+    bar.dataset.attRenderKey = renderKey;
+    bar.innerHTML = "";
+
+    const left = document.createElement("span");
+    if (entry?.status === "failed") left.className = "att-reasoning-error";
+    left.textContent = statusText;
+
+    const actions = document.createElement("span");
+    actions.className = "att-reasoning-bar-actions";
+    if (entry?.status === "done") {
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "att-reasoning-action";
+      toggleBtn.textContent = entry.showOriginal ? "查看译文" : "查看原文";
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cur = reasoningEntries.get(entryKey);
+        if (!cur) return;
+        reasoningEntries.set(entryKey, { ...cur, showOriginal: !cur.showOriginal });
+        renderReasoningNodes();
+      });
+      actions.appendChild(toggleBtn);
+    }
+    if (entry?.status === "failed") {
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.className = "att-reasoning-action";
+      retryBtn.textContent = "重试";
+      retryBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        void requestReasoning(entryKey, convId, sourceText, true);
+      });
+      actions.appendChild(retryBtn);
+    }
+    bar.append(left, actions);
+  }
+
+  function renderReasoningView(bodyEl, nativeTextEl, entry, layout, sourceText) {
+    let view = bodyEl.querySelector(`:scope > .att-reasoning-view[${OWN_ATTR}="true"]`);
+    if (!view) {
+      view = document.createElement("div");
+      view.className = "att-reasoning-view";
+      view.setAttribute(OWN_ATTR, "true");
+      nativeTextEl.insertAdjacentElement("afterend", view);
+    }
+    const contentKey = `${layout}|${entry.status}|${entry.text}`;
+    if (view.dataset.attContentKey === contentKey) return;
+    view.dataset.attContentKey = contentKey;
+
+    if (layout === "bilingual") {
+      const pairs = entry.status === "streaming"
+        ? [{ source: sourceText.trim(), translated: entry.text }]
+        : core.alignBilingualParagraphs(sourceText, entry.text);
+      view.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "att-reasoning-bilingual";
+      for (const pair of pairs) {
+        const pairEl = document.createElement("div");
+        pairEl.className = "att-reasoning-bilingual-pair";
+        const srcEl = document.createElement("div");
+        srcEl.className = "att-reasoning-bilingual-source";
+        srcEl.textContent = pair.source;
+        const dstEl = document.createElement("div");
+        dstEl.className = "att-reasoning-bilingual-target";
+        dstEl.textContent = pair.translated;
+        pairEl.append(srcEl, dstEl);
+        wrap.appendChild(pairEl);
+      }
+      view.appendChild(wrap);
+    } else {
+      view.textContent = entry.text;
+    }
+    if (entry.status === "streaming") view.scrollTop = view.scrollHeight;
+  }
+
+  function cleanupReasoningNode(node) {
+    const body = node.querySelector(".chat-reasoning-body");
+    if (!body) return;
+    body.querySelector(`:scope > .att-reasoning-bar[${OWN_ATTR}="true"]`)?.remove();
+    body.querySelector(`:scope > .att-reasoning-view[${OWN_ATTR}="true"]`)?.remove();
+    body.querySelector(".chat-reasoning-text")?.removeAttribute(HIDDEN_ATTR);
+  }
+
+  function renderReasoningNodes() {
+    const settings = getSettings();
+    const mode = settings?.mode || "off";
+    const trigger = settings?.trigger || "on-finish";
+    const layout = settings?.layout || "immersive";
+    const sig = currentSignature();
+    const allNodes = [...document.querySelectorAll(".chat-reasoning")];
+
+    if (mode === "off") {
+      for (const node of allNodes) cleanupReasoningNode(node);
+      return;
+    }
+
+    const latestByView = new Map();
+    for (const node of allNodes) {
+      const view = node.closest(".chat-view") || document.body;
+      latestByView.set(view, node);
+    }
+
+    for (const node of allNodes) {
+      const info = bridgeMod.extractReasoningInfo(node);
+      if (info.streaming) wasStreamingMap.set(node, true);
+      const body = node.querySelector(".chat-reasoning-body");
+      const nativeTextEl = body?.querySelector(".chat-reasoning-text") || null;
+      const open = Boolean(body && nativeTextEl);
+      const sourceText = info.text || "";
+      const needsTranslate = Boolean(sourceText && core.needsThinkingTranslation(sourceText, translateTo, 4));
+
+      if (!needsTranslate || info.streaming) {
+        cleanupReasoningNode(node);
+        continue;
+      }
+
+      const convId = info.conversationId || bridgeMod.findActiveConversationId() || "global";
+      const itemKey = info.itemId || core.hashText(sourceText);
+      const entryKey = `${sig}\n${convId}\n${itemKey}`;
+      const entry = reasoningEntries.get(entryKey);
+      const view = node.closest(".chat-view") || document.body;
+      const isLatest = latestByView.get(view) === node;
+
+      if (core.shouldAutoTranslateReasoning({
+        mode,
+        trigger,
+        streaming: info.streaming,
+        wasStreaming: Boolean(wasStreamingMap.get(node)),
+        isLatest,
+        open,
+        hasEntry: Boolean(entry),
+        needsTranslate
+      })) {
+        void requestReasoning(entryKey, convId, sourceText, false);
+      }
+
+      if (!open) continue;
+      const latestEntry = reasoningEntries.get(entryKey);
+      renderReasoningBar(body, entryKey, latestEntry, convId, sourceText);
+
+      const showTranslation = Boolean(latestEntry && !latestEntry.showOriginal && (latestEntry.status === "done" || latestEntry.status === "streaming") && latestEntry.text);
+      if (showTranslation) {
+        nativeTextEl.setAttribute(HIDDEN_ATTR, "true");
+        renderReasoningView(body, nativeTextEl, latestEntry, layout, sourceText);
+      } else {
+        nativeTextEl.removeAttribute(HIDDEN_ATTR);
+        body.querySelector(`:scope > .att-reasoning-view[${OWN_ATTR}="true"]`)?.remove();
+      }
+    }
+  }
+
+  function flushBatch(kind) {
+    batchTimers[kind] = null;
+    const queue = batchQueues[kind];
+    if (!queue.size) return;
+    const settings = getSettings();
+    const enabled = Boolean(settings && settings.mode !== "off" && (kind === "tool-summary" ? settings.translateToolSummary : settings.translateSessionTitle));
+    if (!enabled) { queue.clear(); return; }
+
+    const entries = [...queue.values()].slice(0, BATCH_MAX);
+    for (const item of entries) queue.delete(item.cacheKey);
+    if (queue.size > 0) batchTimers[kind] = setTimeout(() => flushBatch(kind), BATCH_DEBOUNCE_MS);
+
+    const reqSig = currentSignature();
+    const items = entries.map((entry, idx) => ({ key: String(idx), text: entry.text, conversationId: entry.conversationId }));
+    for (const entry of entries) batchInFlight.add(entry.cacheKey);
+
+    void client.translateBatch({
+      kind,
+      items,
+      to: translateTo,
+      conversationId: entries[0]?.conversationId || bridgeMod.findActiveConversationId()
+    }, settings).then((res) => {
+      if (destroyed || currentSignature() !== reqSig) return;
+      const targetMap = kind === "tool-summary" ? summaryCache : titleCache;
+      entries.forEach((entry, idx) => {
+        const translated = res?.results?.[String(idx)];
+        if (translated) targetMap.set(entry.cacheKey, translated);
+      });
+      if (typeof res?.cacheCount === "number") updateCacheCount(res.cacheCount);
+      syncInlineTranslations();
+    }).catch(() => {}).finally(() => {
+      for (const entry of entries) batchInFlight.delete(entry.cacheKey);
+    });
+  }
+
+  function enqueueBatch(kind, item) {
+    if (batchInFlight.has(item.cacheKey) || batchQueues[kind].has(item.cacheKey)) return;
+    batchQueues[kind].set(item.cacheKey, item);
+    if (!batchTimers[kind]) {
+      batchTimers[kind] = setTimeout(() => flushBatch(kind), BATCH_DEBOUNCE_MS);
+    }
+  }
+
+  function applyInlineSibling(sourceEl, translated) {
+    const next = sourceEl.nextElementSibling;
+    if (next && next.getAttribute(OWN_ATTR) === "true" && next.getAttribute("data-att-inline") === "true") {
+      if (next.textContent !== translated) next.textContent = translated;
+      sourceEl.setAttribute(HIDDEN_ATTR, "true");
+      return;
+    }
+    const clone = document.createElement(sourceEl.tagName.toLowerCase());
+    clone.className = sourceEl.className;
+    clone.setAttribute(OWN_ATTR, "true");
+    clone.setAttribute("data-att-inline", "true");
+    const origTitle = sourceEl.getAttribute("title") || sourceEl.textContent || "";
+    if (origTitle) clone.setAttribute("title", origTitle);
+    clone.textContent = translated;
+    sourceEl.setAttribute(HIDDEN_ATTR, "true");
+    sourceEl.insertAdjacentElement("afterend", clone);
+  }
+
+  function restoreInlineSibling(sourceEl) {
+    sourceEl.removeAttribute(HIDDEN_ATTR);
+    const next = sourceEl.nextElementSibling;
+    if (next && next.getAttribute(OWN_ATTR) === "true" && next.getAttribute("data-att-inline") === "true") {
+      next.remove();
+    }
+  }
+
+  function syncInlineTranslations() {
+    const settings = getSettings();
+    const active = Boolean(settings && settings.mode !== "off");
+    const sig = currentSignature();
+    const wantTools = active && Boolean(settings.translateToolSummary);
+    const wantTitles = active && Boolean(settings.translateSessionTitle);
+
+    for (const el of document.querySelectorAll(`.chat-tool-line .chat-tool-description:not([${OWN_ATTR}]), .chat-tool-run .chat-tool-summary:not([${OWN_ATTR}])`)) {
+      if (!wantTools || el.children.length > 0) {
+        restoreInlineSibling(el);
+        continue;
+      }
+      const raw = (el.textContent || "").trim();
+      if (!raw) { restoreInlineSibling(el); continue; }
+      const info = core.protectToolSummary(raw);
+      if (!info.translatable || !core.needsThinkingTranslation(info.masked, translateTo, 2)) {
+        restoreInlineSibling(el);
+        continue;
+      }
+      const cacheKey = `${sig}\n${raw}`;
+      const hit = summaryCache.get(cacheKey);
+      if (hit && hit !== raw) {
+        applyInlineSibling(el, hit);
+      } else {
+        restoreInlineSibling(el);
+        const convId = el.closest(".chat-view[data-conversation-id]")?.getAttribute("data-conversation-id") || undefined;
+        enqueueBatch("tool-summary", { cacheKey, text: raw, conversationId: convId });
+      }
+    }
+
+    for (const el of document.querySelectorAll(`.conversation-row .task-row-title:not([${OWN_ATTR}])`)) {
+      const row = el.closest(".conversation-row");
+      if (!wantTitles || !row || row.hasAttribute("data-renaming") || el.children.length > 0) {
+        restoreInlineSibling(el);
+        continue;
+      }
+      const raw = (el.textContent || "").trim();
+      if (!raw || core.shouldSkipSessionTitle(raw, translateTo)) {
+        restoreInlineSibling(el);
+        continue;
+      }
+      const cacheKey = `${sig}\n${raw}`;
+      const hit = titleCache.get(cacheKey);
+      if (hit && hit !== raw) {
+        applyInlineSibling(el, hit);
+      } else {
+        restoreInlineSibling(el);
+        const convId = row.getAttribute("data-conversation-id") || undefined;
+        enqueueBatch("session-title", { cacheKey, text: raw, conversationId: convId });
+      }
+    }
+  }
+
+  function syncTranslateToPreference() {
+    const nextTo = core.readAntumiTranslateTo();
+    if (nextTo !== translateTo) {
+      translateTo = nextTo;
+      lastSig = currentSignature();
+      reasoningEntries.clear();
+      summaryCache.clear();
+      titleCache.clear();
+      clearAllInlineOverlays();
+    }
+  }
+
+  function syncAll() {
+    if (destroyed) return;
+    if (bridgeMod.hasNativeThinkingTranslate()) {
+      settingsView.destroy();
+      clearAllInlineOverlays();
+      return;
+    }
+    syncTranslateToPreference();
+    if (!state && client.isAvailable()) void refreshState();
+    settingsView.sync();
+    renderReasoningNodes();
+    syncInlineTranslations();
+  }
+
+  function scheduleScan(delay = SCAN_DEBOUNCE_MS) {
+    if (destroyed) return;
+    if (scanTimer && delay > 0) return;
+    if (scanTimer) clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => { scanTimer = null; syncAll(); }, delay);
+  }
+
+  function isOwnNode(node) {
+    if (!node || node.nodeType !== 1) return false;
+    return node.id === styles.STYLE_ID || node.getAttribute(OWN_ATTR) === "true" || Boolean(node.closest?.(`[${OWN_ATTR}="true"]`));
+  }
+
+  function isOwnMutation(record) {
+    if (record.type === "attributes" && record.attributeName === HIDDEN_ATTR) return true;
+    if (isOwnNode(record.target)) return true;
+    if (record.type === "childList") {
+      const added = [...(record.addedNodes || [])];
+      const removed = [...(record.removedNodes || [])];
+      if ((added.length || removed.length) && added.every(isOwnNode) && removed.every(isOwnNode)) return true;
+    }
+    return false;
+  }
+
+  const mo = new MutationObserver((records) => {
+    for (let i = 0; i < records.length; i++) {
+      if (!isOwnMutation(records[i])) {
+        scheduleScan(SCAN_DEBOUNCE_MS);
+        return;
+      }
+    }
+  });
+  mo.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["aria-expanded", "data-streaming", "data-renaming", "data-conversation-id", "aria-current", "hidden"]
+  });
+
+  const onStorage = (ev) => {
+    if (!ev || ev.key === "antumi.preferences") scheduleScan(20);
+  };
+  window.addEventListener("storage", onStorage);
+
+  const prefPollTimer = setInterval(() => {
+    if (destroyed) return;
+    const nextTo = core.readAntumiTranslateTo();
+    if (nextTo !== translateTo) scheduleScan(0);
+  }, 1500);
+
+  window.__antumiThinkingTranslateSetBridge = function setBridge(cfg) {
+    client.setBridgeConfig(cfg);
+    void refreshState();
+  };
+  window.__antumiThinkingTranslateScan = syncAll;
+  window.__antumiThinkingTranslateGetState = () => state;
+  window.__antumiThinkingTranslateDestroy = function destroy() {
+    destroyed = true;
+    if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+    clearInterval(prefPollTimer);
+    for (const k of Object.keys(batchTimers)) {
+      if (batchTimers[k]) { clearTimeout(batchTimers[k]); batchTimers[k] = null; }
+      batchQueues[k].clear();
+    }
+    mo.disconnect();
+    window.removeEventListener("storage", onStorage);
+    client.close();
+    settingsView.destroy();
+    clearAllInlineOverlays();
+    styles.removeStyle();
+    delete window.__antumiThinkingTranslateSetBridge;
+    delete window.__antumiThinkingTranslateScan;
+    delete window.__antumiThinkingTranslateGetState;
+    delete window.__antumiThinkingTranslateDestroy;
+  };
+
+  if (client.isAvailable()) void refreshState();
+  scheduleScan(80);
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+document.getElementById("demoThoughtToggle")?.addEventListener("click", (e) => {
+  const body = document.getElementById("demoThoughtBody");
+  const open = body.style.display !== "none";
+  body.style.display = open ? "none" : "";
+  e.currentTarget.setAttribute("aria-expanded", String(!open));
+});
 document.getElementById("hudToggleBtn")?.addEventListener("click", () => {
   window.__antumiAgentHudOpen && window.__antumiAgentHudOpen(true);
 });
@@ -5965,7 +8692,7 @@ document.getElementById("qPopupDemoBtn")?.addEventListener("click", () => {
 });
 (function mountOrbPreviews() {
   const orbHtml = "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"UTF-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n<title>Antumi Agent Orb<\/title>\n<style>\n@keyframes orb-pulse{0%,100%{transform:scale(1);opacity:.62}50%{transform:scale(1.1);opacity:1}}\n@keyframes orb-spin{to{transform:rotate(360deg)}}\n@keyframes orb-flash{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 9px transparent}}\n:root{--bg:linear-gradient(155deg,rgba(32,40,60,.62) 0%,rgba(16,20,32,.52) 52%,rgba(24,32,48,.6) 100%);--surface:rgba(255,255,255,.08);--card:rgba(255,255,255,.07);--border:rgba(255,255,255,.26);--border-soft:rgba(255,255,255,.14);--text:#f8fafc;--sub:#cbd5e1;--muted:#94a3b8;--hover:rgba(255,255,255,.13);--glow:#64748b;--glass-spec:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.04) 38%,transparent 100%);--glass-shadow:0 18px 46px rgba(0,0,0,.46),0 2px 10px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.08)}\nhtml.is-light{--bg:linear-gradient(155deg,rgba(255,255,255,.72) 0%,rgba(241,245,252,.58) 52%,rgba(255,255,255,.68) 100%);--surface:rgba(255,255,255,.52);--card:rgba(255,255,255,.42);--border:rgba(255,255,255,.78);--border-soft:rgba(15,23,42,.1);--text:#0f172a;--sub:#334155;--muted:#64748b;--hover:rgba(15,23,42,.07);--glass-spec:linear-gradient(180deg,rgba(255,255,255,.68) 0%,rgba(255,255,255,.12) 40%,transparent 100%);--glass-shadow:0 18px 44px rgba(15,23,42,.2),0 2px 10px rgba(15,23,42,.1),inset 0 1px 1px rgba(255,255,255,.92),inset 0 -1px 1px rgba(15,23,42,.06)}\n*{box-sizing:border-box;user-select:none}\ninput,textarea{user-select:text}\nhtml,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent;font:12px/1.42 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;color:var(--text)}\n.stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}\n.orb-wrap{position:relative;display:flex;align-items:center;justify-content:center;cursor:grab;transition:transform .14s ease}\n.orb-wrap.is-orb{width:56px;height:56px}\n.orb-wrap.is-edge-v{width:42px;height:158px}\n.orb-wrap.is-edge-h{width:158px;height:42px}\n.orb-wrap.is-dragging{cursor:grabbing;transform:scale(1.04)}\n.orb-wrap[data-tone=\"running\"]{--glow:#22c55e}\n.orb-wrap[data-tone=\"awaiting\"]{--glow:#f59e0b}\n.orb-wrap[data-tone=\"error\"]{--glow:#ef4444}\n.orb-wrap[data-tone=\"idle\"]{--glow:#64748b}\n.orb-halo{display:none}\n.orb-core{width:100%;height:100%;border-radius:999px;background:var(--bg);border:1.5px solid color-mix(in srgb,var(--glow) 52%,var(--border));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.48),inset 0 -1px 2px rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;overflow:hidden;transition:transform .14s ease,border-color .2s ease}\n.orb-core::before{content:\"\";position:absolute;inset:0;border-radius:inherit;background:var(--glass-spec);pointer-events:none}\n.orb-wrap.is-edge-h .orb-core{flex-direction:row;gap:6px;padding:0 10px}\n.orb-wrap.is-edge-v .orb-core{flex-direction:column;gap:6px;padding:10px 0}\n.orb-wrap.is-flash .orb-core{animation:orb-flash .9s ease 2}\n.orb-wrap:hover .orb-core{transform:scale(1.03)}\n.orb-ring{position:absolute;inset:-2px;border-radius:999px;border:2px solid transparent;border-top-color:var(--glow);opacity:0;pointer-events:none}\n.orb-wrap.is-orb[data-tone=\"running\"] .orb-ring{opacity:.95;animation:orb-spin 1.25s linear infinite}\n.orb-dots{display:flex;align-items:center;justify-content:center;gap:3px;position:relative;z-index:1}\n.orb-wrap.is-orb .orb-dots{gap:0}\n.orb-wrap.is-orb .orb-av-mini{width:22px;height:22px;margin-left:-3px;border:none}\n.orb-wrap.is-orb .orb-av-mini:first-child{margin-left:0}\n.orb-wrap.is-edge-v .orb-dots{flex-direction:column}\n.orb-av-mini{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;overflow:visible;padding:3px}\n.orb-av-mini.is-running::after{content:\"\";position:absolute;inset:-2px;border-radius:50%;border:1.5px solid transparent;border-top-color:currentColor;animation:orb-spin 1.1s linear infinite}\n.orb-av-img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;position:relative;z-index:1}\n.av-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}\n.q-tip{position:fixed;z-index:9999;pointer-events:none;padding:6px 10px;border-radius:10px;background:rgba(24,24,28,.94);color:#f1f5f9;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:11px;line-height:1.5;white-space:pre;display:none}\n.q-tip.is-show{display:block}\n.orb-label{font-size:9.5px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;position:relative;z-index:1}\n.orb-badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--glow);color:#0b0f17;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.42)}\n.orb-badge.is-show{display:inline-flex}\n.panel{display:none;width:100%;height:100%;padding:8px}\n.stage.is-expanded .orb-wrap{display:none}\n.stage.is-expanded .panel{display:flex}\n.panel-card{width:100%;height:100%;border-radius:20px;background:var(--bg);border:1px solid var(--border);box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 1px rgba(255,255,255,.1);display:flex;flex-direction:column;overflow:hidden;position:relative}\n.panel-card::before{content:\"\";position:absolute;inset:0;border-radius:inherit;background:var(--glass-spec);pointer-events:none;z-index:0}\n.panel-card>*{position:relative;z-index:1}\n.p-head{padding:10px 12px 8px;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}\n.p-title-wrap{display:flex;align-items:center;gap:7px;min-width:0}\n.p-live{width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow);flex-shrink:0}\n.p-title{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.p-btns{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}\n.p-btn{border:1px solid var(--border-soft);background:transparent;color:var(--sub);height:24px;min-width:24px;padding:0 6px;border-radius:7px;font:inherit;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}\n.p-btn:hover{background:var(--hover);color:var(--text)}\n.p-stats{padding:7px 12px;border-bottom:1px solid var(--border-soft);display:flex;flex-direction:column;gap:6px;flex-shrink:0}\n.p-stats-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--sub)}\n.p-agents{display:inline-flex;align-items:center;gap:4px}\n.p-av{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;overflow:visible;padding:3px}\n.p-q-ico{width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:3px;object-fit:cover}\n.p-quotas{display:flex;gap:6px}\n.p-q{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}\n.p-q-top{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums}\n.p-q-bar{height:4px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden}\n.p-q-fill{height:100%;border-radius:999px;background:#38bdf8}\n.p-filters{display:flex;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--border-soft);flex-shrink:0;overflow-x:auto}\n.p-filter{border:none;background:transparent;color:var(--sub);padding:3px 8px;border-radius:7px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}\n.p-filter:hover{background:var(--hover);color:var(--text)}\n.p-filter.is-active{background:rgba(59,130,246,.22);color:var(--text);font-weight:650}\n.p-list{flex:1;min-height:0;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.28) transparent}\n.p-item{border:1px solid var(--border-soft);background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);border-radius:13px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);transition:border-color .14s,background .14s}\n.p-item:hover{border-color:var(--border)}\n.p-item.is-awaiting{border-color:rgba(245,158,11,.42);background:rgba(245,158,11,.06)}\n.p-item.is-error{border-color:rgba(239,68,68,.42);background:rgba(239,68,68,.06)}\n.p-item-top{display:flex;align-items:center;justify-content:space-between;gap:6px}\n.p-item-who{display:inline-flex;align-items:center;gap:6px;min-width:0;font-weight:650;font-size:11.5px}\n.p-item-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.p-item-time{font-size:10px;color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums}\n.p-item-sub{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.p-item-sum{font-size:11px;color:var(--sub);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.p-item-sum.is-expanded{display:block;-webkit-line-clamp:unset;max-height:170px;overflow-y:auto}\n.p-item-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:2px;font-size:10.5px}\n.p-st{padding:1px 6px;border-radius:999px;font-weight:600;font-size:10px}\n.p-st.is-running{color:#38bdf8;background:rgba(56,189,248,.16)}\n.p-st.is-awaiting{color:#fbbf24;background:rgba(245,158,11,.18)}\n.p-st.is-error{color:#f87171;background:rgba(239,68,68,.18)}\n.p-st.is-done{color:#34d399;background:rgba(16,185,129,.14)}\n.p-st.is-cancelled,.p-st.is-idle{color:var(--muted);background:rgba(148,163,184,.14)}\n.p-link{border:none;background:transparent;color:#60a5fa;padding:1px 4px;border-radius:5px;font:inherit;font-size:10.5px;cursor:pointer}\n.p-link:hover{background:rgba(96,165,250,.16)}\n.p-cancel{border:1px solid rgba(239,68,68,.38);background:rgba(239,68,68,.1);color:#f87171;padding:1px 7px;border-radius:6px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}\n.p-cancel.is-armed{background:#ef4444;color:#fff;border-color:#ef4444}\n.p-qbox{margin-top:4px;padding:7px 8px;border-radius:8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.32);display:flex;flex-direction:column;gap:5px}\n.p-qtext{font-size:11px;color:var(--text);font-weight:500}\n.p-qopts{display:flex;flex-wrap:wrap;gap:4px}\n.p-qopt{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:3px 7px;border-radius:6px;font:inherit;font-size:10.5px;cursor:pointer}\n.p-qopt:hover{border-color:#f59e0b;color:#fbbf24}\n.p-qform{display:flex;gap:5px}\n.p-qinput{flex:1;min-width:0;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:4px 7px;border-radius:7px;font:inherit;font-size:11px;outline:none}\n.p-qinput:focus{border-color:#38bdf8}\n.p-qsend{border:none;background:#2563eb;color:#fff;padding:4px 9px;border-radius:7px;font:inherit;font-size:10.5px;font-weight:600;cursor:pointer}\n.p-qsend:disabled{opacity:.5;cursor:not-allowed}\n.p-empty{padding:44px 12px;text-align:center;color:var(--muted);font-size:11.5px}\n.p-toast{padding:4px 12px;font-size:10.5px;color:#38bdf8;background:rgba(56,189,248,.1);border-top:1px solid rgba(56,189,248,.22);display:none}\n.p-toast.is-show{display:block}\n.p-foot{padding:8px 10px;border-top:1px solid var(--border-soft);display:flex;gap:6px;flex-shrink:0}\n.p-open{flex:1;border:none;border-radius:8px;background:#2563eb;color:#fff;padding:6px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}\n.p-open:hover{background:#1d4ed8}\n\n<\/style>\n<\/head>\n<body>\n<div class=\"stage\" id=\"stage\">\n  <div class=\"orb-wrap is-orb\" id=\"orb\" data-tone=\"idle\" title=\"Antumi 多 Agent 协同（点击或悬停展开控制 · 拖动贴边 · 右键菜单）\">\n    <div class=\"orb-halo\"><\/div>\n    <div class=\"orb-core\">\n      <div class=\"orb-ring\"><\/div>\n      <div class=\"orb-dots\" id=\"orbDots\"><\/div>\n      <div class=\"orb-label\" id=\"orbLabel\">协同<\/div>\n    <\/div>\n    <span class=\"orb-badge\" id=\"orbBadge\"><\/span>\n  <\/div>\n\n  <div class=\"panel\" id=\"panel\">\n    <div class=\"panel-card\" id=\"panelCard\">\n      <div class=\"p-head\">\n        <div class=\"p-title-wrap\">\n          <span class=\"p-live\" id=\"panelLive\"><\/span>\n          <span class=\"p-title\">Antumi 协同 HUD<\/span>\n        <\/div>\n        <div class=\"p-btns\">\n          <button type=\"button\" class=\"p-btn\" id=\"btnStyle\" title=\"切换悬浮球 / 边缘条形态\">◎<\/button>\n          <button type=\"button\" class=\"p-btn\" id=\"btnRefresh\" title=\"立即刷新\">↻<\/button>\n          <button type=\"button\" class=\"p-btn\" id=\"btnCollapse\" title=\"收起\">✕<\/button>\n        <\/div>\n      <\/div>\n      <div class=\"p-stats\">\n        <div class=\"p-stats-row\">\n          <span id=\"panelStat\">正在读取…<\/span>\n          <span class=\"p-agents\" id=\"panelAgents\"><\/span>\n        <\/div>\n        <div class=\"p-quotas\" id=\"panelQuotas\"><\/div>\n      <\/div>\n      <div class=\"p-filters\" id=\"panelFilters\"><\/div>\n      <div class=\"p-list\" id=\"panelList\"><\/div>\n      <div class=\"p-toast\" id=\"panelToast\"><\/div>\n      <div class=\"p-foot\">\n        <button type=\"button\" class=\"p-open\" id=\"btnOpenMain\">在 Antumi 打开分支时间线 ↗<\/button>\n      <\/div>\n    <\/div>\n  <\/div>\n  <div class=\"q-tip\" id=\"qTip\"><\/div>\n<\/div>\n<script>\n(function (root) {\n  \"use strict\";\n\n  const AGENT_THEMES = Object.freeze({\n    antigravity: { label: \"Antigravity\", short: \"AG\", color: \"#38bdf8\", bg: \"rgba(56,189,248,.18)\" },\n    codex: { label: \"Codex\", short: \"CD\", color: \"#22c55e\", bg: \"rgba(34,197,94,.18)\" },\n    claude: { label: \"Claude\", short: \"CL\", color: \"#f97316\", bg: \"rgba(249,115,22,.18)\" },\n    deepseek: { label: \"DeepSeek\", short: \"DS\", color: \"#818cf8\", bg: \"rgba(129,140,248,.18)\" },\n    gemini: { label: \"Gemini\", short: \"GM\", color: \"#60a5fa\", bg: \"rgba(96,165,250,.18)\" },\n    kimi: { label: \"Kimi\", short: \"KM\", color: \"#fb7185\", bg: \"rgba(251,113,133,.18)\" },\n    opencode: { label: \"OpenCode\", short: \"OC\", color: \"#14b8a6\", bg: \"rgba(20,184,166,.18)\" },\n    cursor: { label: \"Cursor\", short: \"CR\", color: \"#eab308\", bg: \"rgba(234,179,8,.18)\" },\n    squad: { label: \"团队\", short: \"SQ\", color: \"#a855f7\", bg: \"rgba(168,85,247,.18)\" },\n    task: { label: \"任务\", short: \"TK\", color: \"#06b6d4\", bg: \"rgba(6,182,212,.18)\" },\n    user: { label: \"你\", short: \"你\", color: \"#94a3b8\", bg: \"rgba(148,163,184,.18)\" },\n    unknown: { label: \"Agent\", short: \"AI\", color: \"#94a3b8\", bg: \"rgba(148,163,184,.18)\" }\n  });\n\n  function normAgentKey(raw) {\n    const s = String(raw || \"\").toLowerCase().trim();\n    if (!s) return \"unknown\";\n    if (s.includes(\"antigravity\") || s === \"agy\") return \"antigravity\";\n    if (s.includes(\"codex\") || s.includes(\"openai\") || s.includes(\"gpt\")) return \"codex\";\n    if (s.includes(\"claude\") || s.includes(\"anthropic\")) return \"claude\";\n    if (s.includes(\"deepseek\") || s.includes(\"dsh\")) return \"deepseek\";\n    if (s.includes(\"gemini\")) return \"gemini\";\n    if (s.includes(\"kimi\")) return \"kimi\";\n    if (s.includes(\"opencode\")) return \"opencode\";\n    if (s.includes(\"cursor\")) return \"cursor\";\n    if (s.includes(\"squad\")) return \"squad\";\n    if (s.includes(\"task\")) return \"task\";\n    if (s === \"user\") return \"user\";\n    return s;\n  }\n\n  function getAgentMeta(rawAgent) {\n    const s = String(rawAgent || \"\").toLowerCase().trim();\n    if (!s) return AGENT_THEMES.unknown;\n    if (AGENT_THEMES[s]) return AGENT_THEMES[s];\n    const key = normAgentKey(s);\n    if (AGENT_THEMES[key]) return AGENT_THEMES[key];\n    const clean = String(rawAgent).trim();\n    return { label: clean, short: clean.slice(0, 2).toUpperCase(), color: \"#94a3b8\", bg: \"rgba(148,163,184,.18)\" };\n  }\n\n  const api = { AGENT_THEMES, normAgentKey, getAgentMeta };\n  if (typeof module !== \"undefined\" && module.exports) module.exports = api;\n  if (root) {\n    root.__antumiShared = root.__antumiShared || {};\n    root.__antumiShared.agentMeta = api;\n  }\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n\n<\/script>\n<script>\n(function (root) {\n  \"use strict\";\n\n  const svgUri = (s) => `data:image/svg+xml;utf8,${encodeURIComponent(s)}`;\n\n  const MODEL_ICONS = Object.freeze({\n    antigravity: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"ag\" x1=\"0\" y1=\"0\" x2=\"0.15\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#ef4444\"/><stop offset=\"28%\" stop-color=\"#f59e0b\"/><stop offset=\"55%\" stop-color=\"#10b981\"/><stop offset=\"80%\" stop-color=\"#3b82f6\"/><stop offset=\"100%\" stop-color=\"#6366f1\"/><\/linearGradient><\/defs><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M7.5 24c3.6-2.4 5.2-13.5 8.5-15.5 3.3 2 4.9 13.1 8.5 15.5-2.8-1-4.8-6.4-8.5-6.4s-5.7 5.4-8.5 6.4z\" fill=\"url(#ag)\"/><\/svg>'),\n    codex: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path fill=\"#18181b\" d=\"M23.5 14.2a4.6 4.6 0 0 0-.4-3.8 4.7 4.7 0 0 0-5-2.2 4.6 4.6 0 0 0-3.5-1.5 4.7 4.7 0 0 0-4.5 3.2 4.6 4.6 0 0 0-3.1 2.2 4.7 4.7 0 0 0 .6 5.5 4.6 4.6 0 0 0 .4 3.8 4.7 4.7 0 0 0 5 2.2 4.6 4.6 0 0 0 3.5 1.5 4.7 4.7 0 0 0 4.5-3.2 4.6 4.6 0 0 0 3.1-2.2 4.7 4.7 0 0 0-.6-5.5zm-7 9.6a3.5 3.5 0 0 1-2.2-.8l.1-.1 3.7-2.1a.6.6 0 0 0 .3-.5v-5.2l1.6.9v4.3a3.5 3.5 0 0 1-3.5 3.5zm-7.5-3.2a3.5 3.5 0 0 1-.4-2.3l.1.1 3.7 2.1a.6.6 0 0 0 .6 0l4.5-2.6v1.8l-3.7 2.1a3.5 3.5 0 0 1-4.8-1.2zm-1-8.1a3.5 3.5 0 0 1 1.8-1.5v4.4a.6.6 0 0 0 .3.5l4.5 2.6-1.6.9-3.7-2.1a3.5 3.5 0 0 1-1.3-4.8zm12.8 3-4.5-2.6 1.6-.9 3.7 2.1a3.5 3.5 0 0 1-.5 6.3V16a.6.6 0 0 0-.3-.5zm1.5-2.4-.1-.1-3.7-2.1a.6.6 0 0 0-.6 0l-4.5 2.6v-1.8l3.7-2.1a3.5 3.5 0 0 1 5.2 3.4zm-9.8 3.2-1.6-.9v-4.3a3.5 3.5 0 0 1 5.7-2.7l-.1.1-3.7 2.1a.6.6 0 0 0-.3.5v5.2zm.9-1.8 2-1.2 2 1.2v2.3l-2 1.2-2-1.2v-2.3z\"/><\/svg>'),\n    claude: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><g stroke=\"#d97757\" stroke-width=\"2\" stroke-linecap=\"round\"><line x1=\"16\" y1=\"6.5\" x2=\"16\" y2=\"25.5\"/><line x1=\"6.5\" y1=\"16\" x2=\"25.5\" y2=\"16\"/><line x1=\"9.2\" y1=\"9.2\" x2=\"22.8\" y2=\"22.8\"/><line x1=\"22.8\" y1=\"9.2\" x2=\"9.2\" y2=\"22.8\"/><line x1=\"11.5\" y1=\"7.6\" x2=\"20.5\" y2=\"24.4\"/><line x1=\"24.4\" y1=\"11.5\" x2=\"7.6\" y2=\"20.5\"/><\/g><\/svg>'),\n    gemini: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"gm\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#1e3a8a\"/><stop offset=\"55%\" stop-color=\"#312e81\"/><stop offset=\"100%\" stop-color=\"#581c87\"/><\/linearGradient><\/defs><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"5\" y=\"5\" width=\"22\" height=\"22\" rx=\"6\" fill=\"url(#gm)\"/><path d=\"M12 11.5l6.5 4.5-6.5 4.5\" fill=\"none\" stroke=\"#60a5fa\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>'),\n    codebuddy: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"5.5\" y=\"5.5\" width=\"21\" height=\"21\" rx=\"6\" fill=\"#18181b\"/><path d=\"M11 21c1-3.5 3.5-5.5 6.5-5.5 2 0 3.5 1 4.5 2.5l-2.5 3.5h-8.5z\" fill=\"#fff\"/><circle cx=\"14.5\" cy=\"12\" r=\"2.2\" fill=\"#fff\"/><path d=\"M19.5 10.5l3 2.5-3 2.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>'),\n    codearts: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"ca\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#3b82f6\"/><stop offset=\"45%\" stop-color=\"#a855f7\"/><stop offset=\"75%\" stop-color=\"#f97316\"/><stop offset=\"100%\" stop-color=\"#10b981\"/><\/linearGradient><\/defs><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M10 9.5h12l-6 6.5 6 6.5H10l6-6.5z\" fill=\"none\" stroke=\"url(#ca)\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/><\/svg>'),\n    trae: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"6\" y=\"8.5\" width=\"20\" height=\"15\" rx=\"3.5\" fill=\"#18181b\"/><rect x=\"8.5\" y=\"11\" width=\"15\" height=\"10\" rx=\"2\" fill=\"#fff\"/><circle cx=\"13\" cy=\"16\" r=\"1.6\" fill=\"#18181b\"/><circle cx=\"19\" cy=\"16\" r=\"1.6\" fill=\"#18181b\"/><\/svg>'),\n    omp: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M8.5 11.5h15M13 11.5v11.5M19 11.5v11.5\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><\/svg>'),\n    hermes: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M10.5 8.5v15M21.5 8.5v15M10.5 16h11\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"3.2\" stroke-linecap=\"square\"/><\/svg>'),\n    workbuddy: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><circle cx=\"16\" cy=\"16\" r=\"10.5\" fill=\"#10b981\"/><path d=\"M9.5 18.5l8-8M13.5 22.5l8-8\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><\/svg>'),\n    minimax: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M9 22.5V10.5l7 7.5 7-7.5v12\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>'),\n    cursor: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><polygon points=\"16,6 25,11 25,21 16,26 7,21 7,11\" fill=\"#18181b\"/><polygon points=\"16,6 25,11 16,16 7,11\" fill=\"#3f3f46\"/><polygon points=\"16,16 25,11 25,21 16,26\" fill=\"#e4e4e7\"/><\/svg>'),\n    opencode: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"9\" y=\"7\" width=\"14\" height=\"18\" rx=\"1.5\" fill=\"#18181b\"/><rect x=\"12.5\" y=\"10.5\" width=\"7\" height=\"11\" fill=\"#a1a1aa\"/><rect x=\"12.5\" y=\"15.5\" width=\"7\" height=\"6\" fill=\"#e4e4e7\"/><\/svg>'),\n    pi: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><rect x=\"9\" y=\"8\" width=\"5\" height=\"5\" fill=\"#18181b\"/><rect x=\"14\" y=\"8\" width=\"5\" height=\"5\" fill=\"#18181b\"/><rect x=\"19\" y=\"13\" width=\"4\" height=\"5\" fill=\"#18181b\"/><rect x=\"9\" y=\"13\" width=\"5\" height=\"5\" fill=\"#18181b\"/><rect x=\"9\" y=\"18\" width=\"5\" height=\"6\" fill=\"#18181b\"/><rect x=\"14\" y=\"18\" width=\"5\" height=\"4\" fill=\"#18181b\"/><\/svg>'),\n    deepseek: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M7.5 18.5c2-5.5 7.5-8 13-5.5-1.3 1.2-1.7 2.6-1.1 4.1 1.6.4 3-.1 4.1-1.2-.9 4.5-5.3 7-10.5 6.5-2.6-.2-4.6-1.5-5.5-3.9z\" fill=\"#4f46e5\"/><circle cx=\"17\" cy=\"15\" r=\"1.2\" fill=\"#fff\"/><\/svg>'),\n    zcode: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M9.5 10h13l-13 12h13\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"3\" stroke-linecap=\"square\" stroke-linejoin=\"round\"/><\/svg>'),\n    kimi: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M10.5 9.5v13M20 9.5l-7 6.5 7.5 6.5\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"22.5\" cy=\"9.5\" r=\"1.8\" fill=\"#18181b\"/><\/svg>'),\n    qoder: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><circle cx=\"14\" cy=\"15.5\" r=\"5.5\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.1\"/><circle cx=\"18\" cy=\"16.5\" r=\"5.5\" fill=\"none\" stroke=\"#18181b\" stroke-width=\"2.1\"/><\/svg>'),\n    kiro: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><path d=\"M10 15a6 6 0 0 1 12 0v8l-3-2-3 2-3-2-3 2z\" fill=\"#18181b\"/><circle cx=\"14\" cy=\"15\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"18\" cy=\"15\" r=\"1.2\" fill=\"#fff\"/><\/svg>'),\n    doubao: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"db\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#dbeafe\"/><stop offset=\"100%\" stop-color=\"#bfdbfe\"/><\/linearGradient><\/defs><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"url(#db)\"/><circle cx=\"16\" cy=\"13.5\" r=\"5\" fill=\"#1f2937\"/><circle cx=\"16\" cy=\"14\" r=\"3.6\" fill=\"#fde68a\"/><path d=\"M9.5 25c1.2-4 3.8-6 6.5-6s5.3 2 6.5 6\" fill=\"#3b82f6\"/><\/svg>'),\n    xiaohuanxiong: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><circle cx=\"10.5\" cy=\"11\" r=\"2.6\" fill=\"#1e3a8a\"/><circle cx=\"21.5\" cy=\"11\" r=\"2.6\" fill=\"#1e3a8a\"/><ellipse cx=\"16\" cy=\"17\" rx=\"8\" ry=\"6.2\" fill=\"#e2e8f0\" stroke=\"#1e3a8a\" stroke-width=\"1.6\"/><ellipse cx=\"13\" cy=\"16.5\" rx=\"2.3\" ry=\"1.6\" fill=\"#1e3a8a\"/><ellipse cx=\"19\" cy=\"16.5\" rx=\"2.3\" ry=\"1.6\" fill=\"#1e3a8a\"/><circle cx=\"13\" cy=\"16.5\" r=\".7\" fill=\"#fff\"/><circle cx=\"19\" cy=\"16.5\" r=\".7\" fill=\"#fff\"/><circle cx=\"16\" cy=\"19.2\" r=\"1.1\" fill=\"#1e3a8a\"/><\/svg>'),\n    penguin: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#fff\"/><ellipse cx=\"16\" cy=\"17\" rx=\"6.2\" ry=\"7.8\" fill=\"#18181b\"/><ellipse cx=\"16\" cy=\"18.2\" rx=\"3.8\" ry=\"5.2\" fill=\"#fff\"/><circle cx=\"14.4\" cy=\"12.5\" r=\".9\" fill=\"#fff\"/><circle cx=\"17.6\" cy=\"12.5\" r=\".9\" fill=\"#fff\"/><polygon points=\"15,14 17,14 16,15.5\" fill=\"#f59e0b\"/><\/svg>'),\n    squad: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#9333ea\"/><circle cx=\"16\" cy=\"12\" r=\"3\" fill=\"#fff\"/><circle cx=\"10.2\" cy=\"19.5\" r=\"2.5\" fill=\"#e9d5ff\"/><circle cx=\"21.8\" cy=\"19.5\" r=\"2.5\" fill=\"#e9d5ff\"/><path d=\"M12.2 18l2.5-3.8M19.8 18l-2.5-3.8\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><\/svg>'),\n    task: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#0891b2\"/><path d=\"M10.5 16.5l3.6 3.6 7.4-7.8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>'),\n    default: svgUri('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"16\" fill=\"#475569\"/><path d=\"M16 8.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z\" fill=\"#fff\"/><\/svg>')\n  });\n\n  const VISUAL_RULES = [\n    [[\"antigravity\"], MODEL_ICONS.antigravity, \"#38bdf8\", \"rgba(56,189,248,.22)\"],\n    [[\"codex\", \"openai\", \"gpt\"], MODEL_ICONS.codex, \"#22c55e\", \"rgba(34,197,94,.22)\"],\n    [[\"claude\", \"anthropic\"], MODEL_ICONS.claude, \"#f97316\", \"rgba(249,115,22,.22)\"],\n    [[\"gemini\"], MODEL_ICONS.gemini, \"#60a5fa\", \"rgba(96,165,250,.22)\"],\n    [[\"codebuddy\"], MODEL_ICONS.codebuddy, \"#94a3b8\", \"rgba(148,163,184,.22)\"],\n    [[\"codearts\"], MODEL_ICONS.codearts, \"#a855f7\", \"rgba(168,85,247,.22)\"],\n    [[\"trae\"], MODEL_ICONS.trae, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"omp\"], MODEL_ICONS.omp, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"hermes\"], MODEL_ICONS.hermes, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"workbuddy\"], MODEL_ICONS.workbuddy, \"#10b981\", \"rgba(16,185,129,.22)\"],\n    [[\"minimax\", \"mcode\"], MODEL_ICONS.minimax, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"cursor\"], MODEL_ICONS.cursor, \"#94a3b8\", \"rgba(148,163,184,.22)\"],\n    [[\"opencode\"], MODEL_ICONS.opencode, \"#14b8a6\", \"rgba(20,184,166,.22)\"],\n    [[\"deepseek\", \"dsh\"], MODEL_ICONS.deepseek, \"#818cf8\", \"rgba(129,140,248,.22)\"],\n    [[\"zcode\"], MODEL_ICONS.zcode, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"kimi\"], MODEL_ICONS.kimi, \"#fb7185\", \"rgba(251,113,133,.22)\"],\n    [[\"qoder\"], MODEL_ICONS.qoder, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"kiro\"], MODEL_ICONS.kiro, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"doubao\", \"豆包\"], MODEL_ICONS.doubao, \"#3b82f6\", \"rgba(59,130,246,.22)\"],\n    [[\"xiaohuanxiong\", \"box-agent\", \"小浣熊\"], MODEL_ICONS.xiaohuanxiong, \"#1d4ed8\", \"rgba(29,78,216,.22)\"],\n    [[\"penguin\"], MODEL_ICONS.penguin, \"#64748b\", \"rgba(100,116,139,.22)\"],\n    [[\"squad\"], MODEL_ICONS.squad, \"#a855f7\", \"rgba(168,85,247,.22)\"],\n    [[\"task\"], MODEL_ICONS.task, \"#06b6d4\", \"rgba(6,182,212,.22)\"]\n  ];\n\n  function getAgentVisual(raw) {\n    const s = String(raw || \"\").toLowerCase();\n    for (const [keys, icon, color, bg] of VISUAL_RULES) {\n      if (keys.some((k) => s.includes(k))) return { icon, color, bg };\n    }\n    if (s === \"pi\" || s.includes(\"pi-coding\")) return { icon: MODEL_ICONS.pi, color: \"#64748b\", bg: \"rgba(100,116,139,.22)\" };\n    return { icon: MODEL_ICONS.default, color: \"#94a3b8\", bg: \"rgba(148,163,184,.22)\" };\n  }\n\n  function getModelIconUri(raw) {\n    return getAgentVisual(raw).icon;\n  }\n\n  const api = { MODEL_ICONS, getAgentVisual, getModelIconUri };\n  if (typeof module !== \"undefined\" && module.exports) module.exports = api;\n  if (root) {\n    root.__antumiShared = root.__antumiShared || {};\n    root.__antumiShared.modelIcons = api;\n  }\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n\n<\/script>\n<script>\n(function (root) {\n  \"use strict\";\n\n  function hasOpenQuestions(questions) {\n    return Array.isArray(questions) && questions.some((q) => q && (q.open || q.answer == null));\n  }\n\n  function hasWaitingPayload(waiting) {\n    if (!waiting) return false;\n    if (Array.isArray(waiting)) return waiting.length > 0;\n    if (typeof waiting === \"object\") return Object.keys(waiting).length > 0;\n    return !!waiting;\n  }\n\n  function classifyState(state, waiting, error, questions) {\n    const s = String(state || \"\").toLowerCase().trim();\n    if (s === \"failed\" || s === \"error\" || (error && String(error).trim() && s !== \"completed\" && s !== \"done\")) return \"error\";\n    if (s === \"cancelled\" || s === \"canceled\" || s === \"abandoned\") return \"cancelled\";\n    if (s === \"awaiting\" || s === \"paused\" || hasOpenQuestions(questions) || (hasWaitingPayload(waiting) && ![\"completed\", \"done\", \"accepted\"].includes(s))) return \"awaiting\";\n    if ([\"running\", \"starting\", \"queued\", \"in_progress\", \"active\", \"streaming\", \"pending\"].includes(s)) return \"running\";\n    if ([\"completed\", \"done\", \"accepted\", \"finished\", \"settled\"].includes(s)) return \"done\";\n    return \"idle\";\n  }\n\n  function stateLabel(status, isDiscussion) {\n    if (status === \"running\") return \"进行中\";\n    if (status === \"awaiting\") return isDiscussion ? \"已暂停\" : \"等待回复\";\n    if (status === \"error\") return \"出错\";\n    if (status === \"cancelled\") return \"已取消\";\n    if (status === \"done\") return isDiscussion ? \"已完成\" : \"已回复\";\n    return \"空闲\";\n  }\n\n  function toneColor(tone) {\n    if (tone === \"error\") return \"#ef4444\";\n    if (tone === \"awaiting\") return \"#f59e0b\";\n    if (tone === \"running\") return \"#22c55e\";\n    return \"#64748b\";\n  }\n\n  function formatDuration(ms) {\n    const v = Math.max(0, Number(ms) || 0);\n    if (v < 1000) return \"<1s\";\n    const sec = Math.round(v / 1000);\n    if (sec < 60) return `${sec}s`;\n    const min = Math.floor(sec / 60);\n    const remSec = sec % 60;\n    if (min < 60) return remSec >= 10 && min < 5 ? `${min}分${remSec}秒` : `${min} 分钟`;\n    const hr = Math.floor(min / 60);\n    const remMin = min % 60;\n    return remMin ? `${hr}小时${remMin}分` : `${hr} 小时`;\n  }\n\n  function formatClock(ts) {\n    const n = Number(ts);\n    if (!n || !Number.isFinite(n)) return \"\";\n    const d = new Date(n);\n    if (Number.isNaN(d.getTime())) return \"\";\n    return `${String(d.getHours()).padStart(2, \"0\")}:${String(d.getMinutes()).padStart(2, \"0\")}`;\n  }\n\n  function formatShortDateClock(ts, nowMs) {\n    const n = Number(ts);\n    if (!n || !Number.isFinite(n)) return \"\";\n    const d = new Date(n);\n    if (Number.isNaN(d.getTime())) return \"\";\n    const now = new Date(nowMs || Date.now());\n    const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();\n    const hm = formatClock(n);\n    return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;\n  }\n\n  function buildSummaryText(raw, maxLen = 110) {\n    const oneLine = String(raw || \"\").replace(/\\s+/g, \" \").trim();\n    if (!oneLine) return \"\";\n    return oneLine.length <= maxLen ? oneLine : `${oneLine.slice(0, maxLen)}…`;\n  }\n\n  function escapeHtml(s) {\n    return String(s).replace(/[&<>\"']/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\" }[c]));\n  }\n\n  const api = {\n    hasOpenQuestions,\n    hasWaitingPayload,\n    classifyState,\n    stateLabel,\n    toneColor,\n    formatDuration,\n    formatClock,\n    formatShortDateClock,\n    buildSummaryText,\n    escapeHtml\n  };\n  if (typeof module !== \"undefined\" && module.exports) module.exports = api;\n  if (root) {\n    root.__antumiShared = root.__antumiShared || {};\n    root.__antumiShared.collabStatus = api;\n  }\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n\n<\/script>\n<script>\n(function (root) {\n  \"use strict\";\n\n  const api = window.orbApi;\n  const shared = root.__antumiShared || {};\n  const normAgentKey = shared.agentMeta?.normAgentKey || ((v) => String(v || \"\").toLowerCase());\n  const getAgentVisual = shared.modelIcons?.getAgentVisual || (() => ({ icon: \"\", color: \"#94a3b8\", bg: \"rgba(148,163,184,.22)\" }));\n  const stateLabel = shared.collabStatus?.stateLabel || ((s) => s);\n  const formatClock = shared.collabStatus?.formatClock || (() => \"\");\n  const toneColor = shared.collabStatus?.toneColor || (() => \"#64748b\");\n\n  const stage = document.getElementById(\"stage\");\n  const orb = document.getElementById(\"orb\");\n  const orbDots = document.getElementById(\"orbDots\");\n  const orbLabel = document.getElementById(\"orbLabel\");\n  const orbBadge = document.getElementById(\"orbBadge\");\n  const panelCard = document.getElementById(\"panelCard\");\n  const panelLive = document.getElementById(\"panelLive\");\n  const panelStat = document.getElementById(\"panelStat\");\n  const panelAgents = document.getElementById(\"panelAgents\");\n  const panelQuotas = document.getElementById(\"panelQuotas\");\n  const panelFilters = document.getElementById(\"panelFilters\");\n  const panelList = document.getElementById(\"panelList\");\n  const panelToast = document.getElementById(\"panelToast\");\n  const btnStyle = document.getElementById(\"btnStyle\");\n  const qTip = document.getElementById(\"qTip\");\n\n  let lastPayload = null;\n  let filter = \"all\";\n  let hoverExpand = true;\n  let curStyle = \"orb\";\n  const expandedIds = new Set();\n  const armedCancels = new Map();\n  let hoverTimer = null;\n  let toastTimer = null;\n\n  function makeAvatarImg(meta, alt) {\n    const img = document.createElement(\"img\");\n    img.className = \"orb-av-img\";\n    img.src = meta.icon;\n    img.alt = alt || \"model\";\n    img.draggable = false;\n    return img;\n  }\n\n  function buildQuotaMap(quotas) {\n    const map = new Map();\n    if (!Array.isArray(quotas)) return map;\n    for (const q of quotas) {\n      if (!q?.agent) continue;\n      const k = normAgentKey(q.agent);\n      let entry = map.get(k);\n      if (!entry) { entry = { session: null, weekly: null }; map.set(k, entry); }\n      if (String(q.windowKind || \"session\").toLowerCase().includes(\"week\")) entry.weekly = q;\n      else entry.session = q;\n    }\n    return map;\n  }\n\n  function quotaColor(rem) {\n    return rem <= 15 ? \"#ef4444\" : rem <= 35 ? \"#f59e0b\" : \"#e2e8f0\";\n  }\n\n  function quotaTooltipText(agentName, qInfo) {\n    const lines = [];\n    if (qInfo?.session) lines.push(`5 小时限额 · 剩余 ${qInfo.session.remaining}%`);\n    if (qInfo?.weekly) lines.push(`每周限额 · 剩余 ${qInfo.weekly.remaining}%`);\n    return lines.length ? lines.join(\"\\n\") : String(agentName || \"Agent\");\n  }\n\n  function makeQuotaRingSvg(qInfo) {\n    if (!qInfo || (!qInfo.session && !qInfo.weekly)) return null;\n    const ns = \"http://www.w3.org/2000/svg\";\n    const svg = document.createElementNS(ns, \"svg\");\n    svg.setAttribute(\"class\", \"av-ring\");\n    svg.setAttribute(\"viewBox\", \"0 0 28 28\");\n    const r = 12.5;\n    const C = 2 * Math.PI * r;\n    const track = \"rgba(148,163,184,0.28)\";\n    const mkCircle = (stroke, dash, offset, rot) => {\n      const c = document.createElementNS(ns, \"circle\");\n      c.setAttribute(\"cx\", \"14\");\n      c.setAttribute(\"cy\", \"14\");\n      c.setAttribute(\"r\", String(r));\n      c.setAttribute(\"fill\", \"none\");\n      c.setAttribute(\"stroke\", stroke);\n      c.setAttribute(\"stroke-width\", \"2.1\");\n      c.setAttribute(\"stroke-linecap\", \"round\");\n      if (dash) c.setAttribute(\"stroke-dasharray\", dash);\n      if (offset != null) c.setAttribute(\"stroke-dashoffset\", String(offset));\n      c.setAttribute(\"transform\", `rotate(${rot} 14 14)`);\n      return c;\n    };\n    if (qInfo.session && qInfo.weekly) {\n      const half = C * 0.44;\n      const gap = C - half;\n      const sLen = Math.max(0.5, half * (qInfo.session.remaining / 100));\n      const wLen = Math.max(0.5, half * (qInfo.weekly.remaining / 100));\n      svg.appendChild(mkCircle(track, `${half.toFixed(2)} ${gap.toFixed(2)}`, 0, 100));\n      svg.appendChild(mkCircle(quotaColor(qInfo.session.remaining), `${sLen.toFixed(2)} ${(C - sLen).toFixed(2)}`, 0, 100));\n      svg.appendChild(mkCircle(track, `${half.toFixed(2)} ${gap.toFixed(2)}`, 0, -80));\n      svg.appendChild(mkCircle(quotaColor(qInfo.weekly.remaining), `${wLen.toFixed(2)} ${(C - wLen).toFixed(2)}`, 0, -80));\n    } else {\n      const q = qInfo.weekly || qInfo.session;\n      const len = Math.max(0.5, C * (q.remaining / 100));\n      svg.appendChild(mkCircle(track, null, null, -90));\n      svg.appendChild(mkCircle(quotaColor(q.remaining), `${len.toFixed(2)} ${(C - len).toFixed(2)}`, 0, -90));\n    }\n    return svg;\n  }\n\n  function attachQuotaRing(el, agentName, quotaMap, useFloatingTip) {\n    const qInfo = quotaMap.get(normAgentKey(agentName));\n    const tipText = quotaTooltipText(agentName, qInfo);\n    el.title = tipText;\n    const ring = makeQuotaRingSvg(qInfo);\n    if (ring) el.appendChild(ring);\n    if (useFloatingTip && qInfo && (qInfo.session || qInfo.weekly)) {\n      el.addEventListener(\"pointerenter\", () => {\n        qTip.textContent = tipText;\n        qTip.classList.add(\"is-show\");\n        const r = el.getBoundingClientRect();\n        const tw = qTip.offsetWidth || 150;\n        const th = qTip.offsetHeight || 40;\n        qTip.style.left = `${Math.max(6, Math.min(window.innerWidth - tw - 6, r.left + r.width / 2 - tw / 2))}px`;\n        qTip.style.top = `${r.top - th - 8 > 6 ? r.top - th - 8 : r.bottom + 8}px`;\n      });\n      el.addEventListener(\"pointerleave\", () => qTip.classList.remove(\"is-show\"));\n    }\n  }\n\n  function showToast(msg) {\n    panelToast.textContent = msg;\n    panelToast.classList.add(\"is-show\");\n    if (toastTimer) clearTimeout(toastTimer);\n    toastTimer = setTimeout(() => panelToast.classList.remove(\"is-show\"), 2200);\n  }\n\n  async function runAction(payload, btn) {\n    if (!api || typeof api.performAction !== \"function\") { showToast(\"控制通道未就绪\"); return; }\n    if (btn) btn.disabled = true;\n    try {\n      const res = await api.performAction(payload);\n      if (res?.ok) showToast(payload.action === \"reply\" ? \"已发送回复给子 Agent\" : \"已请求取消任务\");\n      else showToast(res?.error || \"操作失败\");\n    } catch (err) {\n      showToast(`操作失败：${err?.message || \"未知错误\"}`);\n    } finally {\n      if (btn) btn.disabled = false;\n    }\n  }\n\n  function applyOrbModeClass(style, orient) {\n    curStyle = style === \"edge\" ? \"edge\" : \"orb\";\n    orb.classList.remove(\"is-orb\", \"is-edge-v\", \"is-edge-h\");\n    if (curStyle === \"edge\") orb.classList.add(orient === \"horizontal\" ? \"is-edge-h\" : \"is-edge-v\");\n    else orb.classList.add(\"is-orb\");\n    btnStyle.textContent = curStyle === \"edge\" ? \"◉\" : \"▭\";\n    btnStyle.title = curStyle === \"edge\" ? \"切换为圆形悬浮球\" : \"切换为简约边缘条\";\n  }\n\n  function render(payload) {\n    lastPayload = payload;\n    const summary = payload?.summary || { tone: \"idle\", running: 0, awaiting: 0, error: 0, badgeCount: 0, total: 0, agents: [], quotas: [], items: [] };\n    hoverExpand = payload?.hoverExpand !== false;\n    document.documentElement.classList.toggle(\"is-light\", payload?.dark === false);\n    stage.classList.toggle(\"is-expanded\", !!payload?.expanded);\n    applyOrbModeClass(payload?.style, payload?.orient);\n\n    orb.dataset.tone = summary.tone || \"idle\";\n    if (payload?.alert) {\n      orb.classList.remove(\"is-flash\");\n      void orb.offsetWidth;\n      orb.classList.add(\"is-flash\");\n    }\n\n    const glow = toneColor(summary.tone);\n    panelCard.style.setProperty(\"--glow\", glow);\n    panelLive.style.background = glow;\n    panelLive.style.boxShadow = `0 0 8px ${glow}`;\n\n    const quotaMap = buildQuotaMap(summary.quotas);\n    orbDots.innerHTML = \"\";\n    const showAgents = summary.agents.length ? summary.agents.slice(0, curStyle === \"edge\" ? 4 : 3) : [{ agent: \"antigravity\" }];\n    for (const ag of showAgents) {\n      const m = getAgentVisual(ag.agent);\n      const av = document.createElement(\"span\");\n      av.className = `orb-av-mini${ag.running > 0 ? \" is-running\" : \"\"}`;\n      av.style.color = m.color;\n      av.appendChild(makeAvatarImg(m, ag.agent));\n      attachQuotaRing(av, ag.agent, quotaMap, false);\n      orbDots.appendChild(av);\n    }\n\n    if (curStyle === \"edge\") orbLabel.textContent = summary.badgeCount > 0 ? String(summary.badgeCount) : (summary.total > 0 ? String(summary.total) : \"—\");\n    else if (summary.error > 0) orbLabel.textContent = `出错 ${summary.error}`;\n    else if (summary.awaiting > 0) orbLabel.textContent = `等待 ${summary.awaiting}`;\n    else if (summary.running > 0) orbLabel.textContent = `运行 ${summary.running}`;\n    else orbLabel.textContent = summary.total > 0 ? `${summary.total} 条` : \"空闲\";\n\n    if (summary.badgeCount > 0) {\n      orbBadge.textContent = summary.badgeCount > 99 ? \"99+\" : String(summary.badgeCount);\n      orbBadge.classList.add(\"is-show\");\n    } else {\n      orbBadge.classList.remove(\"is-show\");\n    }\n\n    const statParts = [];\n    if (summary.running > 0) statParts.push(`运行 ${summary.running}`);\n    if (summary.awaiting > 0) statParts.push(`等待 ${summary.awaiting}`);\n    if (summary.error > 0) statParts.push(`出错 ${summary.error}`);\n    panelStat.textContent = statParts.length ? statParts.join(\" · \") : `共 ${summary.total} 条协同`;\n\n    panelAgents.innerHTML = \"\";\n    for (const ag of summary.agents.slice(0, 4)) {\n      const m = getAgentVisual(ag.agent);\n      const av = document.createElement(\"span\");\n      av.className = \"p-av\";\n      av.style.color = m.color;\n      av.appendChild(makeAvatarImg(m, ag.agent));\n      attachQuotaRing(av, ag.agent, quotaMap, true);\n      panelAgents.appendChild(av);\n    }\n\n    panelQuotas.innerHTML = \"\";\n    if (Array.isArray(summary.quotas) && summary.quotas.length) {\n      panelQuotas.style.display = \"flex\";\n      for (const q of summary.quotas) {\n        const m = getAgentVisual(q.agent);\n        const qColor = q.used >= 90 ? \"#ef4444\" : q.used >= 70 ? \"#f59e0b\" : m.color;\n        const box = document.createElement(\"div\");\n        box.className = \"p-q\";\n        box.innerHTML =\n          `<div class=\"p-q-top\"><span><img class=\"p-q-ico\" src=\"${m.icon}\" alt=\"\" />${q.windowKind === \"weekly\" ? \"周\" : \"会\"}<\/span><span>剩 ${q.remaining}%<\/span><\/div>` +\n          `<div class=\"p-q-bar\"><div class=\"p-q-fill\" style=\"width:${q.remaining}%;background:${qColor}\"><\/div><\/div>`;\n        panelQuotas.appendChild(box);\n      }\n    } else {\n      panelQuotas.style.display = \"none\";\n    }\n\n    const allItems = summary.items || [];\n    const counts = {\n      all: allItems.length,\n      pending: allItems.filter((x) => x.status === \"running\" || x.status === \"awaiting\" || x.status === \"error\").length,\n      exchange: allItems.filter((x) => x.kind === \"exchange\").length,\n      discussion: allItems.filter((x) => x.kind === \"discussion\").length,\n      error: allItems.filter((x) => x.status === \"error\").length\n    };\n    panelFilters.innerHTML = \"\";\n    for (const [id, lbl] of [[\"all\", \"全部\"], [\"pending\", \"待处理\"], [\"exchange\", \"互发\"], [\"discussion\", \"讨论\"], [\"error\", \"出错\"]]) {\n      const fb = document.createElement(\"button\");\n      fb.type = \"button\";\n      fb.className = `p-filter${filter === id ? \" is-active\" : \"\"}`;\n      fb.textContent = `${lbl} ${counts[id]}`;\n      fb.addEventListener(\"click\", () => { filter = id; render(lastPayload); });\n      panelFilters.appendChild(fb);\n    }\n\n    const visible = allItems.filter((it) => {\n      if (filter === \"pending\") return it.status === \"running\" || it.status === \"awaiting\" || it.status === \"error\";\n      if (filter === \"exchange\") return it.kind === \"exchange\";\n      if (filter === \"discussion\") return it.kind === \"discussion\";\n      if (filter === \"error\") return it.status === \"error\";\n      return true;\n    });\n\n    panelList.innerHTML = \"\";\n    if (!visible.length) {\n      const emp = document.createElement(\"div\");\n      emp.className = \"p-empty\";\n      emp.textContent = \"当前筛选下暂无协同消息\";\n      panelList.appendChild(emp);\n      return;\n    }\n\n    for (const it of visible) {\n      const m = getAgentVisual(it.agent);\n      const card = document.createElement(\"div\");\n      card.className = `p-item${it.status === \"awaiting\" ? \" is-awaiting\" : it.status === \"error\" ? \" is-error\" : \"\"}`;\n\n      const top = document.createElement(\"div\");\n      top.className = \"p-item-top\";\n      const who = document.createElement(\"span\");\n      who.className = \"p-item-who\";\n      const av = document.createElement(\"span\");\n      av.className = \"p-av\";\n      av.style.color = m.color;\n      av.appendChild(makeAvatarImg(m, it.agent));\n      attachQuotaRing(av, it.agent, quotaMap, true);\n      const ttl = document.createElement(\"span\");\n      ttl.className = \"p-item-title\";\n      ttl.textContent = it.title;\n      who.append(av, ttl);\n      const tm = document.createElement(\"span\");\n      tm.className = \"p-item-time\";\n      tm.textContent = formatClock(it.ts);\n      top.append(who, tm);\n      card.appendChild(top);\n\n      if (it.subtitle) {\n        const sub = document.createElement(\"div\");\n        sub.className = \"p-item-sub\";\n        sub.textContent = it.subtitle;\n        card.appendChild(sub);\n      }\n\n      const isExp = expandedIds.has(it.id);\n      const sum = document.createElement(\"div\");\n      sum.className = `p-item-sum${isExp ? \" is-expanded\" : \"\"}`;\n      sum.textContent = isExp ? (it.fullText || it.summary || \"（无内容）\") : (it.summary || \"（无摘要）\");\n      card.appendChild(sum);\n\n      const foot = document.createElement(\"div\");\n      foot.className = \"p-item-foot\";\n      const st = document.createElement(\"span\");\n      st.className = `p-st is-${it.status}`;\n      st.textContent = `${it.hasQuestion ? \"待回答 · \" : \"\"}${stateLabel(it.status, it.kind === \"discussion\")}`;\n      foot.appendChild(st);\n\n      if ((it.fullText && it.fullText.length > 90) || (it.summary && it.summary.length > 75)) {\n        const expBtn = document.createElement(\"button\");\n        expBtn.type = \"button\";\n        expBtn.className = \"p-link\";\n        expBtn.textContent = isExp ? \"收起\" : \"原文\";\n        expBtn.addEventListener(\"click\", () => {\n          if (expandedIds.has(it.id)) expandedIds.delete(it.id);\n          else expandedIds.add(it.id);\n          render(lastPayload);\n        });\n        foot.appendChild(expBtn);\n      }\n\n      const jumpBtn = document.createElement(\"button\");\n      jumpBtn.type = \"button\";\n      jumpBtn.className = \"p-link\";\n      jumpBtn.textContent = \"↳ 回到会话\";\n      jumpBtn.addEventListener(\"click\", () => api?.focusMain({ openDrawer: true, highlightId: it.id, navTarget: it.navTarget }));\n      foot.appendChild(jumpBtn);\n\n      if (it.canCancel && it.callId && it.parentId) {\n        const armed = armedCancels.has(it.callId);\n        const cBtn = document.createElement(\"button\");\n        cBtn.type = \"button\";\n        cBtn.className = `p-cancel${armed ? \" is-armed\" : \"\"}`;\n        cBtn.textContent = armed ? \"确认取消？\" : \"取消\";\n        cBtn.addEventListener(\"click\", () => {\n          if (!armedCancels.has(it.callId)) {\n            armedCancels.set(it.callId, setTimeout(() => { armedCancels.delete(it.callId); render(lastPayload); }, 3000));\n            render(lastPayload);\n            return;\n          }\n          clearTimeout(armedCancels.get(it.callId));\n          armedCancels.delete(it.callId);\n          void runAction({ action: \"cancel\", callKind: it.callKind, parentId: it.parentId, callId: it.callId }, cBtn);\n        });\n        foot.appendChild(cBtn);\n      }\n      card.appendChild(foot);\n\n      if (it.openQuestion && it.callId && it.parentId) {\n        const q = it.openQuestion;\n        const qBox = document.createElement(\"div\");\n        qBox.className = \"p-qbox\";\n        const qt = document.createElement(\"div\");\n        qt.className = \"p-qtext\";\n        qt.textContent = `提问：${q.text}`;\n        qBox.appendChild(qt);\n\n        const form = document.createElement(\"form\");\n        form.className = \"p-qform\";\n        const inp = document.createElement(\"input\");\n        inp.type = \"text\";\n        inp.className = \"p-qinput\";\n        inp.placeholder = \"直接在桌面回复子 Agent…\";\n        const sBtn = document.createElement(\"button\");\n        sBtn.type = \"submit\";\n        sBtn.className = \"p-qsend\";\n        sBtn.textContent = \"回复\";\n        form.append(inp, sBtn);\n        form.addEventListener(\"submit\", (e) => {\n          e.preventDefault();\n          void runAction({ action: \"reply\", parentId: it.parentId, callId: it.callId, questionId: q.id, answer: inp.value }, sBtn);\n        });\n\n        if (Array.isArray(q.options) && q.options.length) {\n          const opts = document.createElement(\"div\");\n          opts.className = \"p-qopts\";\n          for (const opt of q.options) {\n            const ob = document.createElement(\"button\");\n            ob.type = \"button\";\n            ob.className = \"p-qopt\";\n            ob.textContent = opt;\n            ob.addEventListener(\"click\", () => {\n              inp.value = opt;\n              void runAction({ action: \"reply\", parentId: it.parentId, callId: it.callId, questionId: q.id, answer: opt }, sBtn);\n            });\n            opts.appendChild(ob);\n          }\n          qBox.appendChild(opts);\n        }\n\n        qBox.appendChild(form);\n        card.appendChild(qBox);\n      }\n\n      panelList.appendChild(card);\n    }\n  }\n\n  let drag = null;\n  orb.addEventListener(\"pointerdown\", (e) => {\n    if (e.button !== 0) return;\n    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }\n    drag = { startSX: e.screenX, startSY: e.screenY, winX: window.screenX, winY: window.screenY, moved: false };\n    orb.setPointerCapture(e.pointerId);\n  });\n\n  orb.addEventListener(\"pointermove\", (e) => {\n    if (!drag) return;\n    const dx = e.screenX - drag.startSX;\n    const dy = e.screenY - drag.startSY;\n    if (!drag.moved && Math.hypot(dx, dy) > 4) {\n      drag.moved = true;\n      orb.classList.add(\"is-dragging\");\n    }\n    if (drag.moved) api?.move(drag.winX + dx, drag.winY + dy);\n  });\n\n  orb.addEventListener(\"pointerup\", (e) => {\n    if (!drag) return;\n    const moved = drag.moved;\n    const fx = drag.winX + (e.screenX - drag.startSX);\n    const fy = drag.winY + (e.screenY - drag.startSY);\n    drag = null;\n    orb.classList.remove(\"is-dragging\");\n    try { orb.releasePointerCapture(e.pointerId); } catch {}\n    if (moved) api?.dragEnd(fx, fy);\n    else api?.setExpanded(true);\n  });\n\n  orb.addEventListener(\"pointerenter\", () => {\n    if (!hoverExpand || drag) return;\n    hoverTimer = setTimeout(() => {\n      if (!drag && !stage.classList.contains(\"is-expanded\")) api?.setExpanded(true);\n    }, 340);\n  });\n\n  orb.addEventListener(\"pointerleave\", () => {\n    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }\n  });\n\n  orb.addEventListener(\"contextmenu\", (e) => {\n    e.preventDefault();\n    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }\n    api?.showMenu();\n  });\n\n  btnStyle.addEventListener(\"click\", () => api?.setStyle(curStyle === \"edge\" ? \"orb\" : \"edge\"));\n  document.getElementById(\"btnCollapse\").addEventListener(\"click\", () => api?.setExpanded(false));\n  document.getElementById(\"btnRefresh\").addEventListener(\"click\", () => { api?.refresh(); showToast(\"已刷新协同状态\"); });\n  document.getElementById(\"btnOpenMain\").addEventListener(\"click\", () => api?.focusMain({ openDrawer: true }));\n  document.addEventListener(\"keydown\", (e) => { if (e.key === \"Escape\") api?.setExpanded(false); });\n\n  if (api) {\n    api.onData(render);\n    api.onMode((m) => {\n      stage.classList.toggle(\"is-expanded\", !!m?.expanded);\n      if (m?.style) applyOrbModeClass(m.style, m.orient);\n    });\n    api.ready();\n  }\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n\n<\/script>\n<\/body>\n<\/html>\n";
-  let curSummary = {"now":1798028407734,"tone":"awaiting","running":3,"awaiting":1,"error":0,"badgeCount":1,"total":7,"agents":[{"agent":"antigravity","running":0,"awaiting":1,"error":0,"total":2,"lastAt":1798028347733},{"agent":"opencode","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798028395733},{"agent":"claude","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798028392733},{"agent":"kimi","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798028387733},{"agent":"deepseek","running":0,"awaiting":0,"error":0,"total":1,"lastAt":1798027867733}],"quotas":[{"agent":"antigravity","windowKind":"session","used":44,"remaining":56,"resetAt":1798035127733},{"agent":"codex","windowKind":"weekly","used":63,"remaining":37,"resetAt":1798374007733}],"items":[{"id":"call:call-demo-3","kind":"exchange","callKind":"agent","callId":"call-demo-3","parentId":"conv-demo-main","conversationId":"conv-child-ag","agent":"antigravity","title":"发给 Antigravity · UI 架构","subtitle":"gemini-4-neon · storefront","summary":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","fullText":"指令：订单页在确认扣款时能否放一个小的加载动画并防重复点击？","status":"awaiting","ts":1798028347733,"durationMs":420001,"project":"storefront","canCancel":true,"hasQuestion":true,"openQuestion":{"id":"q-demo-1","text":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","options":["允许查看订单状态（推荐）","保持加载态直至超时"]},"navTarget":{"conversationId":"conv-child-ag","parentId":"conv-demo-main","callId":"call-demo-3"}},{"id":"call:call-demo-6","kind":"exchange","callKind":"agent","callId":"call-demo-6","parentId":"conv-demo-main","conversationId":"conv-child-opencode","agent":"opencode","title":"发给 OpenCode · 压测","subtitle":"gpt-5.3 · 只读 · storefront","summary":"对 /pay/retry 接口压测 200 QPS 并汇报 P99。","fullText":"指令：对 /pay/retry 接口压测 200 QPS 并汇报 P99。","status":"running","ts":1798028395733,"durationMs":420001,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-opencode","parentId":"conv-demo-main","callId":"call-demo-6"}},{"id":"call:call-demo-4","kind":"exchange","callKind":"agent","callId":"call-demo-4","parentId":"conv-demo-main","conversationId":"conv-child-claude","agent":"claude","title":"发给 Claude · 测试验证专员","subtitle":"claude-opus-5.5 · storefront","summary":"在支付沙箱重跑 checkout 回归测试与并发幂等用例。","fullText":"指令：在支付沙箱重跑 checkout 回归测试与并发幂等用例。","status":"running","ts":1798028392733,"durationMs":420001,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-claude","parentId":"conv-demo-main","callId":"call-demo-4"}},{"id":"call:call-demo-5","kind":"exchange","callKind":"agent","callId":"call-demo-5","parentId":"conv-demo-main","conversationId":"conv-child-kimi","agent":"kimi","title":"发给 Kimi · 审计日志","subtitle":"kimi-k2 · storefront","summary":"补充支付重试埋点与幂等冲突告警字段。","fullText":"指令：补充支付重试埋点与幂等冲突告警字段。","status":"running","ts":1798028387733,"durationMs":420001,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-kimi","parentId":"conv-demo-main","callId":"call-demo-5"}},{"id":"call:call-demo-2","kind":"exchange","callKind":"agent","callId":"call-demo-2","parentId":"conv-demo-main","conversationId":"conv-child-ds","agent":"deepseek","title":"发给 DeepSeek Harness","subtitle":"deepseek-v4 · storefront","summary":"已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","fullText":"指令：请补上「仍在确认」的日语文案，保持与现有结算页语气一致。\n\n回复：已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","status":"done","ts":1798027867733,"durationMs":180000,"project":"storefront","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-ds","parentId":"conv-demo-main","callId":"call-demo-2"}},{"id":"call:call-demo-1","kind":"exchange","callKind":"agent","callId":"call-demo-1","parentId":"conv-demo-main","conversationId":"conv-child-codex","agent":"codex","title":"发给 Codex · 代码审查员","subtitle":"gpt-6.3-astra · 只读 · storefront","summary":"发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","fullText":"指令：只读审阅 checkout/pay.ts 的幂等键与超时重试改动，检查是否存在重复扣款边界。\n\n回复：发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","status":"done","ts":1798027807733,"durationMs":240000,"project":"storefront","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-codex","parentId":"conv-demo-main","callId":"call-demo-1"}},{"id":"disc:disc-demo-1","kind":"discussion","discussionId":"disc-demo-1","agent":"codex","title":"讨论 · 自我检测有什么问题，并进行修复","subtitle":"第 2/2 轮 · 2 位成员 · Antumi","summary":"同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","fullText":"[第1轮 · Codex · gpt-6.3-astra] 初步审查发现：暂存路径固定且卸载前未校验备份构建哈希。\n\n[第1轮 · Antigravity] 同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","status":"done","ts":1798027327733,"durationMs":240000,"project":"Antumi","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"discussionId":"disc-demo-1"}}]};
+  let curSummary = {"now":1798031890630,"tone":"awaiting","running":3,"awaiting":1,"error":0,"badgeCount":1,"total":7,"agents":[{"agent":"antigravity","running":0,"awaiting":1,"error":0,"total":2,"lastAt":1798031830630},{"agent":"opencode","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798031878630},{"agent":"claude","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798031875630},{"agent":"kimi","running":1,"awaiting":0,"error":0,"total":1,"lastAt":1798031870630},{"agent":"deepseek","running":0,"awaiting":0,"error":0,"total":1,"lastAt":1798031350630}],"quotas":[{"agent":"antigravity","windowKind":"session","used":44,"remaining":56,"resetAt":1798038610630},{"agent":"codex","windowKind":"weekly","used":63,"remaining":37,"resetAt":1798377490630}],"items":[{"id":"call:call-demo-3","kind":"exchange","callKind":"agent","callId":"call-demo-3","parentId":"conv-demo-main","conversationId":"conv-child-ag","agent":"antigravity","title":"发给 Antigravity · UI 架构","subtitle":"gemini-4-neon · storefront","summary":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","fullText":"指令：订单页在确认扣款时能否放一个小的加载动画并防重复点击？","status":"awaiting","ts":1798031830630,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":true,"openQuestion":{"id":"q-demo-1","text":"确认扣款按钮在超过 5 秒未返回时，是保持加载态还是允许用户查看订单状态？","options":["允许查看订单状态（推荐）","保持加载态直至超时"]},"navTarget":{"conversationId":"conv-child-ag","parentId":"conv-demo-main","callId":"call-demo-3"}},{"id":"call:call-demo-6","kind":"exchange","callKind":"agent","callId":"call-demo-6","parentId":"conv-demo-main","conversationId":"conv-child-opencode","agent":"opencode","title":"发给 OpenCode · 压测","subtitle":"gpt-5.3 · 只读 · storefront","summary":"对 /pay/retry 接口压测 200 QPS 并汇报 P99。","fullText":"指令：对 /pay/retry 接口压测 200 QPS 并汇报 P99。","status":"running","ts":1798031878630,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-opencode","parentId":"conv-demo-main","callId":"call-demo-6"}},{"id":"call:call-demo-4","kind":"exchange","callKind":"agent","callId":"call-demo-4","parentId":"conv-demo-main","conversationId":"conv-child-claude","agent":"claude","title":"发给 Claude · 测试验证专员","subtitle":"claude-opus-5.5 · storefront","summary":"在支付沙箱重跑 checkout 回归测试与并发幂等用例。","fullText":"指令：在支付沙箱重跑 checkout 回归测试与并发幂等用例。","status":"running","ts":1798031875630,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-claude","parentId":"conv-demo-main","callId":"call-demo-4"}},{"id":"call:call-demo-5","kind":"exchange","callKind":"agent","callId":"call-demo-5","parentId":"conv-demo-main","conversationId":"conv-child-kimi","agent":"kimi","title":"发给 Kimi · 审计日志","subtitle":"kimi-k2 · storefront","summary":"补充支付重试埋点与幂等冲突告警字段。","fullText":"指令：补充支付重试埋点与幂等冲突告警字段。","status":"running","ts":1798031870630,"durationMs":420000,"project":"storefront","canCancel":true,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-kimi","parentId":"conv-demo-main","callId":"call-demo-5"}},{"id":"call:call-demo-2","kind":"exchange","callKind":"agent","callId":"call-demo-2","parentId":"conv-demo-main","conversationId":"conv-child-ds","agent":"deepseek","title":"发给 DeepSeek Harness","subtitle":"deepseek-v4 · storefront","summary":"已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","fullText":"指令：请补上「仍在确认」的日语文案，保持与现有结算页语气一致。\n\n回复：已加上：「確認中です。しばらくお待ちください。」并同步至 ja-JP.json。","status":"done","ts":1798031350630,"durationMs":180000,"project":"storefront","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-ds","parentId":"conv-demo-main","callId":"call-demo-2"}},{"id":"call:call-demo-1","kind":"exchange","callKind":"agent","callId":"call-demo-1","parentId":"conv-demo-main","conversationId":"conv-child-codex","agent":"codex","title":"发给 Codex · 代码审查员","subtitle":"gpt-6.3-astra · 只读 · storefront","summary":"发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","fullText":"指令：只读审阅 checkout/pay.ts 的幂等键与超时重试改动，检查是否存在重复扣款边界。\n\n回复：发现 1 处竞态边界：重放请求未校验 idempotency_key 过期窗口，已附最小修复建议。","status":"done","ts":1798031290630,"durationMs":240000,"project":"storefront","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"conversationId":"conv-child-codex","parentId":"conv-demo-main","callId":"call-demo-1"}},{"id":"disc:disc-demo-1","kind":"discussion","discussionId":"disc-demo-1","agent":"codex","title":"讨论 · 自我检测有什么问题，并进行修复","subtitle":"第 2/2 轮 · 2 位成员 · Antumi","summary":"同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","fullText":"[第1轮 · Codex · gpt-6.3-astra] 初步审查发现：暂存路径固定且卸载前未校验备份构建哈希。\n\n[第1轮 · Antigravity] 同意高危优先级，建议按任务 UUID 隔离暂存路径并加跨进程互斥锁。","status":"done","ts":1798030810630,"durationMs":240000,"project":"Antumi","canCancel":false,"hasQuestion":false,"openQuestion":null,"navTarget":{"discussionId":"disc-demo-1"}}]};
   const frames = [
     { id: "orbMiniFrame", expanded: false, style: "orb", orient: "orb" },
     { id: "orbEdgeFrame", expanded: false, style: "edge", orient: "vertical" },
